@@ -22,11 +22,18 @@
     <string name="camera_mode_vision">ভিশন</string>
     <string name="camera_mode_ocr">টেক্সট পড়ো</string>
     <string name="camera_mode_translate">অনুবাদ</string>
+    <string name="camera_mode_document">ডকুমেন্ট</string>
+    <string name="camera_captured_prompt_document">এই ডকুমেন্টটি পরিষ্কারভাবে স্ক্যান করে মূল লেখা ও পয়েন্টগুলো বাংলায় সাজিয়ে দাও।</string>
     <string name="camera_capture_btn">ক্যাপচার</string>
     <string name="camera_gallery_btn">গ্যালারি</string>
     <string name="camera_flip_btn">ফ্লিপ</string>
     <string name="camera_flash_btn">ফ্ল্যাশ</string>
+    <string name="camera_grid_cd">গ্রিড অন/অফ</string>
     <string name="camera_ask_hint">ছবি বা দৃশ্য নিয়ে জয়াকে প্রশ্ন করুন…</string>
+    <string name="camera_preview_title">ক্যাপচার প্রস্তুত</string>
+    <string name="camera_preview_subtitle">পাঠানোর আগে ছবি সম্পর্কে নিজের প্রশ্ন লিখুন বা বদলান</string>
+    <string name="camera_retake_btn">আবার তুলুন</string>
+    <string name="camera_send_btn">জয়াকে পাঠান</string>
     <string name="camera_captured_prompt_vision">এই ছবিটি ভালোভাবে বিশ্লেষণ করে বাংলায় সহজভাবে বুঝিয়ে বলো।</string>
     <string name="camera_captured_prompt_ocr">এই ছবির সমস্ত লেখা নির্ভুলভাবে পড়ে টেক্সট আকারে দাও।</string>
     <string name="camera_captured_prompt_translate">এই ছবির লেখাটি পড়ে সহজ ও সাবলীল বাংলায় অনুবাদ করে দাও।</string>
@@ -38,12 +45,25 @@
     <string name="camera_eyes_off">লাইভ চোখ</string>
 
     <!-- Smart Browser -->
-    <string name="browser_url_hint">সার্চ করুন বা লিংক লিখুন…</string>
-    <string name="browser_summarize_btn">পৃষ্ঠা সংক্ষেপ</string>
+    <string name="browser_url_hint">গুগল সার্চ বা ওয়েব ঠিকানা লিখুন…</string>
+    <string name="browser_summarize_btn">পেজ সারাংশ</string>
+    <string name="browser_translate_btn">বাংলায় অনুবাদ</string>
+    <string name="browser_speak_btn">জয়াকে শোনাও</string>
     <string name="browser_ask_page_btn">জয়াকে জিজ্ঞেস</string>
-    <string name="browser_bookmarks_title">দ্রুত লিংক</string>
+    <string name="browser_bookmarks_title">দ্রুত সাইট</string>
     <string name="browser_back_cd">পেছনে যান</string>
+    <string name="browser_forward_cd">সামনে যান</string>
+    <string name="browser_home_cd">স্টার্ট পেজ</string>
+    <string name="browser_tabs_cd">ট্যাবসমূহ</string>
+    <string name="browser_more_cd">আরও অপশন</string>
     <string name="browser_reload_cd">রিলোড করুন</string>
+    <string name="browser_desktop_mode">ডেস্কটপ সাইট</string>
+    <string name="browser_share_link">লিংক কপি ও শেয়ার</string>
+    <string name="browser_new_tab">নতুন ট্যাব</string>
+    <string name="browser_tabs_title">খোলা ট্যাবসমূহ</string>
+    <string name="browser_start_headline">কী খুঁজতে চান আজ?</string>
+    <string name="browser_quick_sites">দ্রুত সাইট</string>
+    <string name="browser_bangla_portals">জনপ্রিয় পোর্টাল</string>
 
     <!-- Main HUD -->
     <string name="hud_start">শুরু</string>

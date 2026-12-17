@@ -12,6 +12,8 @@ object InAppBrowserPolicy {
 
     const val MAX_EXCERPT_CHARS = 3_500
     const val PAGE_LOAD_WAIT_MS = 8_500L
+    const val DESKTOP_USER_AGENT =
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
     val SUPPORTED_ACTIONS = setOf(
         "open",

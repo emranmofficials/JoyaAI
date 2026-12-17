@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Matrix
+import android.graphics.Rect
 import android.graphics.SurfaceTexture
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
@@ -55,6 +56,16 @@ class CameraVisionController(
         private set
 
     @Volatile
+    var zoomRatio: Float = 1.0f
+        private set
+
+    @Volatile
+    private var sensorActiveArray: Rect? = null
+
+    @Volatile
+    private var maxDigitalZoom: Float = 1.0f
+
+    @Volatile
     private var isReleased = false
 
     fun hasCameraPermission(): Boolean {
@@ -98,6 +109,7 @@ class CameraVisionController(
     fun setLens(facing: CameraLensFacing) {
         if (lensFacing == facing && cameraDevice != null) return
         lensFacing = facing
+        zoomRatio = 1.0f
         if (facing == CameraLensFacing.FRONT) {
             flashEnabled = false
         }
@@ -126,6 +138,12 @@ class CameraVisionController(
 
     fun toggleFlash(): Boolean = setFlash(!flashEnabled)
 
+    fun setZoomRatio(ratio: Float): Float {
+        zoomRatio = ratio.coerceIn(1.0f, maxDigitalZoom.coerceAtLeast(1.0f))
+        updateRepeatingPreviewRequest()
+        return zoomRatio
+    }
+
     @SuppressLint("MissingPermission")
     fun openCamera() {
         if (isReleased || !hasCameraPermission()) return
@@ -146,6 +164,8 @@ class CameraVisionController(
 
         runCatching {
             val chars = manager.getCameraCharacteristics(targetId)
+            sensorActiveArray = chars.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE)
+            maxDigitalZoom = chars.get(CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM) ?: 1.0f
             val map = chars.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
             val choices = map?.getOutputSizes(SurfaceTexture::class.java)?.toList().orEmpty()
             previewSize = chooseOptimalSize(choices, view.width.coerceAtLeast(640), view.height.coerceAtLeast(480))
@@ -305,6 +325,23 @@ class CameraVisionController(
                     CaptureRequest.FLASH_MODE_OFF
                 }
             )
+            sensorActiveArray?.let { active ->
+                val bounds = CameraFramePolicy.computeZoomCropBounds(
+                    sensorWidth = active.width(),
+                    sensorHeight = active.height(),
+                    requestedZoom = zoomRatio,
+                    maxDigitalZoom = maxDigitalZoom
+                )
+                builder.set(
+                    CaptureRequest.SCALER_CROP_REGION,
+                    Rect(
+                        active.left + bounds.left,
+                        active.top + bounds.top,
+                        active.left + bounds.right,
+                        active.top + bounds.bottom
+                    )
+                )
+            }
             session.setRepeatingRequest(builder.build(), null, backgroundHandler)
         }
     }

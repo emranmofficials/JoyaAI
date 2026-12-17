@@ -75,4 +75,37 @@ object CameraFramePolicy {
         val clean = rawAction?.trim()?.lowercase()?.replace(' ', '_') ?: return null
         return clean.takeIf { it in SUPPORTED_TOOL_ACTIONS }
     }
+
+    data class SensorCropBounds(
+        val left: Int,
+        val top: Int,
+        val right: Int,
+        val bottom: Int
+    )
+
+    /**
+     * Computes centered sensor crop coordinates (`[left, top, right, bottom]`) for digital zoom ratios >= 1.0f.
+     */
+    fun computeZoomCropBounds(
+        sensorWidth: Int,
+        sensorHeight: Int,
+        requestedZoom: Float,
+        maxDigitalZoom: Float
+    ): SensorCropBounds {
+        if (sensorWidth <= 0 || sensorHeight <= 0) return SensorCropBounds(0, 0, 0, 0)
+        val clampedZoom = requestedZoom.coerceIn(1.0f, maxDigitalZoom.coerceAtLeast(1.0f))
+        if (clampedZoom <= 1.01f) {
+            return SensorCropBounds(0, 0, sensorWidth, sensorHeight)
+        }
+        val cropW = (sensorWidth / clampedZoom).roundToInt().coerceIn(2, sensorWidth)
+        val cropH = (sensorHeight / clampedZoom).roundToInt().coerceIn(2, sensorHeight)
+        val left = (sensorWidth - cropW) / 2
+        val top = (sensorHeight - cropH) / 2
+        return SensorCropBounds(
+            left = left,
+            top = top,
+            right = left + cropW,
+            bottom = top + cropH
+        )
+    }
 }

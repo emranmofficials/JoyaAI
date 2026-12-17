@@ -59,4 +59,10 @@ class InAppBrowserTest {
         val prompt = PromptBuilder.build("Joya User", "bn")
         assertTrue(prompt.contains("in_app_browser"))
     }
+
+    @Test
+    fun desktopUserAgentIsConfiguredCleanly() {
+        assertTrue(InAppBrowserPolicy.DESKTOP_USER_AGENT.contains("X11; Linux"))
+        assertTrue(InAppBrowserPolicy.DESKTOP_USER_AGENT.contains("Chrome/"))
+    }
 }

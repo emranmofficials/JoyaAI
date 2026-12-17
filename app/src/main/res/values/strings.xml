@@ -22,11 +22,18 @@
     <string name="camera_mode_vision">Vision</string>
     <string name="camera_mode_ocr">Text OCR</string>
     <string name="camera_mode_translate">Translate</string>
+    <string name="camera_mode_document">Document</string>
+    <string name="camera_captured_prompt_document">Scan this document clearly, preserve headings and structure, and summarize key points in Bengali.</string>
     <string name="camera_capture_btn">Capture</string>
     <string name="camera_gallery_btn">Gallery</string>
     <string name="camera_flip_btn">Flip</string>
     <string name="camera_flash_btn">Flash</string>
+    <string name="camera_grid_cd">Toggle grid</string>
     <string name="camera_ask_hint">Ask Joya about this scene…</string>
+    <string name="camera_preview_title">Capture Ready</string>
+    <string name="camera_preview_subtitle">Edit or choose a prompt before sending to Joya</string>
+    <string name="camera_retake_btn">Retake</string>
+    <string name="camera_send_btn">Send to Joya</string>
     <string name="camera_captured_prompt_vision">Analyze this image in detail and explain what you see in natural Bengali.</string>
     <string name="camera_captured_prompt_ocr">Extract all readable text from this image accurately and organize it clearly.</string>
     <string name="camera_captured_prompt_translate">Read the text in this image and translate it clearly into natural Bengali.</string>
@@ -38,12 +45,25 @@
     <string name="camera_eyes_off">Live Eyes</string>
 
     <!-- Smart Browser -->
-    <string name="browser_url_hint">Search or enter URL…</string>
+    <string name="browser_url_hint">Search Google or enter URL…</string>
     <string name="browser_summarize_btn">Summarize Page</string>
+    <string name="browser_translate_btn">Translate to Bangla</string>
+    <string name="browser_speak_btn">Ask / Read Aloud</string>
     <string name="browser_ask_page_btn">Ask Joya</string>
     <string name="browser_bookmarks_title">Quick Links</string>
     <string name="browser_back_cd">Go back</string>
+    <string name="browser_forward_cd">Go forward</string>
+    <string name="browser_home_cd">Start page</string>
+    <string name="browser_tabs_cd">Open tabs</string>
+    <string name="browser_more_cd">More options</string>
     <string name="browser_reload_cd">Reload page</string>
+    <string name="browser_desktop_mode">Desktop site</string>
+    <string name="browser_share_link">Copy &amp; Share link</string>
+    <string name="browser_new_tab">New tab</string>
+    <string name="browser_tabs_title">Open Tabs</string>
+    <string name="browser_start_headline">What would you like to explore?</string>
+    <string name="browser_quick_sites">Quick Sites</string>
+    <string name="browser_bangla_portals">Popular Portals</string>
 
     <!-- Main HUD -->
     <string name="hud_start">start</string>

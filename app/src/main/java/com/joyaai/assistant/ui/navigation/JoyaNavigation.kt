@@ -254,6 +254,8 @@ fun JoyaNavigation(
                         CameraScreen(
                             isVoiceSessionActive = uiStatus.isVoiceSessionActive,
                             isVisionActive = uiStatus.isVisionActive,
+                            isMicMuted = uiStatus.isMuted,
+                            onToggleMute = onToggleMute,
                             cameraDirective = cameraDirective,
                             onConsumeCameraDirective = onConsumeCameraDirective,
                             onSetVisionActive = onSetVisionActive,
@@ -299,6 +301,12 @@ fun JoyaNavigation(
                             onAskJoyaWithPageContext = { prompt ->
                                 chatViewModel.sendPrompt(prompt)
                                 selectedTab = NavigationDestination.CHAT
+                            },
+                            onShowMessage = { msg ->
+                                snackbarScope.launch {
+                                    snackbarHostState.currentSnackbarData?.dismiss()
+                                    snackbarHostState.showSnackbar(msg, duration = SnackbarDuration.Short)
+                                }
                             }
                         )
                     }

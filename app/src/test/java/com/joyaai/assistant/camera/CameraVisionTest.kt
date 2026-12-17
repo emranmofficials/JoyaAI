@@ -60,4 +60,16 @@ class CameraVisionTest {
         val prompt = PromptBuilder.build("Joya User", "bn")
         assertTrue(prompt.contains("joya_eyes"))
     }
+
+    @Test
+    fun zoomCropBoundsCenterAndClampWithinSensorLimits() {
+        val full = CameraFramePolicy.computeZoomCropBounds(4000, 3000, 1.0f, 4.0f)
+        assertEquals(CameraFramePolicy.SensorCropBounds(0, 0, 4000, 3000), full)
+
+        val twoX = CameraFramePolicy.computeZoomCropBounds(4000, 3000, 2.0f, 4.0f)
+        assertEquals(CameraFramePolicy.SensorCropBounds(1000, 750, 3000, 2250), twoX)
+
+        val clamped = CameraFramePolicy.computeZoomCropBounds(4000, 3000, 10.0f, 2.0f)
+        assertEquals(twoX, clamped)
+    }
 }
