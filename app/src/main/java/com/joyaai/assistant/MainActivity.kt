@@ -1,0 +1,152 @@
+package com.joyaai.assistant
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joyaai.assistant.service.JoyaController
+import com.joyaai.assistant.tools.ActivityLauncher
+import com.joyaai.assistant.ui.navigation.JoyaNavigation
+import com.joyaai.assistant.ui.theme.JoyaTheme
+
+/**
+ * Single-activity Compose host for Joya AI's 3-tab navigation (Chat, Microphone, Settings).
+ */
+class MainActivity : ComponentActivity() {
+
+    private lateinit var controller: JoyaController
+
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        controller.syncBackgroundService()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        controller = JoyaController.get(this)
+
+        requestStartupPermissionsIfNeeded()
+
+        setContent {
+            val settings by controller.preferences.state.collectAsStateWithLifecycle()
+            val uiStatus by controller.status.collectAsStateWithLifecycle()
+            val terminalCwd by controller.terminalBackend.cwdFlow.collectAsStateWithLifecycle()
+            val cameraDirective by controller.cameraDirective.collectAsStateWithLifecycle()
+            val openBrowserTabSignal by controller.openBrowserTabEvent.collectAsStateWithLifecycle()
+
+            LaunchedEffect(uiStatus.isSleeping) {
+                syncKeepScreenOn(!uiStatus.isSleeping)
+            }
+
+            JoyaTheme(
+                isDark = settings.isDarkTheme,
+                themeStyle = settings.themeStyle
+            ) {
+                JoyaNavigation(
+                    settingsState = settings,
+                    uiStatus = uiStatus,
+                    preferences = controller.preferences,
+                    memoryStore = controller.memoryStore,
+                    conversationRepository = controller.conversationRepository,
+                    appNotesStore = controller.appNotesStore,
+                    isWakeWordRunning = { controller.isWakeWordRunning() },
+                    speakerEngine = controller.speakerEngine,
+                    onToggleVoiceSession = {
+                        if (!controller.hasRecordPermission()) {
+                            requestStartupPermissionsIfNeeded()
+                            controller.showTransientError("microphone permission needed")
+                        } else {
+                            controller.toggleLiveSession()
+                        }
+                    },
+                    onToggleMute = {
+                        controller.toggleMute()
+                    },
+                    onSleepRequested = {
+                        controller.enterSleepMode()
+                    },
+                    onSendChatMessage = { messageId, text, attachments, recentHistory ->
+                        controller.sendChatMessage(messageId, text, attachments, recentHistory)
+                    },
+                    onRunTerminalCommand = { msgId, command ->
+                        controller.executeTerminalCommand(msgId, command)
+                    },
+                    terminalCwd = terminalCwd,
+                    cameraDirective = cameraDirective,
+                    onConsumeCameraDirective = { controller.consumeCameraDirective() },
+                    onSetVisionActive = { active -> controller.setVisionActive(active) },
+                    onStartVoiceWithEyes = { controller.startVoiceWithEyes() },
+                    onSendLiveVisionFrame = { jpeg -> controller.sendLiveVisionFrame(jpeg) },
+                    browserBridge = controller.browserBridge,
+                    openBrowserTabSignal = openBrowserTabSignal,
+                    onConsumeOpenBrowserTabSignal = { controller.consumeOpenBrowserTabEvent() },
+                    onWakeWordChanged = { controller.syncBackgroundService() },
+                    onPersonalityModeChanged = { controller.onPersonalityModeChanged() },
+                    onPauseWakeForEnroll = { controller.pauseWakeWordForPreview() },
+                    onResumeWakeAfterEnroll = { controller.resumeWakeWordAfterPreview() },
+                    onSpeakerProfileChanged = { controller.refreshSpeakerStatus() },
+                    onMarkBatteryPromptShown = {
+                        controller.preferences.setBatteryPromptShown(true)
+                    }
+                )
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ActivityLauncher.onActivityResumed(this)
+        syncKeepScreenOn(!controller.status.value.isSleeping)
+        controller.syncBackgroundService()
+    }
+
+    override fun onPause() {
+        ActivityLauncher.onActivityPaused(this)
+        syncKeepScreenOn(false)
+        super.onPause()
+    }
+
+    private fun syncKeepScreenOn(keepOn: Boolean) {
+        if (keepOn) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    private fun requestStartupPermissionsIfNeeded() {
+        val needed = buildList {
+            if (ContextCompat.checkSelfPermission(
+                    this@MainActivity,
+                    Manifest.permission.RECORD_AUDIO
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                add(Manifest.permission.RECORD_AUDIO)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(
+                    this@MainActivity,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        if (needed.isNotEmpty()) {
+            permissionLauncher.launch(needed.toTypedArray())
+        } else {
+            controller.syncBackgroundService()
+        }
+    }
+}

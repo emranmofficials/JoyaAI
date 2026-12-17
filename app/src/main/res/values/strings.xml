@@ -1,0 +1,175 @@
+<resources>
+    <string name="app_name">Joya AI</string>
+    <string name="accessibility_service_description">Allows Joya AI to read on-screen elements and perform taps, typing, scrolling, and navigation when you ask for phone tasks.</string>
+
+    <!-- Global Header -->
+    <string name="header_app_name">Joya AI</string>
+    <string name="header_subtitle">Your AI Companion</string>
+    <string name="header_badge">জয়া</string>
+    <string name="header_logo_cd">Joya AI logo</string>
+    <string name="notifications_bell_cd">Notifications</string>
+    <string name="notifications_coming_soon">Notifications coming soon</string>
+
+    <!-- Bottom Navigation -->
+    <string name="tab_chat">Chat</string>
+    <string name="tab_camera">Camera</string>
+    <string name="tab_mic">Mic</string>
+    <string name="tab_browser">Browser</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Camera Vision -->
+    <string name="camera_vision_title">Joya Vision</string>
+    <string name="camera_mode_vision">Vision</string>
+    <string name="camera_mode_ocr">Text OCR</string>
+    <string name="camera_mode_translate">Translate</string>
+    <string name="camera_capture_btn">Capture</string>
+    <string name="camera_gallery_btn">Gallery</string>
+    <string name="camera_flip_btn">Flip</string>
+    <string name="camera_flash_btn">Flash</string>
+    <string name="camera_ask_hint">Ask Joya about this scene…</string>
+    <string name="camera_captured_prompt_vision">Analyze this image in detail and explain what you see in natural Bengali.</string>
+    <string name="camera_captured_prompt_ocr">Extract all readable text from this image accurately and organize it clearly.</string>
+    <string name="camera_captured_prompt_translate">Read the text in this image and translate it clearly into natural Bengali.</string>
+    <string name="camera_no_camera_hint">Tap Capture for camera preview or Gallery to send any photo to Joya AI</string>
+    <string name="camera_permission_title">Joya Eyes Need Camera Access</string>
+    <string name="camera_permission_body">Grant camera permission so Joya can see live video frames during calls or snap photos to answer your questions.</string>
+    <string name="camera_grant_btn">Enable Camera</string>
+    <string name="camera_eyes_on">Live Eyes ON</string>
+    <string name="camera_eyes_off">Live Eyes</string>
+
+    <!-- Smart Browser -->
+    <string name="browser_url_hint">Search or enter URL…</string>
+    <string name="browser_summarize_btn">Summarize Page</string>
+    <string name="browser_ask_page_btn">Ask Joya</string>
+    <string name="browser_bookmarks_title">Quick Links</string>
+    <string name="browser_back_cd">Go back</string>
+    <string name="browser_reload_cd">Reload page</string>
+
+    <!-- Main HUD -->
+    <string name="hud_start">start</string>
+    <string name="hud_stop">stop</string>
+    <string name="hud_wake">wake</string>
+    <string name="hud_mute">mute</string>
+    <string name="hud_muted">muted</string>
+    <string name="hud_sleep_action">sleep</string>
+    <string name="hud_mic_muted_hint">mic muted · tap muted to unmute</string>
+    <string name="hud_sleeping_hint">ঠিক আছে, আমি এখন ঘুমাচ্ছি · say \"Hey Joya\"</string>
+    <string name="hud_screen_reading_active">Screen reading active</string>
+    <string name="hud_wake_word_ready">\"hey jaya\" wake word ready</string>
+    <string name="hud_battery_prompt">Background wake word works best without battery restrictions.</string>
+    <string name="action_later">later</string>
+    <string name="action_allow">allow</string>
+    <string name="action_back">back</string>
+    <string name="action_cancel">cancel</string>
+    <string name="action_save">save</string>
+    <string name="action_clear">clear</string>
+    <string name="action_delete">delete</string>
+    <string name="action_edit">edit</string>
+    <string name="action_refresh">refresh</string>
+
+    <!-- Chat -->
+    <string name="chat_message_hint">message joya</string>
+    <string name="chat_terminal_hint">enter shell command (e.g. ls -la, pwd, df -h)…</string>
+    <string name="chat_terminal_badge">Terminal Backend</string>
+    <string name="chat_terminal_cd">Toggle Terminal mode</string>
+    <string name="chat_send">send</string>
+    <string name="chat_empty_title">no messages yet</string>
+    <string name="chat_empty_active">Voice session is active — spoken transcripts and text messages appear here live.</string>
+    <string name="chat_empty_idle">Send text, code snippets, documents, or images to Joya below, or start voice in Microphone.</string>
+    <string name="chat_responding">jaya is responding...</string>
+    <string name="chat_cta_microphone">microphone</string>
+    <string name="chat_cta_api_key">add api key</string>
+
+    <!-- Settings -->
+    <string name="settings_section_profile">profile &amp; voice</string>
+    <string name="settings_section_connection">connection &amp; memory</string>
+    <string name="settings_section_diagnostics">safety &amp; diagnostics</string>
+    <string name="settings_section_about">about &amp; support</string>
+    <string name="settings_user_name">user name</string>
+    <string name="settings_personality">personality mode</string>
+    <string name="settings_voice">voice</string>
+    <string name="settings_voice_recognition">voice recognition</string>
+    <string name="settings_wake_word">wake word</string>
+    <string name="settings_api_key">api key</string>
+    <string name="settings_memory">memory</string>
+    <string name="settings_phone_control">phone control</string>
+    <string name="settings_screen_understanding">screen understanding</string>
+    <string name="settings_logs">logs</string>
+    <string name="settings_theme">theme</string>
+    <string name="settings_help">help &amp; support</string>
+    <string name="settings_update">update</string>
+    <string name="settings_about_info">about &amp; info</string>
+    <string name="settings_version">version</string>
+    <string name="screen_consent_toggle">authorize screen reading</string>
+    <string name="speaker_enable_title">speaker recognition</string>
+    <string name="memory_persistent_title">persistent memory</string>
+    <string name="memory_persistent_on_desc">active across sessions</string>
+    <string name="memory_persistent_off_desc">paused — existing facts kept locally</string>
+    <string name="memory_adaptive_title">automatic learning</string>
+    <string name="memory_adaptive_desc">learns non-sensitive preferences from conversations; sensitive credentials are always excluded.</string>
+    <string name="memory_search_hint">search memories...</string>
+    <string name="memory_empty">no saved memories yet.\nask joya to remember preferences or facts.</string>
+
+    <!-- Personality Modes -->
+    <string name="personality_assistant_title">Assistant Mode</string>
+    <string name="personality_assistant_desc">Professional, clear, calm, and task-focused responses tailored for productivity and reliable phone actions.</string>
+    <string name="personality_girlfriend_title">Girlfriend Mode</string>
+    <string name="personality_girlfriend_desc">Loving, caring, affectionate, and emotionally warm conversation with respectful boundaries.</string>
+    <string name="personality_friend_title">Friend Mode</string>
+    <string name="personality_friend_desc">Cheerful, casual, and encouraging everyday chat like a close Bangladeshi friend.</string>
+    <string name="personality_note">Applies across voice and text conversations in Bengali without changing chat history, memory, or safety rules.</string>
+
+    <!-- Help & Support -->
+    <string name="help_intro_title">getting started &amp; voice</string>
+    <string name="help_intro_body">Tap the center Microphone button or orb to start a Gemini Live voice call, or type/share files in Chat. Say \"Hey Joya\", \"Wake up Joya\", \"জয়া\", or \"কি খবর জয়া?\" when waking; say \"চুপ করো\" to pause speech, and \"ঘুমাও\", \"পরে কথা হবে\", or \"Go to sleep\" to enter Sleep Mode while keeping wake detection ready.</string>
+    <string name="help_config_title">api key, personality, memory &amp; voice recognition</string>
+    <string name="help_config_body">Add your Gemini API key in Settings (stored only in EncryptedSharedPreferences). Choose Assistant, Girlfriend, or Friend under Personality Mode. Manage saved memories or Automatic Learning under Memory, authorize Screen Understanding after reading the privacy disclosure, and optionally enroll your voice under Voice Recognition.</string>
+    <string name="help_tools_title">supported tools &amp; screen understanding</string>
+    <string name="help_tools_body">Joya supports live time, battery status, app launching, volume, flashlight, alarms, timers, phone calls, WhatsApp messages (with full-name + last-4-digit confirmation), smart YouTube / YouTube Music search, and consent-gated Screen Understanding via Android Accessibility.</string>
+    <string name="help_faq_title">faq &amp; troubleshooting</string>
+    <string name="help_faq_body">No reply? Check your Gemini API key with Test and verify internet access. Echo or missed wake word? Keep Microphone permission enabled and disable battery optimization when prompted. Sideloaded Accessibility blocked on Android 13+? Open App info → three-dot menu → Allow restricted settings.</string>
+    <string name="help_support_title">contact &amp; support</string>
+    <string name="help_support_unconfigured">Support contact details are not configured in this build yet.</string>
+
+    <!-- Update -->
+    <string name="update_current_version">installed version</string>
+    <string name="update_last_checked">last checked</string>
+    <string name="update_never_checked">never</string>
+    <string name="update_check_action">check for updates</string>
+    <string name="update_checking">checking...</string>
+    <string name="update_status_label">status</string>
+    <string name="update_status_not_configured">Update checking is not configured yet.</string>
+    <string name="update_status_detail">Joya AI checks official releases directly from GitHub (emranmofficials/JoyaAI) and launches Android\'s package installer cleanly.</string>
+    <string name="update_source_label">release source</string>
+    <string name="update_install_permission">install permission</string>
+    <string name="update_permission_granted">allowed</string>
+    <string name="update_permission_missing">grant permission</string>
+    <string name="update_up_to_date">You are running the latest version</string>
+    <string name="update_available_badge">Update available</string>
+    <string name="update_download_install">Download &amp; Install APK</string>
+    <string name="update_install_now">Install Downloaded APK</string>
+    <string name="update_downloading">Downloading update…</string>
+
+    <!-- About & Info -->
+    <string name="about_name_row">app name</string>
+    <string name="about_bengali_name_row">bengali name</string>
+    <string name="about_bengali_name_val">জয়া</string>
+    <string name="about_tagline_row">tagline</string>
+    <string name="about_engine_row">ai engine</string>
+    <string name="about_engine_configured">Gemini Live (configured)</string>
+    <string name="about_engine_not_configured">Gemini Live (add API key in Settings)</string>
+    <string name="about_creator_row">created by</string>
+    <string name="about_creator_value">Imran Mahmud (ইমরান মাহমুদ)</string>
+    <string name="about_description">Joya AI (জয়া) is a monochrome Bangla-first voice and chat companion built for everyday Android assistance, persistent local memory, and safe device automation.</string>
+    <string name="about_copyright">© 2026 Imran Mahmud. Joya AI.</string>
+    <string name="memory_clear_title">clear all memories</string>
+    <string name="memory_clear_body">Delete all %1$d saved memories from this device? This cannot be undone.</string>
+    <string name="memory_forget_title">forget memory</string>
+    <string name="logs_clear_title">clear logs</string>
+    <string name="logs_clear_body">Clear all %1$d diagnostic log entries?</string>
+    <string name="logs_empty">No redacted diagnostic logs yet.</string>
+    <string name="settings_app_notes">app notes</string>
+    <string name="settings_readiness">readiness check</string>
+    <string name="logs_copy_report">copy report</string>
+    <string name="logs_report_copied">report copied</string>
+</resources>

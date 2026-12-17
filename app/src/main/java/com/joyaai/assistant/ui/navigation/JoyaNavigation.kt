@@ -1,0 +1,325 @@
+package com.joyaai.assistant.ui.navigation
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joyaai.assistant.R
+import com.joyaai.assistant.audio.SpeakerRecognitionEngine
+import com.joyaai.assistant.browser.InAppBrowserBridge
+import com.joyaai.assistant.chat.data.ChatAttachment
+import com.joyaai.assistant.chat.data.ConversationMessage
+import com.joyaai.assistant.chat.data.ConversationRepository
+import com.joyaai.assistant.chat.presentation.ChatScreen
+import com.joyaai.assistant.chat.presentation.ChatViewModel
+import com.joyaai.assistant.data.AppNotesStore
+import com.joyaai.assistant.data.JoyaPreferences
+import com.joyaai.assistant.data.JoyaSettingsState
+import com.joyaai.assistant.data.MemoryStore
+import com.joyaai.assistant.service.CameraDirective
+import com.joyaai.assistant.service.JoyaUiStatus
+import com.joyaai.assistant.ui.browser.BrowserScreen
+import com.joyaai.assistant.ui.camera.CameraScreen
+import com.joyaai.assistant.ui.home.HomeScreen
+import com.joyaai.assistant.ui.settings.SettingsScreen
+import com.joyaai.assistant.ui.theme.LocalJoyaColors
+import kotlinx.coroutines.launch
+
+/**
+ * Top-level 3-tab navigation host styled after the Midnight Cyan/Purple prototype:
+ * Chat (left), Microphone Home (center), Settings (right), with global Live header,
+ * glassmorphic bottom bar, and shared ConversationRepository across voice and text.
+ */
+@Composable
+fun JoyaNavigation(
+    settingsState: JoyaSettingsState,
+    uiStatus: JoyaUiStatus,
+    preferences: JoyaPreferences,
+    memoryStore: MemoryStore,
+    conversationRepository: ConversationRepository,
+    appNotesStore: AppNotesStore? = null,
+    isWakeWordRunning: () -> Boolean = { false },
+    speakerEngine: SpeakerRecognitionEngine? = null,
+    onToggleVoiceSession: () -> Unit,
+    onToggleMute: () -> Unit,
+    onSleepRequested: () -> Unit = {},
+    onSendChatMessage: (
+        messageId: String,
+        text: String,
+        attachments: List<ChatAttachment>,
+        recentHistory: List<ConversationMessage>
+    ) -> Unit,
+    onRunTerminalCommand: (messageId: String, command: String) -> Unit = { _, _ -> },
+    terminalCwd: String = "",
+    cameraDirective: CameraDirective? = null,
+    onConsumeCameraDirective: () -> Unit = {},
+    onSetVisionActive: (Boolean) -> Unit = {},
+    onStartVoiceWithEyes: () -> Unit = {},
+    onSendLiveVisionFrame: (ByteArray) -> Boolean = { false },
+    browserBridge: InAppBrowserBridge? = null,
+    openBrowserTabSignal: Long? = null,
+    onConsumeOpenBrowserTabSignal: () -> Unit = {},
+    onWakeWordChanged: (Boolean) -> Unit,
+    onPersonalityModeChanged: () -> Unit = {},
+    onPauseWakeForEnroll: () -> Unit = {},
+    onResumeWakeAfterEnroll: () -> Unit = {},
+    onSpeakerProfileChanged: () -> Unit = {},
+    onMarkBatteryPromptShown: () -> Unit
+) {
+    val colors = LocalJoyaColors.current
+    val context = LocalContext.current
+    val hairline = with(LocalDensity.current) { 1.toDp() }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarScope = rememberCoroutineScope()
+    val notificationsComingSoon = stringResource(R.string.notifications_coming_soon)
+
+    var selectedTab by rememberSaveable { mutableStateOf(NavigationDestination.MICROPHONE) }
+    var clearPromptOpen by remember { mutableStateOf(false) }
+
+    val chatViewModel = remember(conversationRepository) {
+        ChatViewModel(
+            repository = conversationRepository,
+            sendTextDispatch = onSendChatMessage,
+            runTerminalDispatch = onRunTerminalCommand
+        )
+    }
+    val chatUiState by chatViewModel.uiState.collectAsStateWithLifecycle()
+
+    DisposableEffect(chatViewModel) {
+        onDispose { chatViewModel.dispose() }
+    }
+
+    BackHandler(enabled = selectedTab != NavigationDestination.MICROPHONE) {
+        selectedTab = NavigationDestination.MICROPHONE
+    }
+
+    LaunchedEffect(cameraDirective?.id) {
+        val dir = cameraDirective ?: return@LaunchedEffect
+        if (dir.action == "open" || dir.action == "start_live") {
+            selectedTab = NavigationDestination.CAMERA
+        }
+    }
+
+    LaunchedEffect(openBrowserTabSignal) {
+        if (openBrowserTabSignal != null) {
+            selectedTab = NavigationDestination.BROWSER
+            onConsumeOpenBrowserTabSignal()
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.background),
+        containerColor = colors.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            JoyaAppHeader(
+                isVoiceActive = uiStatus.isVoiceSessionActive,
+                showClearChat = selectedTab == NavigationDestination.CHAT && chatUiState.messages.isNotEmpty(),
+                onClearChatClick = { clearPromptOpen = true },
+                onNotificationClick = {
+                    snackbarScope.launch {
+                        snackbarHostState.currentSnackbarData?.dismiss()
+                        snackbarHostState.showSnackbar(
+                            message = notificationsComingSoon,
+                            duration = SnackbarDuration.Short
+                        )
+                    }
+                }
+            )
+        },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = colors.elevated,
+                    contentColor = colors.foreground,
+                    shape = RoundedCornerShape(999.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 20.dp, vertical = 10.dp)
+                        .border(hairline, colors.borderHighlight, RoundedCornerShape(999.dp))
+                )
+            }
+        },
+        bottomBar = {
+            JoyaBottomBar(
+                selectedTab = selectedTab,
+                orbState = uiStatus.orbState,
+                isVoiceActive = uiStatus.isVoiceSessionActive,
+                audioLevel = uiStatus.audioLevel,
+                onSelectChat = {
+                    if (selectedTab != NavigationDestination.CHAT) {
+                        selectedTab = NavigationDestination.CHAT
+                    }
+                },
+                onSelectCamera = {
+                    if (selectedTab != NavigationDestination.CAMERA) {
+                        selectedTab = NavigationDestination.CAMERA
+                    }
+                },
+                onCenterMicClick = {
+                    if (selectedTab != NavigationDestination.MICROPHONE) {
+                        selectedTab = NavigationDestination.MICROPHONE
+                    } else {
+                        onToggleVoiceSession()
+                    }
+                },
+                onSelectBrowser = {
+                    if (selectedTab != NavigationDestination.BROWSER) {
+                        selectedTab = NavigationDestination.BROWSER
+                    }
+                },
+                onSelectSettings = {
+                    if (selectedTab != NavigationDestination.SETTINGS) {
+                        selectedTab = NavigationDestination.SETTINGS
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(colors.background)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(colors.accentCyan.copy(alpha = 0.055f), Color.Transparent),
+                        center = Offset(450f, 0f),
+                        radius = 800f
+                    )
+                )
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(colors.accentPurple.copy(alpha = 0.055f), Color.Transparent),
+                        center = Offset(900f, 1400f),
+                        radius = 900f
+                    )
+                )
+        ) {
+            Crossfade(
+                targetState = selectedTab,
+                animationSpec = tween(durationMillis = 200),
+                label = "main_tab_crossfade"
+            ) { tab ->
+                when (tab) {
+                    NavigationDestination.CHAT -> {
+                        ChatScreen(
+                            viewModel = chatViewModel,
+                            isVoiceSessionActive = uiStatus.isVoiceSessionActive,
+                            hasApiKey = settingsState.hasApiKey,
+                            timeFormatMode = settingsState.timeFormatMode,
+                            terminalCwd = terminalCwd,
+                            clearPromptOpen = clearPromptOpen,
+                            onDismissClearPrompt = { clearPromptOpen = false },
+                            onNavigateToMic = {
+                                selectedTab = NavigationDestination.MICROPHONE
+                            },
+                            onNavigateToSettings = {
+                                selectedTab = NavigationDestination.SETTINGS
+                            }
+                        )
+                    }
+                    NavigationDestination.CAMERA -> {
+                        CameraScreen(
+                            isVoiceSessionActive = uiStatus.isVoiceSessionActive,
+                            isVisionActive = uiStatus.isVisionActive,
+                            cameraDirective = cameraDirective,
+                            onConsumeCameraDirective = onConsumeCameraDirective,
+                            onSetVisionActive = onSetVisionActive,
+                            onStartVoiceWithEyes = onStartVoiceWithEyes,
+                            onSendLiveVisionFrame = onSendLiveVisionFrame,
+                            onSendCapturedBitmap = { bitmap, prompt ->
+                                chatViewModel.sendCapturedBitmap(context, bitmap, prompt)
+                                selectedTab = NavigationDestination.CHAT
+                            },
+                            onSendGalleryUri = { uri, prompt ->
+                                chatViewModel.sendGalleryImage(context, uri, prompt)
+                                selectedTab = NavigationDestination.CHAT
+                            },
+                            onShowMessage = { msg ->
+                                snackbarScope.launch {
+                                    snackbarHostState.currentSnackbarData?.dismiss()
+                                    snackbarHostState.showSnackbar(msg, duration = SnackbarDuration.Short)
+                                }
+                            }
+                        )
+                    }
+                    NavigationDestination.MICROPHONE -> {
+                        HomeScreen(
+                            status = uiStatus,
+                            hasApiKey = settingsState.hasApiKey,
+                            wakeWordEnabled = settingsState.wakeWordEnabled,
+                            batteryPromptShown = settingsState.batteryPromptShown,
+                            onMarkBatteryPromptShown = onMarkBatteryPromptShown,
+                            onOrbClick = onToggleVoiceSession,
+                            onToggleMute = onToggleMute,
+                            onSleepClick = onSleepRequested,
+                            onQuickPrompt = { prompt ->
+                                chatViewModel.sendPrompt(prompt)
+                                if (!uiStatus.isVoiceSessionActive) {
+                                    selectedTab = NavigationDestination.CHAT
+                                }
+                            }
+                        )
+                    }
+                    NavigationDestination.BROWSER -> {
+                        BrowserScreen(
+                            browserBridge = browserBridge,
+                            onAskJoyaWithPageContext = { prompt ->
+                                chatViewModel.sendPrompt(prompt)
+                                selectedTab = NavigationDestination.CHAT
+                            }
+                        )
+                    }
+                    NavigationDestination.SETTINGS -> {
+                        SettingsScreen(
+                            settingsState = settingsState,
+                            preferences = preferences,
+                            memoryStore = memoryStore,
+                            appNotesStore = appNotesStore,
+                            isWakeWordRunning = isWakeWordRunning,
+                            speakerEngine = speakerEngine,
+                            speakerState = uiStatus.speakerState,
+                            onWakeWordChanged = onWakeWordChanged,
+                            onPersonalityModeChanged = onPersonalityModeChanged,
+                            onPauseWakeForEnroll = onPauseWakeForEnroll,
+                            onResumeWakeAfterEnroll = onResumeWakeAfterEnroll,
+                            onSpeakerProfileChanged = onSpeakerProfileChanged
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
