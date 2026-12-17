@@ -93,7 +93,7 @@ fun HelpSupportScreen(
         )
         HelpGuideCard(
             title = stringResource(R.string.help_support_title),
-            body = stringResource(R.string.help_support_unconfigured)
+            body = stringResource(R.string.help_support_body)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -107,9 +107,9 @@ private fun HelpGuideCard(title: String, body: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(colors.surface)
-            .border(hairline, colors.divider, RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.card)
+            .border(hairline, colors.cardBorder, RoundedCornerShape(16.dp))
             .padding(16.dp)
     ) {
         Text(

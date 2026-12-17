@@ -40,7 +40,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Fluid Light Sphere matching the flagship HTML mockup (`drawFluidOrb`):
+ * Fluid Light Sphere orb renderer:
  * Organic sine-deformed glass boundary, expanding sonic ripples on state energy,
  * soft obsidian/cyan/indigo screen-blended plasma blobs, and crystal crescent highlight.
  */
@@ -62,6 +62,7 @@ fun JoyaOrb(
     var smoothedAudio by remember { mutableFloatStateOf(0f) }
     var curDeform by remember { mutableFloatStateOf(4.5f) }
     var orbAlpha by remember { mutableFloatStateOf(1f) }
+    val organicPath = remember { Path() }
 
     val targetMidColor = when (state) {
         OrbState.STANDBY -> Color(0xFF38BDF8)
@@ -114,6 +115,15 @@ fun JoyaOrb(
     LaunchedEffect(Unit) {
         var lastNanos = 0L
         while (true) {
+            if (!latestPulse && (latestState == OrbState.STANDBY ||
+                    latestState == OrbState.SLEEPING ||
+                    latestState == OrbState.DISCONNECTED ||
+                    latestState == OrbState.MUTED)
+            ) {
+                lastNanos = 0L
+                kotlinx.coroutines.delay(120L)
+                continue
+            }
             withFrameNanos { nanos ->
                 if (lastNanos == 0L) {
                     lastNanos = nanos
@@ -217,8 +227,9 @@ fun JoyaOrb(
                 }
             }
 
-            // 3. Organic Sine-Deformed Sphere Path (`traceOrganicCircle`)
-            val organicPath = buildOrganicCirclePath(
+            // 3. Organic Sine-Deformed Sphere Path
+            updateOrganicCirclePath(
+                path = organicPath,
                 cx = cx,
                 cy = cy,
                 radius = baseRadius,
@@ -295,7 +306,7 @@ fun JoyaOrb(
                     blendMode = BlendMode.Screen
                 )
 
-                // Crystal Glass Crescent Specular Highlight (Matches Logo & HTML Mockup)
+                // Crystal Glass Crescent Specular Highlight
                 val hlRadius = baseRadius * 0.52f
                 val hlCenter = Offset(cx - baseRadius * 0.24f, cy - baseRadius * 0.26f)
                 drawArc(
@@ -321,17 +332,20 @@ fun JoyaOrb(
     }
 }
 
-private fun buildOrganicCirclePath(
+private const val ORB_STEPS = 72
+private const val ORB_TWO_PI = (2.0 * PI).toFloat()
+
+private fun updateOrganicCirclePath(
+    path: Path,
     cx: Float,
     cy: Float,
     radius: Float,
     phase: Float,
     deformPx: Float
-): Path {
-    val steps = 72
-    val path = Path()
-    for (i in 0 until steps) {
-        val angle = (i.toFloat() / steps.toFloat()) * (2f * PI.toFloat())
+) {
+    path.reset()
+    for (i in 0 until ORB_STEPS) {
+        val angle = (i.toFloat() / ORB_STEPS.toFloat()) * ORB_TWO_PI
         val n1 = sin(angle * 2f + phase * 1.2f) * deformPx
         val n2 = cos(angle * 3f - phase * 1.7f) * (deformPx * 0.65f)
         val n3 = sin(angle * 5f + phase * 0.9f) * (deformPx * 0.35f)
@@ -341,5 +355,4 @@ private fun buildOrganicCirclePath(
         if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
     }
     path.close()
-    return path
 }

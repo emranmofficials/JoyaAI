@@ -249,8 +249,8 @@ class UiAndLoggingTest {
         assertEquals("জয়া", bnKeys["app_name"])
         assertEquals("Joya AI", enKeys["header_app_name"])
         assertEquals("Your AI Companion", enKeys["header_subtitle"])
-        assertEquals("Notifications coming soon", enKeys["notifications_coming_soon"])
-        assertFalse(bnKeys.getValue("notifications_coming_soon").isBlank())
+        assertFalse(enKeys.getValue("notif_center_title").isBlank())
+        assertFalse(bnKeys.getValue("notif_center_title").isBlank())
         assertFalse(bnKeys.getValue("header_subtitle").isBlank())
     }
 

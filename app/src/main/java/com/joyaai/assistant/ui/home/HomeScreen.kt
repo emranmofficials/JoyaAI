@@ -8,11 +8,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -31,16 +29,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -62,6 +59,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.joyaai.assistant.R
 import com.joyaai.assistant.service.JoyaUiStatus
 import com.joyaai.assistant.ui.orb.GeminiConnectionState
@@ -150,7 +150,6 @@ private val voiceQuickPrompts = listOf(
  * (3) floating quick voice prompt pills + live status pill + wake hint,
  * (4) Start/Stop & Mute/Unmute controls + hidden long-press debug bar & battery notice.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     status: JoyaUiStatus,
@@ -166,30 +165,31 @@ fun HomeScreen(
 ) {
     val colors = LocalJoyaColors.current
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val hairline = with(LocalDensity.current) { 1.toDp() }
 
-    var debugVisible by rememberSaveable { mutableStateOf(false) }
-    var debugStateOverride by remember { mutableStateOf<OrbState?>(null) }
-    var debugAudioOverride by remember { mutableFloatStateOf(0.5f) }
-    var pulseEnabled by rememberSaveable { mutableStateOf(true) }
-
     val pm = remember(context) { context.getSystemService(PowerManager::class.java) }
-    val needsBatteryPrompt = remember(wakeWordEnabled, batteryPromptShown) {
-        wakeWordEnabled &&
-            !batteryPromptShown &&
-            pm != null &&
-            !pm.isIgnoringBatteryOptimizations(context.packageName)
+    var ignoringBattery by remember(pm) {
+        mutableStateOf(pm?.isIgnoringBatteryOptimizations(context.packageName) ?: true)
     }
+
+    DisposableEffect(lifecycleOwner, pm) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                ignoringBattery = pm?.isIgnoringBatteryOptimizations(context.packageName) ?: true
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val needsBatteryPrompt = wakeWordEnabled && !batteryPromptShown && !ignoringBattery
     var showBatteryPrompt by remember(needsBatteryPrompt) { mutableStateOf(needsBatteryPrompt) }
 
-    val hudState = remember(status, hasApiKey, debugStateOverride) {
-        resolveHudState(status, hasApiKey, debugStateOverride)
+    val hudState = remember(status, hasApiKey) {
+        resolveHudState(status, hasApiKey)
     }
-    val effectiveAudioLevel = when {
-        debugStateOverride != null -> debugAudioOverride
-        hudState.orbState == OrbState.MUTED -> 0f
-        else -> status.audioLevel
-    }
+    val effectiveAudioLevel = if (hudState.orbState == OrbState.MUTED) 0f else status.audioLevel
 
     val mutedHint = stringResource(R.string.hud_mic_muted_hint)
     val sleepingHint = stringResource(R.string.hud_sleeping_hint)
@@ -241,7 +241,7 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // TOP: Minimal Mockup Status Pill (`voiceTopStatus` — long press reveals debug controls)
+            // TOP: Minimal Status Pill
             Row(
                 modifier = Modifier
                     .padding(top = if (compactVertical) 2.dp else 4.dp)
@@ -254,17 +254,6 @@ fun HomeScreen(
                         hairline,
                         if (isLivePill) colors.accentCyan.copy(alpha = 0.30f) else colors.cardBorder,
                         RoundedCornerShape(999.dp)
-                    )
-                    .combinedClickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {},
-                        onLongClick = {
-                            debugVisible = !debugVisible
-                            if (!debugVisible) {
-                                debugStateOverride = null
-                            }
-                        }
                     )
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -297,7 +286,7 @@ fun HomeScreen(
                 JoyaOrb(
                     state = hudState.orbState,
                     audioLevel = effectiveAudioLevel,
-                    pulseEnabled = pulseEnabled,
+                    pulseEnabled = true,
                     onClick = onOrbClick,
                     orbSize = responsiveOrbDp,
                     modifier = Modifier.semantics {
@@ -333,6 +322,7 @@ fun HomeScreen(
 
                 val transcriptLine = when {
                     status.isScreenReadingActive -> stringResource(R.string.hud_screen_reading_active)
+                    !hasApiKey && !status.isVoiceSessionActive -> "শুরু করতে Settings-এ Gemini API Key যোগ করুন"
                     hudState.orbState == OrbState.SLEEPING -> "ঠিক আছে, আমি ঘুমাচ্ছি…"
                     hudState.orbState == OrbState.MUTED -> "মাইক মিউট করা আছে"
                     hudState.orbState == OrbState.LISTENING -> "আমি শুনছি, বলো কী করতে হবে?"
@@ -471,85 +461,7 @@ fun HomeScreen(
         }
 
         AnimatedVisibility(
-            visible = debugVisible,
-            enter = fadeIn(tween(220)),
-            exit = fadeOut(tween(180)),
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(hairline, colors.borderHighlight, RoundedCornerShape(16.dp))
-                    .background(colors.elevated)
-                    .padding(12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    listOf(
-                        OrbState.STANDBY,
-                        OrbState.LISTENING,
-                        OrbState.THINKING,
-                        OrbState.SPEAKING,
-                        OrbState.MUTED,
-                        OrbState.SLEEPING
-                    ).forEach { stateOption ->
-                        val selected = debugStateOverride == stateOption
-                        Text(
-                            text = stateOption.name.lowercase(),
-                            style = JoyaTextStyles.statusLabel.copy(fontSize = 9.sp, letterSpacing = 0.8.sp),
-                            color = if (selected) colors.accentCyan else colors.secondary,
-                            modifier = Modifier
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) {
-                                    debugStateOverride = if (selected) null else stateOption
-                                }
-                                .padding(4.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Slider(
-                        value = debugAudioOverride,
-                        onValueChange = { debugAudioOverride = it },
-                        modifier = Modifier.weight(1f),
-                        colors = SliderDefaults.colors(
-                            thumbColor = colors.accentCyan,
-                            activeTrackColor = colors.accentCyan,
-                            inactiveTrackColor = colors.divider
-                        )
-                    )
-                    Spacer(modifier = Modifier.padding(horizontal = 6.dp))
-                    Text(
-                        text = if (pulseEnabled) "pulse:on" else "pulse:off",
-                        style = JoyaTextStyles.statusLabel,
-                        color = colors.accentCyan,
-                        modifier = Modifier
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) { pulseEnabled = !pulseEnabled }
-                            .padding(4.dp)
-                    )
-                }
-            }
-        }
-
-        AnimatedVisibility(
-            visible = showBatteryPrompt && !debugVisible,
+            visible = showBatteryPrompt,
             enter = fadeIn(tween(220)),
             exit = fadeOut(tween(180)),
             modifier = Modifier
@@ -669,6 +581,7 @@ private fun AcousticEqualizerBars(
     secondaryColor: Color
 ) {
     var wavePhase by remember { mutableFloatStateOf(0f) }
+    val latestOrbState by rememberUpdatedState(orbState)
     val isDynamic = orbState == OrbState.LISTENING ||
         orbState == OrbState.SPEAKING ||
         orbState == OrbState.THINKING ||
@@ -684,7 +597,7 @@ private fun AcousticEqualizerBars(
                 }
                 val dt = ((nanos - last) / 1_000_000_000f).coerceIn(0f, 0.05f)
                 last = nanos
-                val speed = when (orbState) {
+                val speed = when (latestOrbState) {
                     OrbState.SPEAKING -> 7.2f
                     OrbState.LISTENING -> 5.4f
                     OrbState.THINKING -> 4.6f

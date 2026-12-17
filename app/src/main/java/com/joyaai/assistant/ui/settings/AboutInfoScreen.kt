@@ -26,6 +26,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.joyaai.assistant.R
 import com.joyaai.assistant.ui.theme.JoyaTextStyles
@@ -82,9 +84,9 @@ fun AboutInfoScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(colors.surface)
-                .border(hairline, colors.divider, RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(16.dp))
+                .background(colors.card)
+                .border(hairline, colors.cardBorder, RoundedCornerShape(16.dp))
                 .padding(horizontal = 16.dp)
         ) {
             AboutRow(stringResource(R.string.about_name_row), stringResource(R.string.header_app_name))
@@ -144,7 +146,11 @@ private fun AboutRow(label: String, value: String) {
         Text(
             text = value,
             style = JoyaTextStyles.rowValue,
-            color = colors.secondary
+            color = colors.secondary,
+            textAlign = TextAlign.End,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
         )
     }
 }

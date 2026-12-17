@@ -8,19 +8,16 @@
     <string name="header_badge">জয়া</string>
     <string name="header_logo_cd">Joya AI logo</string>
     <string name="notifications_bell_cd">Notifications</string>
-    <string name="notifications_coming_soon">Notifications coming soon</string>
 
     <!-- Bottom Navigation -->
     <string name="tab_chat">Chat</string>
     <string name="tab_camera">Camera</string>
-    <string name="tab_mic">Mic</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_settings">Settings</string>
 
     <!-- Camera Vision -->
     <string name="camera_vision_title">Joya Vision</string>
     <string name="camera_mode_vision">Vision</string>
-    <string name="camera_mode_ocr">Text OCR</string>
     <string name="camera_mode_translate">Translate</string>
     <string name="camera_mode_document">Document</string>
     <string name="camera_captured_prompt_document">Scan this document clearly, preserve headings and structure, and summarize key points in Bengali.</string>
@@ -37,7 +34,6 @@
     <string name="camera_captured_prompt_vision">Analyze this image in detail and explain what you see in natural Bengali.</string>
     <string name="camera_captured_prompt_ocr">Extract all readable text from this image accurately and organize it clearly.</string>
     <string name="camera_captured_prompt_translate">Read the text in this image and translate it clearly into natural Bengali.</string>
-    <string name="camera_no_camera_hint">Tap Capture for camera preview or Gallery to send any photo to Joya AI</string>
     <string name="camera_permission_title">Joya Eyes Need Camera Access</string>
     <string name="camera_permission_body">Grant camera permission so Joya can see live video frames during calls or snap photos to answer your questions.</string>
     <string name="camera_grant_btn">Enable Camera</string>
@@ -49,8 +45,6 @@
     <string name="browser_summarize_btn">Summarize Page</string>
     <string name="browser_translate_btn">Translate to Bangla</string>
     <string name="browser_speak_btn">Ask / Read Aloud</string>
-    <string name="browser_ask_page_btn">Ask Joya</string>
-    <string name="browser_bookmarks_title">Quick Links</string>
     <string name="browser_back_cd">Go back</string>
     <string name="browser_forward_cd">Go forward</string>
     <string name="browser_home_cd">Start page</string>
@@ -66,16 +60,12 @@
     <string name="browser_bangla_portals">Popular Portals</string>
 
     <!-- Main HUD -->
-    <string name="hud_start">start</string>
-    <string name="hud_stop">stop</string>
-    <string name="hud_wake">wake</string>
     <string name="hud_mute">mute</string>
     <string name="hud_muted">muted</string>
     <string name="hud_sleep_action">sleep</string>
     <string name="hud_mic_muted_hint">mic muted · tap muted to unmute</string>
     <string name="hud_sleeping_hint">ঠিক আছে, আমি এখন ঘুমাচ্ছি · say \"Hey Joya\"</string>
     <string name="hud_screen_reading_active">Screen reading active</string>
-    <string name="hud_wake_word_ready">\"hey jaya\" wake word ready</string>
     <string name="hud_battery_prompt">Background wake word works best without battery restrictions.</string>
     <string name="action_later">later</string>
     <string name="action_allow">allow</string>
@@ -92,11 +82,10 @@
     <string name="chat_terminal_hint">enter shell command (e.g. ls -la, pwd, df -h)…</string>
     <string name="chat_terminal_badge">Terminal Backend</string>
     <string name="chat_terminal_cd">Toggle Terminal mode</string>
-    <string name="chat_send">send</string>
     <string name="chat_empty_title">no messages yet</string>
     <string name="chat_empty_active">Voice session is active — spoken transcripts and text messages appear here live.</string>
     <string name="chat_empty_idle">Send text, code snippets, documents, or images to Joya below, or start voice in Microphone.</string>
-    <string name="chat_responding">jaya is responding...</string>
+    <string name="chat_responding">Joya is responding...</string>
     <string name="chat_cta_microphone">microphone</string>
     <string name="chat_cta_api_key">add api key</string>
 
@@ -149,7 +138,7 @@
     <string name="help_faq_title">faq &amp; troubleshooting</string>
     <string name="help_faq_body">No reply? Check your Gemini API key with Test and verify internet access. Echo or missed wake word? Keep Microphone permission enabled and disable battery optimization when prompted. Sideloaded Accessibility blocked on Android 13+? Open App info → three-dot menu → Allow restricted settings.</string>
     <string name="help_support_title">contact &amp; support</string>
-    <string name="help_support_unconfigured">Support contact details are not configured in this build yet.</string>
+    <string name="help_support_body">Report bugs, request features, or download updates at github.com/emranmofficials/JoyaAI or reach developer Imran Mahmud at emranmofficials@gmail.com.</string>
 
     <!-- Update -->
     <string name="update_current_version">installed version</string>
@@ -158,7 +147,6 @@
     <string name="update_check_action">check for updates</string>
     <string name="update_checking">checking...</string>
     <string name="update_status_label">status</string>
-    <string name="update_status_not_configured">Update checking is not configured yet.</string>
     <string name="update_status_detail">Joya AI checks official releases directly from GitHub (emranmofficials/JoyaAI) and launches Android\'s package installer cleanly.</string>
     <string name="update_source_label">release source</string>
     <string name="update_install_permission">install permission</string>

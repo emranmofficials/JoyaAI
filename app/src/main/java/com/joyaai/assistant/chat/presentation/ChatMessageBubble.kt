@@ -225,7 +225,7 @@ fun ChatMessageBubble(
         return
     }
 
-    // Joya Assistant open-flow message matching the flagship HTML mockup
+    // Joya Assistant open-flow message bubble
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.Start

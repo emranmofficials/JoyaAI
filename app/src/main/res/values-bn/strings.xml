@@ -8,19 +8,16 @@
     <string name="header_badge">জয়া</string>
     <string name="header_logo_cd">জয়া এআই লোগো</string>
     <string name="notifications_bell_cd">নোটিফিকেশন</string>
-    <string name="notifications_coming_soon">নোটিফিকেশন সুবিধা শীঘ্রই আসছে</string>
 
     <!-- Bottom Navigation -->
     <string name="tab_chat">চ্যাট</string>
     <string name="tab_camera">ক্যামেরা</string>
-    <string name="tab_mic">মাইক</string>
     <string name="tab_browser">ব্রাউজার</string>
     <string name="tab_settings">সেটিংস</string>
 
     <!-- Camera Vision -->
     <string name="camera_vision_title">জয়া ভিশন</string>
     <string name="camera_mode_vision">ভিশন</string>
-    <string name="camera_mode_ocr">টেক্সট পড়ো</string>
     <string name="camera_mode_translate">অনুবাদ</string>
     <string name="camera_mode_document">ডকুমেন্ট</string>
     <string name="camera_captured_prompt_document">এই ডকুমেন্টটি পরিষ্কারভাবে স্ক্যান করে মূল লেখা ও পয়েন্টগুলো বাংলায় সাজিয়ে দাও।</string>
@@ -37,7 +34,6 @@
     <string name="camera_captured_prompt_vision">এই ছবিটি ভালোভাবে বিশ্লেষণ করে বাংলায় সহজভাবে বুঝিয়ে বলো।</string>
     <string name="camera_captured_prompt_ocr">এই ছবির সমস্ত লেখা নির্ভুলভাবে পড়ে টেক্সট আকারে দাও।</string>
     <string name="camera_captured_prompt_translate">এই ছবির লেখাটি পড়ে সহজ ও সাবলীল বাংলায় অনুবাদ করে দাও।</string>
-    <string name="camera_no_camera_hint">ক্যামেরা দিয়ে তুলতে ক্যাপচার চাপুন অথবা গ্যালারি থেকে ছবি নির্বাচন করুন</string>
     <string name="camera_permission_title">জয়ার চোখের জন্য ক্যামেরা প্রয়োজন</string>
     <string name="camera_permission_body">লাইভ ভিডিওতে জয়া যেন সামনে সব দেখতে পায় এবং ছবি তুলে উত্তর দিতে পারে, তার জন্য ক্যামেরা পারমিশন দিন।</string>
     <string name="camera_grant_btn">ক্যামেরা চালু করুন</string>
@@ -49,8 +45,6 @@
     <string name="browser_summarize_btn">পেজ সারাংশ</string>
     <string name="browser_translate_btn">বাংলায় অনুবাদ</string>
     <string name="browser_speak_btn">জয়াকে শোনাও</string>
-    <string name="browser_ask_page_btn">জয়াকে জিজ্ঞেস</string>
-    <string name="browser_bookmarks_title">দ্রুত সাইট</string>
     <string name="browser_back_cd">পেছনে যান</string>
     <string name="browser_forward_cd">সামনে যান</string>
     <string name="browser_home_cd">স্টার্ট পেজ</string>
@@ -66,16 +60,12 @@
     <string name="browser_bangla_portals">জনপ্রিয় পোর্টাল</string>
 
     <!-- Main HUD -->
-    <string name="hud_start">শুরু</string>
-    <string name="hud_stop">থামান</string>
-    <string name="hud_wake">জাগান</string>
     <string name="hud_mute">মিউট</string>
     <string name="hud_muted">মিউটেড</string>
     <string name="hud_sleep_action">ঘুমাও</string>
     <string name="hud_mic_muted_hint">মাইক মিউট আছে · কথা বলতে আনমিউট করুন</string>
-    <string name="hud_sleeping_hint">ঠিক আছে, আমি এখন ঘুমাচ্ছি · \"Hey Jaya\" বলুন</string>
+    <string name="hud_sleeping_hint">ঠিক আছে, আমি এখন ঘুমাচ্ছি · \"Hey Joya\" বলুন</string>
     <string name="hud_screen_reading_active">স্ক্রিন পড়া চালু আছে</string>
-    <string name="hud_wake_word_ready">\"হে জয়া\" ওয়েক ওয়ার্ড চালু আছে</string>
     <string name="hud_battery_prompt">ব্যাকগ্রাউন্ড ওয়েক ওয়ার্ড নিরবচ্ছিন্ন রাখতে ব্যাটারি অপ্টিমাইজেশন বন্ধ রাখুন।</string>
     <string name="action_later">পরে</string>
     <string name="action_allow">অনুমতি দিন</string>
@@ -92,7 +82,6 @@
     <string name="chat_terminal_hint">টার্মিনাল কমান্ড লিখুন (যেমন: ls -la, pwd, df -h)…</string>
     <string name="chat_terminal_badge">টার্মিনাল ব্যাকএন্ড</string>
     <string name="chat_terminal_cd">টার্মিনাল মোড টগল</string>
-    <string name="chat_send">পাঠান</string>
     <string name="chat_empty_title">এখনও কোনো মেসেজ নেই</string>
     <string name="chat_empty_active">ভয়েস সেশন চালু আছে — আপনার কথা ও টেক্সট এখানে লাইভ দেখা যাবে।</string>
     <string name="chat_empty_idle">নিচে টেক্সট, কোড, ডকুমেন্ট বা ছবি পাঠান অথবা মাইক্রোফোন ট্যাবে কথা শুরু করুন।</string>
@@ -149,7 +138,7 @@
     <string name="help_faq_title">প্রশ্নোত্তর ও সমাধান</string>
     <string name="help_faq_body">উত্তর আসছে না? Settings-এ API Key Test করে ইন্টারনেট পরীক্ষা করুন। ইকো বা ওয়েক-ওয়ার্ড সমস্যায় মাইক্রোফোন পারমিশন চালু রাখুন এবং ব্যাটারি অপ্টিমাইজেশন বন্ধ করুন। Android 13+-এ Accessibility বন্ধ থাকলে App info → ডানদিকের ৩ ডট → Allow restricted settings চালু করুন।</string>
     <string name="help_support_title">যোগাযোগ ও সাপোর্ট</string>
-    <string name="help_support_unconfigured">এই বিল্ডে এখনও কোনো সাপোর্ট যোগাযোগের তথ্য সেট করা হয়নি।</string>
+    <string name="help_support_body">বাগ রিপোর্ট, নতুন ফিচার অনুরোধ বা আপডেটের জন্য github.com/emranmofficials/JoyaAI ভিজিট করুন অথবা ডেভেলপার ইমরান মাহমুদের সাথে যোগাযোগ করুন: emranmofficials@gmail.com।</string>
 
     <!-- Update -->
     <string name="update_current_version">ইনস্টলড ভার্সন</string>
@@ -158,7 +147,6 @@
     <string name="update_check_action">আপডেট যাচাই করুন</string>
     <string name="update_checking">যাচাই করা হচ্ছে...</string>
     <string name="update_status_label">অবস্থা</string>
-    <string name="update_status_not_configured">আপডেট চেকিং এখনও কনফিগার করা হয়নি।</string>
     <string name="update_status_detail">Joya AI সরাসরি GitHub Releases (emranmofficials/JoyaAI) থেকে নতুন ভার্সন যাচাই করে APK ডাউনলোড ও ইনস্টলার চালু করে।</string>
     <string name="update_source_label">রিলিজ সোর্স</string>
     <string name="update_install_permission">ইনস্টল অনুমতি</string>

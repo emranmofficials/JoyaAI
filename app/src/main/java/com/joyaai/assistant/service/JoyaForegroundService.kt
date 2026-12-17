@@ -88,7 +88,7 @@ class JoyaForegroundService : Service() {
             getString(R.string.app_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Jaya background voice service"
+            description = "Joya AI background voice service"
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)
@@ -107,8 +107,8 @@ class JoyaForegroundService : Service() {
 
         val contentText = when {
             showStopAction -> "working on your request"
-            sleeping -> "sleeping · say hey jaya to wake"
-            else -> "listening for hey jaya"
+            sleeping -> "sleeping · say Hey Joya to wake"
+            else -> "listening for Hey Joya"
         }
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)

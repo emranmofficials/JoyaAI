@@ -152,9 +152,9 @@ fun UpdateScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(colors.surface)
-                .border(hairline, colors.divider, RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(16.dp))
+                .background(colors.card)
+                .border(hairline, colors.cardBorder, RoundedCornerShape(16.dp))
                 .padding(horizontal = 16.dp)
         ) {
             UpdateInfoRow(
@@ -175,7 +175,7 @@ fun UpdateScreen(
             UpdateInfoRow(
                 label = stringResource(R.string.update_install_permission),
                 value = if (canInstall) permGrantedLabel else permMissingLabel,
-                valueColor = if (canInstall) colors.foreground else colors.secondary,
+                valueColor = if (canInstall) colors.accentEmerald else colors.accentCyan,
                 onClick = if (canInstall) null else ({ updater.openInstallPermissionSettings() })
             )
             HorizontalDivider(thickness = hairline, color = colors.divider)

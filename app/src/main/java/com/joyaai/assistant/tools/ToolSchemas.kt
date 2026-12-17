@@ -158,7 +158,7 @@ object ToolSchemas {
             add(
                 fn(
                     "set_voice",
-                    "Switch Jaya's speaking voice.",
+                    "Switch Joya's speaking voice.",
                     props = mapOf(
                         "name" to prop("string", "One of: Aoede, Charon, Kore, Fenrir, Puck, Leda, Orus, Zephyr.")
                     ),

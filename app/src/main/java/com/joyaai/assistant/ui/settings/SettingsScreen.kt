@@ -464,7 +464,7 @@ private fun SettingsMainList(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        // Mockup Hero Card (`hero-card`: Joya avatar + user name + mode + green All Ready pill)
+        // Hero Card: Joya avatar + user name + mode + live readiness badge
         Row(
             modifier = Modifier
                 .fillMaxWidth()

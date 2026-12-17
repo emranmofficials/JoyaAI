@@ -140,7 +140,7 @@ fun AccessibilityExplainerView(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "On Android 13 or newer for sideloaded APKs:\n1. Open App info.\n2. Tap the three dots in the top corner.\n3. Tap Allow restricted settings.\n4. Return here and open Accessibility to enable Jaya.",
+            text = "On Android 13 or newer for sideloaded APKs:\n1. Open App info.\n2. Tap the three dots in the top corner.\n3. Tap Allow restricted settings.\n4. Return here and open Accessibility to enable Joya AI.",
             style = JoyaTextStyles.bodyLight,
             color = colors.secondary
         )

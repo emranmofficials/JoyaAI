@@ -200,8 +200,8 @@ class Phase42FeaturesTest {
         assertEquals(en.keys, bn.keys)
         assertTrue(en.getValue("about_creator_value").contains("Imran Mahmud"))
         assertTrue(bn.getValue("about_creator_value").contains("ইমরান মাহমুদ"))
-        assertTrue(en.getValue("update_status_not_configured").contains("not configured"))
-        assertTrue(bn.getValue("help_support_unconfigured").isNotBlank())
+        assertTrue(en.getValue("update_status_detail").contains("GitHub"))
+        assertTrue(bn.getValue("help_support_body").isNotBlank())
     }
 
     @Test

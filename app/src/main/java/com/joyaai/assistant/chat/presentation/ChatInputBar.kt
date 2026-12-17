@@ -402,7 +402,7 @@ fun ChatInputBar(
             }
         }
 
-        // Single Clean Input Bar Row Matching Mockup (.composer-pill: Plus + $_ Terminal + Input + Gradient ↑ Send)
+        // Single Clean Input Bar Row (Plus + $_ Terminal + Input + Gradient Send)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
