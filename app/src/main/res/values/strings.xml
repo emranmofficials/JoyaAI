@@ -192,4 +192,26 @@
     <string name="settings_readiness">readiness check</string>
     <string name="logs_copy_report">copy report</string>
     <string name="logs_report_copied">report copied</string>
+
+    <!-- Notifications & Push Center -->
+    <string name="settings_notifications">notifications &amp; push</string>
+    <string name="notif_center_title">Notification Center</string>
+    <string name="notif_center_subtitle">Reminders, app updates, and Joya push alerts</string>
+    <string name="notif_settings_short">Settings</string>
+    <string name="notif_close">Close</string>
+    <string name="notif_mark_all_read">Mark all read</string>
+    <string name="notif_clear_all">Clear all</string>
+    <string name="notif_test_push_btn">Send Test Push</string>
+    <string name="notif_test_sent_msg">Test push notification dispatched to tray and inbox.</string>
+    <string name="notif_empty_title">No notifications yet</string>
+    <string name="notif_empty_body">Ask Joya to remind you later or tap Send Test Push to verify device notifications.</string>
+    <string name="notif_os_permission">Android permission</string>
+    <string name="notif_master_toggle">Push notifications</string>
+    <string name="notif_master_sub">Show Joya alerts in the system notification shade</string>
+    <string name="notif_update_alerts_toggle">Auto app update alerts</string>
+    <string name="notif_update_alerts_sub">Notify automatically when a new release is on GitHub</string>
+    <string name="notif_sound_toggle">Sound &amp; vibration</string>
+    <string name="notif_sound_sub">Play alert sound and vibration for incoming pushes</string>
+    <string name="notif_hybrid_title">Hybrid Push Ready (Local + FCM Bridge)</string>
+    <string name="notif_hybrid_detail">Scheduled reminders and background GitHub update checks run offline-first right now. Add google-services.json anytime to activate remote Firebase Cloud Messaging.</string>
 </resources>

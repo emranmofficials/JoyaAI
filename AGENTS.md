@@ -55,6 +55,13 @@ app/src/main/
     │   ├── LiveVoiceSession.kt         # Bidirectional voice call coordinator
     │   ├── LiveTextTurnRunner.kt       # Non-mic Gemini Live text/code/image turn runner for Chat
     │   └── VoicePreviewPlayer.kt       # Settings live voice preview
+    ├── notifications/
+    │   ├── JoyaNotificationDispatcher.kt # Multi-channel system push poster & FCM-ready PushNotificationGateway
+    │   ├── NotificationCenterStore.kt  # Atomic JSON inbox & scheduled reminder store + NotificationCenterProvider
+    │   ├── NotificationPolicy.kt       # Pure reminder validation, badge formatter & duplicate update alert guard
+    │   ├── ReminderAlarmReceiver.kt    # Alarm & BOOT_COMPLETED receiver firing scheduled pushes
+    │   ├── ReminderScheduler.kt        # Exact/allow-while-idle AlarmManager scheduler for AI reminders
+    │   └── UpdateCheckJobService.kt    # 12h periodic Android JobScheduler checking GitHub Releases in background
     ├── service/
     │   ├── JoyaController.kt         # Process singleton with micMutex, Sleep Mode coordinator & single mic owner
     │   ├── JoyaForegroundService.kt  # Microphone FGS + PARTIAL_WAKE_LOCK + Sleep & Stop notification state
@@ -72,16 +79,17 @@ app/src/main/
     │   ├── ScreenUnderstandingEngine.kt # Consent/permission guard & sensitive redaction policy for Screen Understanding
     │   ├── TerminalBackend.kt          # Sandboxed shell backend, persistent workspace cwd, safety guardrails & secret redaction
     │   ├── ToolDispatcher.kt           # Safety enforcement, arg validation, callId idempotency, 25-step limit, TaskEvent emitter
-    │   ├── ToolSchemas.kt              # All 30 Gemini Live functionDeclarations (behavior: BLOCKING)
+    │   ├── ToolSchemas.kt              # All 31 Gemini Live functionDeclarations (behavior: BLOCKING)
     │   ├── WhatsAppHelper.kt           # WhatsApp contact resolution, normalization, deep link & verified accessibility send
     │   └── YouTubeHelper.kt            # Smart YouTube + YouTube Music classification, URL validation, fallback & MediaSession controls
     ├── ui/
     │   ├── browser/BrowserScreen.kt    # Smart in-app WebView browser with Omnibox, bookmarks & Chat summarize bridge
     │   ├── camera/CameraScreen.kt      # Joya Vision HUD (Vision/OCR/Translate, viewfinder reticle, capture & gallery bridge)
     │   ├── home/HomeScreen.kt          # Microphone tab HUD: Fluid Light Orb, acoustic equalizer, quick prompts, Mute/Sleep pills
-    │   ├── navigation/                 # NavigationDestination.kt, JoyaAppHeader.kt, JoyaBottomBar.kt, JoyaNavigation.kt (global header + 5 bottom tabs: Chat, Camera, Microphone, Browser, Settings)
+    │   ├── navigation/                 # NavigationDestination.kt, JoyaAppHeader.kt (with unread badge), JoyaBottomBar.kt, JoyaNavigation.kt
+    │   ├── notifications/NotificationCenterSheet.kt # Glassmorphic Notification Inbox overlay
     │   ├── orb/                        # FibonacciSphere.kt, JoyaOrb.kt, OrbState.kt (9 OrbStates + GeminiConnectionState)
-    │   ├── settings/                   # SettingsScreen.kt, PersonalityModeScreen.kt, ScreenUnderstandingScreen.kt, VoiceRecognitionScreen.kt, HelpSupportScreen.kt, UpdateScreen.kt, AboutInfoScreen.kt, ProfileNameEntryView.kt, ApiKeyEntryView.kt, VoicePickerScreen.kt, AccessibilityExplainerView.kt, MemorySettingsView.kt, LogsViewerScreen.kt
+    │   ├── settings/                   # SettingsScreen.kt, NotificationSettingsScreen.kt, PersonalityModeScreen.kt, ScreenUnderstandingScreen.kt, VoiceRecognitionScreen.kt, HelpSupportScreen.kt, UpdateScreen.kt, AboutInfoScreen.kt, ProfileNameEntryView.kt, ApiKeyEntryView.kt, VoicePickerScreen.kt, AccessibilityExplainerView.kt, MemorySettingsView.kt, LogsViewerScreen.kt
     │   └── theme/JoyaTheme.kt          # Obsidian Aurora, Pure OLED & Velvet Indigo theme switcher
     ├── update/
     │   ├── AppUpdaterPolicy.kt         # Pure GitHub Releases API parser, semantic version comparator & HTTPS host verifier
@@ -97,6 +105,8 @@ app/src/test/java/com/joyaai/assistant/
     │   ├── AppVersionTest.kt           # JVM unit tests for BuildConfig version & in-app version formatting
     │   ├── MemoryStoreTest.kt          # JVM unit tests for Persistent AI Memory store, Adaptive Learning, confirmation gate & context retrieval
     │   └── UiAndLoggingTest.kt         # JVM unit tests for HUD states, theme styles, timestamp formatting & redacted AppLogger
+    ├── notifications/
+    │   └── NotificationSystemTest.kt   # JVM unit tests for reminder validation, duplicate update alerts, badge math, atomic inbox & schedule_reminder tool
     ├── service/
     │   └── Phase42FeaturesTest.kt    # JVM unit tests for Personality Modes, Bangla Wake/Sleep intent classification & 7-state machine
     ├── tools/
@@ -111,8 +121,8 @@ app/src/test/java/com/joyaai/assistant/
 ## 3. Coding Conventions & Responsibilities
 - **UI**: Global header (`JoyaAppHeader`: animated Cyan/Purple mini orb + `"Joya AI"` + `"LIVE"` badge + subtitle on left, contextual clear chat + notification bell on right), glassmorphic 3-tab bottom navigation bar (`Chat`, center `Microphone`, `Settings`), 3 dark theme styles (`Midnight Black`, `Pure OLED`, `Deep Nebula`), and preserved 700-dot `JoyaOrb` with harmonic energy ribbons.
 - **Single Mic Owner**: All transitions between `WakeWordEngine` and `LiveVoiceSession` must be serialized through `JoyaController.micMutex`.
-- **Tool Architecture** (27 registered tools: 6 screen + 21 direct):
-  - `ToolSchemas.kt` declares all 27 Gemini Live `functionDeclarations` (with `"behavior": "BLOCKING"`).
+- **Tool Architecture** (31 registered tools: 6 screen + 25 direct):
+  - `ToolSchemas.kt` declares all 31 Gemini Live `functionDeclarations` (with `"behavior": "BLOCKING"`).
   - `ToolDispatcher.kt` enforces required argument validation, safety (`BlockedApps`), `callId` idempotency, 25-step budget, 3-repeat stuck detection, 5-second timeout (8s for `whatsapp_message`), cancellation, and emits `ConversationEvent.TaskEvent`.
   - `DirectTools.kt`, `DirectToolHelpers.kt`, `WhatsAppHelper.kt` & `YouTubeHelper.kt` implement direct Android tools, including Phase 1 tools (`set_flashlight`, `get_time`, `get_battery`, `open_app`, `set_volume`), Phase 2 Step 1 Persistent Memory tools (`remember_fact`, `recall_memory`, `list_memories`, `forget_memory`), Phase 2 Step 2 WhatsApp integration (`whatsapp_message`), and Phase 2 Step 3 YouTube + YouTube Music smart integration (`youtube_search`, `youtube_play`, `youtube_open`, `youtube_control`).
   - `ScreenTools.kt` + `ScreenInspector.kt` implement accessibility UI automation.

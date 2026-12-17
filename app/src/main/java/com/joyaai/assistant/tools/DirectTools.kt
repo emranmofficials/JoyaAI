@@ -20,6 +20,10 @@ import com.google.gson.JsonObject
 import com.joyaai.assistant.data.MemoryEntry
 import com.joyaai.assistant.data.MemoryOpResult
 import com.joyaai.assistant.data.MemoryStore
+import com.joyaai.assistant.notifications.NotificationCenterProvider
+import com.joyaai.assistant.notifications.NotificationPolicy
+import com.joyaai.assistant.notifications.ReminderScheduler
+import com.joyaai.assistant.notifications.ReminderValidationResult
 import kotlinx.coroutines.delay
 import java.util.Locale
 import java.util.TimeZone
@@ -369,6 +373,28 @@ class DirectTools(
             onSuccess = { ok("Timer set for $seconds seconds.") },
             onFailure = { err("timer_failed", "No timer app available.") }
         )
+    }
+
+    fun scheduleReminder(message: String?, delaySeconds: Long?): JsonObject {
+        return when (val validated = NotificationPolicy.validateReminderInput(message, delaySeconds)) {
+            is ReminderValidationResult.Invalid -> err(validated.errorCode, validated.hint)
+            is ReminderValidationResult.Valid -> runCatching {
+                val store = NotificationCenterProvider.get(context.applicationContext)
+                val scheduler = ReminderScheduler(context.applicationContext, store)
+                val scheduled = scheduler.scheduleReminder(
+                    message = validated.cleanMessage,
+                    delaySeconds = validated.delaySeconds
+                )
+                JsonObject().apply {
+                    addProperty("ok", true)
+                    addProperty("reminder_id", scheduled.id)
+                    addProperty("message", "Reminder push notification scheduled in ${validated.delaySeconds} seconds.")
+                    addProperty("trigger_at_ms", scheduled.triggerAtMs)
+                }
+            }.getOrElse { ex ->
+                err("reminder_schedule_failed", ex.message ?: "Unable to schedule reminder notification.")
+            }
+        }
     }
 
     suspend fun callContact(name: String, userConfirmed: Boolean): JsonObject {

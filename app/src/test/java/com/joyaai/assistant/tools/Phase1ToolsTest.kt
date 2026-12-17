@@ -161,7 +161,7 @@ class Phase1ToolsTest {
         val decls = toolsArray.get(0).asJsonObject.getAsJsonArray("functionDeclarations")
         val names = decls.map { it.asJsonObject.get("name").asString }
 
-        assertEquals(30, names.size)
+        assertEquals(31, names.size)
         assertEquals(names.size, names.distinct().size)
         assertTrue("run_terminal" in names)
         assertTrue("joya_eyes" in names)

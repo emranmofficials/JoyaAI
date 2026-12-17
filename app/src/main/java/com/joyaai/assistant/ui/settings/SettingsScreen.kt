@@ -99,6 +99,7 @@ private enum class SettingsSubScreen {
     LOGS,
     HELP,
     UPDATE,
+    NOTIFICATIONS,
     ABOUT
 }
 
@@ -122,6 +123,10 @@ fun SettingsScreen(
     onPauseWakeForEnroll: () -> Unit = {},
     onResumeWakeAfterEnroll: () -> Unit = {},
     onSpeakerProfileChanged: () -> Unit = {},
+    onSyncNotificationJobs: () -> Unit = {},
+    onSendTestPush: () -> Unit = {},
+    externalSubScreenRoute: String? = null,
+    onConsumeExternalSubScreenRoute: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -132,6 +137,19 @@ fun SettingsScreen(
     val versionLabel = remember(context) { resolveInstalledVersionLabel(context) }
     var subScreen by rememberSaveable { mutableStateOf(SettingsSubScreen.MAIN) }
     var accessibilityOn by remember { mutableStateOf(JoyaAccessibilityService.isEnabled(context)) }
+
+    androidx.compose.runtime.LaunchedEffect(externalSubScreenRoute) {
+        when (externalSubScreenRoute) {
+            "update" -> {
+                subScreen = SettingsSubScreen.UPDATE
+                onConsumeExternalSubScreenRoute()
+            }
+            "notifications_settings" -> {
+                subScreen = SettingsSubScreen.NOTIFICATIONS
+                onConsumeExternalSubScreenRoute()
+            }
+        }
+    }
 
     BackHandler(enabled = subScreen != SettingsSubScreen.MAIN) {
         subScreen = SettingsSubScreen.MAIN
@@ -196,6 +214,7 @@ fun SettingsScreen(
                     onOpenLogs = { subScreen = SettingsSubScreen.LOGS },
                     onOpenHelp = { subScreen = SettingsSubScreen.HELP },
                     onOpenUpdate = { subScreen = SettingsSubScreen.UPDATE },
+                    onOpenNotifications = { subScreen = SettingsSubScreen.NOTIFICATIONS },
                     onOpenAbout = { subScreen = SettingsSubScreen.ABOUT }
                 )
             }
@@ -372,6 +391,24 @@ fun SettingsScreen(
                     onBack = { subScreen = SettingsSubScreen.MAIN }
                 )
             }
+            SettingsSubScreen.NOTIFICATIONS -> {
+                NotificationSettingsScreen(
+                    settingsState = settingsState,
+                    onTogglePushNotifications = { enabled ->
+                        preferences.setPushNotificationsEnabled(enabled)
+                        onSyncNotificationJobs()
+                    },
+                    onToggleUpdateAlerts = { enabled ->
+                        preferences.setUpdateAlertsEnabled(enabled)
+                        onSyncNotificationJobs()
+                    },
+                    onToggleSound = { enabled ->
+                        preferences.setNotificationSoundEnabled(enabled)
+                    },
+                    onSendTestPush = onSendTestPush,
+                    onBack = { subScreen = SettingsSubScreen.MAIN }
+                )
+            }
             SettingsSubScreen.ABOUT -> {
                 AboutInfoScreen(
                     installedVersion = versionLabel,
@@ -407,6 +444,7 @@ private fun SettingsMainList(
     onOpenLogs: () -> Unit,
     onOpenHelp: () -> Unit,
     onOpenUpdate: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onOpenAbout: () -> Unit
 ) {
     val colors = LocalJoyaColors.current
@@ -620,6 +658,13 @@ private fun SettingsMainList(
                 value = if (accessibilityOn) "Enabled" else "Disabled",
                 valueColor = if (accessibilityOn) colors.accentCyan else colors.secondary,
                 onClick = onOpenPhoneControl
+            )
+            SectionDivider()
+            SettingsRow(
+                title = stringResource(R.string.settings_notifications),
+                value = if (settingsState.pushNotificationsEnabled) "Active" else "Muted",
+                valueColor = if (settingsState.pushNotificationsEnabled) colors.accentCyan else colors.secondary,
+                onClick = onOpenNotifications
             )
             SectionDivider()
             SettingsRow(

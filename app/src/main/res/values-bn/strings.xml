@@ -192,4 +192,26 @@
     <string name="settings_readiness">রেডিনেস চেক</string>
     <string name="logs_copy_report">রিপোর্ট কপি</string>
     <string name="logs_report_copied">রিপোর্ট কপি হয়েছে</string>
+
+    <!-- Notifications & Push Center -->
+    <string name="settings_notifications">নোটিফিকেশন ও পুশ</string>
+    <string name="notif_center_title">নোটিফিকেশন সেন্টার</string>
+    <string name="notif_center_subtitle">রিমাইন্ডার, অ্যাপ আপডেট এবং জয়ার পুশ অ্যালার্ট</string>
+    <string name="notif_settings_short">সেটিংস</string>
+    <string name="notif_close">বন্ধ</string>
+    <string name="notif_mark_all_read">সব পড়া হয়েছে</string>
+    <string name="notif_clear_all">সব মুছুন</string>
+    <string name="notif_test_push_btn">টেস্ট পুশ পাঠান</string>
+    <string name="notif_test_sent_msg">টেস্ট পুশ নোটিফিকেশন সিস্টেম ট্রে ও ইনবক্সে পাঠানো হয়েছে।</string>
+    <string name="notif_empty_title">এখনও কোনো নোটিফিকেশন নেই</string>
+    <string name="notif_empty_body">জয়াকে কোনো রিমাইন্ডার সেট করতে বলুন অথবা টেস্ট পুশ পাঠান বাটনে চাপ দিয়ে পরীক্ষা করুন।</string>
+    <string name="notif_os_permission">অ্যান্ড্রয়েড পারমিশন</string>
+    <string name="notif_master_toggle">পুশ নোটিফিকেশন</string>
+    <string name="notif_master_sub">সিস্টেম নোটিফিকেশন বারে জয়ার পুশ অ্যালার্ট দেখান</string>
+    <string name="notif_update_alerts_toggle">অটো আপডেট অ্যালার্ট</string>
+    <string name="notif_update_alerts_sub">GitHub-এ নতুন ভার্সন এলে স্বয়ংক্রিয়ভাবে পুশ নোটিফিকেশন</string>
+    <string name="notif_sound_toggle">সাউন্ড ও ভাইব্রেশন</string>
+    <string name="notif_sound_sub">নতুন পুশ এলে অ্যালার্ট সাউন্ড ও ভাইব্রেশন</string>
+    <string name="notif_hybrid_title">হাইব্রিড পুশ সক্রিয় (লোকাল + FCM ব্রিজ)</string>
+    <string name="notif_hybrid_detail">শিডিউল রিমাইন্ডার ও ব্যাকগ্রাউন্ড GitHub আপডেট অ্যালার্ট এখনই কাজ করছে। ভবিষ্যতে রিমোট ক্লাউড পুশের জন্য শুধু google-services.json যোগ করলেই FCM চালু হয়ে যাবে।</string>
 </resources>

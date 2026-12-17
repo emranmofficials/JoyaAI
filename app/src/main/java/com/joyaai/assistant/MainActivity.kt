@@ -1,6 +1,7 @@
 package com.joyaai.assistant
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -11,8 +12,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joyaai.assistant.notifications.JoyaNotificationDispatcher
 import com.joyaai.assistant.service.JoyaController
 import com.joyaai.assistant.tools.ActivityLauncher
 import com.joyaai.assistant.ui.navigation.JoyaNavigation
@@ -24,6 +27,7 @@ import com.joyaai.assistant.ui.theme.JoyaTheme
 class MainActivity : ComponentActivity() {
 
     private lateinit var controller: JoyaController
+    private val pendingNotificationRoute = mutableStateOf<String?>(null)
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -35,6 +39,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         controller = JoyaController.get(this)
+        handleNotificationIntent(intent)
 
         requestStartupPermissionsIfNeeded()
 
@@ -44,6 +49,7 @@ class MainActivity : ComponentActivity() {
             val terminalCwd by controller.terminalBackend.cwdFlow.collectAsStateWithLifecycle()
             val cameraDirective by controller.cameraDirective.collectAsStateWithLifecycle()
             val openBrowserTabSignal by controller.openBrowserTabEvent.collectAsStateWithLifecycle()
+            val notifRoute by pendingNotificationRoute
 
             LaunchedEffect(uiStatus.isSleeping) {
                 syncKeepScreenOn(!uiStatus.isSleeping)
@@ -96,11 +102,30 @@ class MainActivity : ComponentActivity() {
                     onPauseWakeForEnroll = { controller.pauseWakeWordForPreview() },
                     onResumeWakeAfterEnroll = { controller.resumeWakeWordAfterPreview() },
                     onSpeakerProfileChanged = { controller.refreshSpeakerStatus() },
+                    notificationStore = controller.notificationStore,
+                    pendingNotificationRoute = notifRoute,
+                    onConsumePendingNotificationRoute = { pendingNotificationRoute.value = null },
+                    onSyncNotificationJobs = { controller.syncNotificationJobs() },
+                    onSendTestPush = { controller.sendTestPushNotification() },
                     onMarkBatteryPromptShown = {
                         controller.preferences.setBatteryPromptShown(true)
                     }
                 )
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        val route = intent?.getStringExtra(JoyaNotificationDispatcher.EXTRA_OPEN_ROUTE)
+        if (!route.isNullOrBlank()) {
+            pendingNotificationRoute.value = route
+            intent.removeExtra(JoyaNotificationDispatcher.EXTRA_OPEN_ROUTE)
         }
     }
 

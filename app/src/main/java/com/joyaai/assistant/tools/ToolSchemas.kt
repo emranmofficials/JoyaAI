@@ -311,6 +311,18 @@ object ToolSchemas {
             )
             add(
                 fn(
+                    "schedule_reminder",
+                    "Schedule a timed Joya AI push notification reminder (e.g., remind the user in 10 minutes or 30 seconds).",
+                    props = mapOf(
+                        "message" to prop("string", "Clear reminder notification text in the user's language."),
+                        "delay_seconds" to prop("integer", "Delay in seconds before firing the push notification (minimum 5 seconds)."),
+                        "delay_minutes" to prop("number", "Optional convenience delay in minutes if delay_seconds is omitted.")
+                    ),
+                    required = listOf("message")
+                )
+            )
+            add(
+                fn(
                     "task_done",
                     "Mark the multi-step phone task complete once verified on screen.",
                     props = mapOf(

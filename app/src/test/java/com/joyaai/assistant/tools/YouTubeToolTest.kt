@@ -230,7 +230,7 @@ class YouTubeToolTest {
             .getAsJsonArray("required")
             .map { it.asString }
 
-        assertEquals(30, decls.size())
+        assertEquals(31, decls.size())
         assertEquals(decls.size(), byName.size)
         for (toolName in listOf("youtube_search", "youtube_play", "youtube_open", "youtube_control")) {
             assertTrue("Missing schema for $toolName", toolName in byName)

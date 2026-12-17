@@ -258,6 +258,7 @@ class ToolDispatcher(
             "run_terminal" -> "Terminal: ${args.str("command", "").take(44)}"
             "joya_eyes" -> "Joya Eyes: ${args.str("action", "open")}"
             "in_app_browser" -> "Browser: ${args.str("action", "open")} ${args.str("url_or_query").take(32)}".trim()
+            "schedule_reminder" -> "Reminder: ${args.str("message", "").take(36)}"
             "task_done" -> args.str("summary", "Task completed")
             else -> name.replace('_', ' ')
         }
@@ -519,6 +520,10 @@ class ToolDispatcher(
                 }
                 is DirectToolHelpers.ArgParseResult.Invalid -> err(parsed.errorCode, parsed.hint)
             }
+            "schedule_reminder" -> {
+                val secs = resolveReminderDelaySeconds(args)
+                directTools.scheduleReminder(args.strOrNull("message"), secs)
+            }
             "task_done" -> {
                 stepCount = 0
                 onTaskStateChanged(false)
@@ -564,6 +569,18 @@ class ToolDispatcher(
         if (!el.isJsonPrimitive || !el.asJsonPrimitive.isNumber) return null
         val parsed = runCatching { el.asBigDecimal.intValueExact() }.getOrNull() ?: return null
         return if (parsed > 0) parsed else null
+    }
+
+    private fun resolveReminderDelaySeconds(args: JsonObject): Long? {
+        if (args.has("delay_seconds") && !args.get("delay_seconds").isJsonNull) {
+            val sec = runCatching { args.get("delay_seconds").asLong }.getOrNull()
+            if (sec != null) return sec
+        }
+        if (args.has("delay_minutes") && !args.get("delay_minutes").isJsonNull) {
+            val mins = runCatching { args.get("delay_minutes").asDouble }.getOrNull()
+            if (mins != null) return (mins * 60.0).toLong()
+        }
+        return null
     }
 
     private fun recordAudit(tool: String, ok: Boolean) {

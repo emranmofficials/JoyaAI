@@ -22,6 +22,14 @@ import com.joyaai.assistant.data.MemoryConfirmationGate
 import com.joyaai.assistant.data.MemoryStore
 import com.joyaai.assistant.live.LiveTextTurnRunner
 import com.joyaai.assistant.live.LiveVoiceSession
+import com.joyaai.assistant.notifications.IncomingPushPayload
+import com.joyaai.assistant.notifications.JoyaNotificationDispatcher
+import com.joyaai.assistant.notifications.NotificationCenterProvider
+import com.joyaai.assistant.notifications.NotificationPolicy
+import com.joyaai.assistant.notifications.PushPriority
+import com.joyaai.assistant.notifications.PushSource
+import com.joyaai.assistant.notifications.ReminderScheduler
+import com.joyaai.assistant.notifications.UpdateJobScheduler
 import com.joyaai.assistant.tools.TerminalBackend
 import com.joyaai.assistant.ui.orb.GeminiConnectionState
 import com.joyaai.assistant.ui.orb.OrbState
@@ -68,6 +76,9 @@ class JoyaController private constructor(context: Context) {
 
     private val appContext = context.applicationContext
     val preferences = JoyaPreferences(appContext)
+    val notificationStore = NotificationCenterProvider.get(appContext)
+    val notificationDispatcher = JoyaNotificationDispatcher(appContext, notificationStore, preferences)
+    val reminderScheduler = ReminderScheduler(appContext, notificationStore)
     val memoryStore = MemoryStore(appContext, preferences)
     val appNotesStore = AppNotesStore(appContext, preferences)
     val terminalBackend = TerminalBackend(
@@ -167,6 +178,7 @@ class JoyaController private constructor(context: Context) {
     }
 
     fun syncBackgroundService() {
+        syncNotificationJobs()
         val wakeEnabled = preferences.isWakeWordEnabled()
         if (wakeEnabled && hasRecordPermission()) {
             startForegroundServiceIfNeeded()
@@ -187,6 +199,27 @@ class JoyaController private constructor(context: Context) {
                 stopForegroundServiceIfRunning()
             }
         }
+    }
+
+    fun syncNotificationJobs() {
+        reminderScheduler.reschedulePersistedReminders()
+        if (preferences.isPushNotificationsEnabled() && preferences.isUpdateAlertsEnabled()) {
+            UpdateJobScheduler.schedulePeriodicChecks(appContext)
+        } else {
+            UpdateJobScheduler.cancelPeriodicChecks(appContext)
+        }
+    }
+
+    fun sendTestPushNotification() {
+        notificationDispatcher.dispatchPush(
+            IncomingPushPayload(
+                title = "Joya AI পুশ টেস্ট সফল",
+                body = "আপনার ডিভাইসে ব্যাকগ্রাউন্ড রিমাইন্ডার, আপডেট অ্যালার্ট ও পুশ নোটিফিকেশন সক্রিয় আছে।",
+                source = PushSource.SYSTEM,
+                priority = PushPriority.HIGH,
+                actionRoute = NotificationPolicy.ACTION_ROUTE_NOTIFICATIONS
+            )
+        )
     }
 
     fun toggleLiveSession() {

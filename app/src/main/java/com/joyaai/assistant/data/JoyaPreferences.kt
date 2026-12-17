@@ -27,7 +27,11 @@ data class JoyaSettingsState(
     val appNotesEnabled: Boolean = true,
     val speakerRecognitionEnabled: Boolean = false,
     val speakerProfileEnrolled: Boolean = false,
-    val lastUpdateCheckMs: Long = 0L
+    val lastUpdateCheckMs: Long = 0L,
+    val pushNotificationsEnabled: Boolean = true,
+    val updateAlertsEnabled: Boolean = true,
+    val notificationSoundEnabled: Boolean = true,
+    val lastNotifiedUpdateTag: String = ""
 )
 
 /**
@@ -167,6 +171,36 @@ class JoyaPreferences(context: Context) {
         refresh()
     }
 
+    fun isPushNotificationsEnabled(): Boolean = plainPrefs.getBoolean(KEY_PUSH_NOTIFICATIONS, true)
+
+    fun setPushNotificationsEnabled(enabled: Boolean) {
+        plainPrefs.edit().putBoolean(KEY_PUSH_NOTIFICATIONS, enabled).apply()
+        AppLogger.i("Push", "Push notifications ${if (enabled) "enabled" else "disabled"}")
+        refresh()
+    }
+
+    fun isUpdateAlertsEnabled(): Boolean = plainPrefs.getBoolean(KEY_UPDATE_ALERTS, true)
+
+    fun setUpdateAlertsEnabled(enabled: Boolean) {
+        plainPrefs.edit().putBoolean(KEY_UPDATE_ALERTS, enabled).apply()
+        refresh()
+    }
+
+    fun isNotificationSoundEnabled(): Boolean = plainPrefs.getBoolean(KEY_NOTIFICATION_SOUND, true)
+
+    fun setNotificationSoundEnabled(enabled: Boolean) {
+        plainPrefs.edit().putBoolean(KEY_NOTIFICATION_SOUND, enabled).apply()
+        refresh()
+    }
+
+    fun getLastNotifiedUpdateTag(): String =
+        plainPrefs.getString(KEY_LAST_NOTIFIED_UPDATE_TAG, "")?.trim().orEmpty()
+
+    fun setLastNotifiedUpdateTag(tag: String) {
+        plainPrefs.edit().putString(KEY_LAST_NOTIFIED_UPDATE_TAG, tag.trim()).apply()
+        refresh()
+    }
+
     fun isBatteryPromptShown(): Boolean = plainPrefs.getBoolean(KEY_BATTERY_PROMPT_SHOWN, false)
 
     fun setBatteryPromptShown(shown: Boolean) {
@@ -261,7 +295,11 @@ class JoyaPreferences(context: Context) {
             appNotesEnabled = isAppNotesEnabled(),
             speakerRecognitionEnabled = isSpeakerRecognitionEnabled(),
             speakerProfileEnrolled = !getEncryptedSpeakerProfileJson().isNullOrBlank(),
-            lastUpdateCheckMs = getLastUpdateCheckMs()
+            lastUpdateCheckMs = getLastUpdateCheckMs(),
+            pushNotificationsEnabled = isPushNotificationsEnabled(),
+            updateAlertsEnabled = isUpdateAlertsEnabled(),
+            notificationSoundEnabled = isNotificationSoundEnabled(),
+            lastNotifiedUpdateTag = getLastNotifiedUpdateTag()
         )
     }
 
@@ -286,5 +324,9 @@ class JoyaPreferences(context: Context) {
         private const val KEY_SPEAKER_RECOGNITION = "speaker_recognition_enabled"
         private const val KEY_SPEAKER_PROFILE_JSON = "speaker_profile_encrypted_json"
         private const val KEY_LAST_UPDATE_CHECK_MS = "last_update_check_ms"
+        private const val KEY_PUSH_NOTIFICATIONS = "push_notifications_enabled"
+        private const val KEY_UPDATE_ALERTS = "update_alerts_enabled"
+        private const val KEY_NOTIFICATION_SOUND = "notification_sound_enabled"
+        private const val KEY_LAST_NOTIFIED_UPDATE_TAG = "last_notified_update_tag"
     }
 }

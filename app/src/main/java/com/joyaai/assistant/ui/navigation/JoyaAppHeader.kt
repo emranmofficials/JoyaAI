@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.joyaai.assistant.R
+import com.joyaai.assistant.notifications.NotificationPolicy
 import com.joyaai.assistant.ui.theme.JoyaTextStyles
 import com.joyaai.assistant.ui.theme.LocalJoyaColors
 
@@ -68,6 +69,7 @@ fun JoyaAppHeader(
     modifier: Modifier = Modifier,
     isVoiceActive: Boolean = false,
     showClearChat: Boolean = false,
+    unreadNotificationCount: Int = 0,
     onClearChatClick: () -> Unit = {},
     title: String = stringResource(R.string.header_app_name),
     subtitle: String = stringResource(R.string.header_subtitle)
@@ -194,9 +196,6 @@ fun JoyaAppHeader(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.04f))
-                        .border(hairline, colors.cardBorder, CircleShape)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -206,7 +205,36 @@ fun JoyaAppHeader(
                         .semantics { contentDescription = bellDescription },
                     contentAlignment = Alignment.Center
                 ) {
-                    BellIcon(color = colors.foreground)
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.04f))
+                            .border(hairline, colors.cardBorder, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        BellIcon(color = colors.foreground)
+                    }
+                    val badgeText = NotificationPolicy.formatUnreadBadgeCount(unreadNotificationCount)
+                    if (badgeText.isNotEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .clip(CircleShape)
+                                .background(colors.accentCyan)
+                                .padding(horizontal = 5.dp, vertical = 1.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = badgeText,
+                                style = JoyaTextStyles.bodyLight.copy(
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                ),
+                                color = Color(0xFF040711)
+                            )
+                        }
+                    }
                 }
             }
         }

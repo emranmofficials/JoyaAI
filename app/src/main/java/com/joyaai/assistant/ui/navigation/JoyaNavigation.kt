@@ -45,11 +45,14 @@ import com.joyaai.assistant.data.AppNotesStore
 import com.joyaai.assistant.data.JoyaPreferences
 import com.joyaai.assistant.data.JoyaSettingsState
 import com.joyaai.assistant.data.MemoryStore
+import com.joyaai.assistant.notifications.NotificationCenterStore
+import com.joyaai.assistant.notifications.NotificationPolicy
 import com.joyaai.assistant.service.CameraDirective
 import com.joyaai.assistant.service.JoyaUiStatus
 import com.joyaai.assistant.ui.browser.BrowserScreen
 import com.joyaai.assistant.ui.camera.CameraScreen
 import com.joyaai.assistant.ui.home.HomeScreen
+import com.joyaai.assistant.ui.notifications.NotificationCenterSheet
 import com.joyaai.assistant.ui.settings.SettingsScreen
 import com.joyaai.assistant.ui.theme.LocalJoyaColors
 import kotlinx.coroutines.launch
@@ -93,6 +96,11 @@ fun JoyaNavigation(
     onPauseWakeForEnroll: () -> Unit = {},
     onResumeWakeAfterEnroll: () -> Unit = {},
     onSpeakerProfileChanged: () -> Unit = {},
+    notificationStore: NotificationCenterStore? = null,
+    pendingNotificationRoute: String? = null,
+    onConsumePendingNotificationRoute: () -> Unit = {},
+    onSyncNotificationJobs: () -> Unit = {},
+    onSendTestPush: () -> Unit = {},
     onMarkBatteryPromptShown: () -> Unit
 ) {
     val colors = LocalJoyaColors.current
@@ -100,10 +108,16 @@ fun JoyaNavigation(
     val hairline = with(LocalDensity.current) { 1.toDp() }
     val snackbarHostState = remember { SnackbarHostState() }
     val snackbarScope = rememberCoroutineScope()
-    val notificationsComingSoon = stringResource(R.string.notifications_coming_soon)
 
     var selectedTab by rememberSaveable { mutableStateOf(NavigationDestination.MICROPHONE) }
     var clearPromptOpen by remember { mutableStateOf(false) }
+    var notificationSheetOpen by remember { mutableStateOf(false) }
+    var externalSettingsRoute by remember { mutableStateOf<String?>(null) }
+
+    val notifications by (notificationStore?.notifications?.collectAsStateWithLifecycle()
+        ?: remember { mutableStateOf(emptyList()) })
+    val unreadNotifCount by (notificationStore?.unreadCount?.collectAsStateWithLifecycle()
+        ?: remember { mutableStateOf(0) })
 
     val chatViewModel = remember(conversationRepository) {
         ChatViewModel(
@@ -136,6 +150,22 @@ fun JoyaNavigation(
         }
     }
 
+    LaunchedEffect(pendingNotificationRoute) {
+        when (pendingNotificationRoute) {
+            NotificationPolicy.ACTION_ROUTE_UPDATE -> {
+                notificationSheetOpen = false
+                externalSettingsRoute = NotificationPolicy.ACTION_ROUTE_UPDATE
+                selectedTab = NavigationDestination.SETTINGS
+                onConsumePendingNotificationRoute()
+            }
+            NotificationPolicy.ACTION_ROUTE_NOTIFICATIONS -> {
+                notificationSheetOpen = true
+                onConsumePendingNotificationRoute()
+            }
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -146,15 +176,10 @@ fun JoyaNavigation(
             JoyaAppHeader(
                 isVoiceActive = uiStatus.isVoiceSessionActive,
                 showClearChat = selectedTab == NavigationDestination.CHAT && chatUiState.messages.isNotEmpty(),
+                unreadNotificationCount = unreadNotifCount,
                 onClearChatClick = { clearPromptOpen = true },
                 onNotificationClick = {
-                    snackbarScope.launch {
-                        snackbarHostState.currentSnackbarData?.dismiss()
-                        snackbarHostState.showSnackbar(
-                            message = notificationsComingSoon,
-                            duration = SnackbarDuration.Short
-                        )
-                    }
+                    notificationSheetOpen = true
                 }
             )
         },
@@ -323,11 +348,48 @@ fun JoyaNavigation(
                             onPersonalityModeChanged = onPersonalityModeChanged,
                             onPauseWakeForEnroll = onPauseWakeForEnroll,
                             onResumeWakeAfterEnroll = onResumeWakeAfterEnroll,
-                            onSpeakerProfileChanged = onSpeakerProfileChanged
+                            onSpeakerProfileChanged = onSpeakerProfileChanged,
+                            onSyncNotificationJobs = onSyncNotificationJobs,
+                            onSendTestPush = onSendTestPush,
+                            externalSubScreenRoute = externalSettingsRoute,
+                            onConsumeExternalSubScreenRoute = { externalSettingsRoute = null }
                         )
                     }
                 }
             }
         }
+    }
+
+    NotificationCenterSheet(
+        visible = notificationSheetOpen,
+        notifications = notifications,
+        unreadCount = unreadNotifCount,
+        onDismiss = { notificationSheetOpen = false },
+        onNotificationTap = { item ->
+            notificationStore?.markRead(item.id)
+            if (item.actionRoute == NotificationPolicy.ACTION_ROUTE_UPDATE) {
+                notificationSheetOpen = false
+                externalSettingsRoute = NotificationPolicy.ACTION_ROUTE_UPDATE
+                selectedTab = NavigationDestination.SETTINGS
+            }
+        },
+        onDeleteNotification = { id -> notificationStore?.deleteNotification(id) },
+        onMarkAllRead = { notificationStore?.markAllRead() },
+        onClearAll = { notificationStore?.clearAllNotifications() },
+        onSendTestPush = {
+            onSendTestPush()
+            snackbarScope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(
+                    message = context.getString(R.string.notif_test_sent_msg),
+                    duration = SnackbarDuration.Short
+                )
+            }
+        },
+        onOpenNotificationSettings = {
+            externalSettingsRoute = "notifications_settings"
+            selectedTab = NavigationDestination.SETTINGS
+        }
+    )
     }
 }
