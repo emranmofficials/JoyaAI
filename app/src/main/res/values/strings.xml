@@ -105,6 +105,10 @@
     <string name="settings_screen_understanding">screen understanding</string>
     <string name="settings_logs">logs</string>
     <string name="settings_theme">theme</string>
+    <string name="settings_orb_style">orb style</string>
+    <string name="orb_gallery_title">10 futuristic orbs</string>
+    <string name="orb_active_badge">ACTIVE</string>
+    <string name="orb_energy_label">energy</string>
     <string name="settings_help">help &amp; support</string>
     <string name="settings_update">update</string>
     <string name="settings_about_info">about &amp; info</string>

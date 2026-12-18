@@ -88,8 +88,8 @@ app/src/main/
     │   ├── home/HomeScreen.kt          # Microphone tab HUD: Fluid Light Orb, acoustic equalizer, quick prompts, Mute/Sleep pills
     │   ├── navigation/                 # NavigationDestination.kt, JoyaAppHeader.kt (with unread badge), JoyaBottomBar.kt, JoyaNavigation.kt
     │   ├── notifications/NotificationCenterSheet.kt # Glassmorphic Notification Inbox overlay
-    │   ├── orb/                        # FibonacciSphere.kt, JoyaOrb.kt, OrbState.kt (9 OrbStates + GeminiConnectionState)
-    │   ├── settings/                   # SettingsScreen.kt, NotificationSettingsScreen.kt, PersonalityModeScreen.kt, ScreenUnderstandingScreen.kt, VoiceRecognitionScreen.kt, HelpSupportScreen.kt, UpdateScreen.kt, AboutInfoScreen.kt, ProfileNameEntryView.kt, ApiKeyEntryView.kt, VoicePickerScreen.kt, AccessibilityExplainerView.kt, MemorySettingsView.kt, LogsViewerScreen.kt
+    │   ├── orb/                        # FibonacciSphere.kt, OrbStyle.kt (10 Futuristic Orbs), OrbGeometry.kt, JoyaOrb.kt, OrbState.kt
+    │   ├── settings/                   # SettingsScreen.kt, OrbGalleryScreen.kt, NotificationSettingsScreen.kt, PersonalityModeScreen.kt, ScreenUnderstandingScreen.kt, VoiceRecognitionScreen.kt, HelpSupportScreen.kt, UpdateScreen.kt, AboutInfoScreen.kt, ProfileNameEntryView.kt, ApiKeyEntryView.kt, VoicePickerScreen.kt, AccessibilityExplainerView.kt, MemorySettingsView.kt, LogsViewerScreen.kt
     │   └── theme/JoyaTheme.kt          # Obsidian Aurora, Pure OLED & Velvet Indigo theme switcher
     ├── update/
     │   ├── AppUpdaterPolicy.kt         # Pure GitHub Releases API parser, semantic version comparator & HTTPS host verifier

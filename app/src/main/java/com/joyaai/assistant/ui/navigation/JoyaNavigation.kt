@@ -312,6 +312,7 @@ fun JoyaNavigation(
                             onOrbClick = onToggleVoiceSession,
                             onToggleMute = onToggleMute,
                             onSleepClick = onSleepRequested,
+                            orbStyle = settingsState.orbStyle,
                             onQuickPrompt = { prompt ->
                                 chatViewModel.sendPrompt(prompt)
                                 if (!uiStatus.isVoiceSessionActive) {

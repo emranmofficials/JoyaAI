@@ -100,6 +100,7 @@ private enum class SettingsSubScreen {
     HELP,
     UPDATE,
     NOTIFICATIONS,
+    ORB_GALLERY,
     ABOUT
 }
 
@@ -215,6 +216,7 @@ fun SettingsScreen(
                     onOpenHelp = { subScreen = SettingsSubScreen.HELP },
                     onOpenUpdate = { subScreen = SettingsSubScreen.UPDATE },
                     onOpenNotifications = { subScreen = SettingsSubScreen.NOTIFICATIONS },
+                    onOpenOrbGallery = { subScreen = SettingsSubScreen.ORB_GALLERY },
                     onOpenAbout = { subScreen = SettingsSubScreen.ABOUT }
                 )
             }
@@ -409,6 +411,13 @@ fun SettingsScreen(
                     onBack = { subScreen = SettingsSubScreen.MAIN }
                 )
             }
+            SettingsSubScreen.ORB_GALLERY -> {
+                OrbGalleryScreen(
+                    selectedOrb = settingsState.orbStyle,
+                    onSelectOrb = { style -> preferences.setOrbStyle(style) },
+                    onBack = { subScreen = SettingsSubScreen.MAIN }
+                )
+            }
             SettingsSubScreen.ABOUT -> {
                 AboutInfoScreen(
                     installedVersion = versionLabel,
@@ -445,6 +454,7 @@ private fun SettingsMainList(
     onOpenHelp: () -> Unit,
     onOpenUpdate: () -> Unit,
     onOpenNotifications: () -> Unit,
+    onOpenOrbGallery: () -> Unit,
     onOpenAbout: () -> Unit
 ) {
     val colors = LocalJoyaColors.current
@@ -722,6 +732,13 @@ private fun SettingsMainList(
                     ChevronRightIcon(color = colors.secondary.copy(alpha = 0.6f))
                 }
             }
+            SectionDivider()
+            SettingsRow(
+                title = stringResource(R.string.settings_orb_style),
+                value = settingsState.orbStyle.displayNameBn,
+                valueColor = colors.accentCyan,
+                onClick = onOpenOrbGallery
+            )
         }
 
         SettingsSection(title = stringResource(R.string.settings_section_about)) {

@@ -105,6 +105,10 @@
     <string name="settings_screen_understanding">স্ক্রিন আন্ডারস্ট্যান্ডিং</string>
     <string name="settings_logs">লগ ভিউয়ার</string>
     <string name="settings_theme">থিম</string>
+    <string name="settings_orb_style">অরব স্টাইল (১০টি)</string>
+    <string name="orb_gallery_title">১০টি ফিউচারিস্টিক Orb</string>
+    <string name="orb_active_badge">সক্রিয়</string>
+    <string name="orb_energy_label">এনার্জি</string>
     <string name="settings_help">হেল্প ও সাপোর্ট</string>
     <string name="settings_update">আপডেট</string>
     <string name="settings_about_info">অ্যাপ সম্পর্কে</string>

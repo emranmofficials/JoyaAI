@@ -7,7 +7,9 @@ import com.joyaai.assistant.ui.home.resolveHudState
 import com.joyaai.assistant.ui.navigation.NavigationDestination
 import com.joyaai.assistant.ui.orb.FibonacciSphere
 import com.joyaai.assistant.ui.orb.GeminiConnectionState
+import com.joyaai.assistant.ui.orb.OrbGeometry
 import com.joyaai.assistant.ui.orb.OrbState
+import com.joyaai.assistant.ui.orb.OrbStyle
 import com.joyaai.assistant.ui.settings.formatAppVersionDisplay
 import com.joyaai.assistant.ui.theme.AppThemeStyle
 import org.junit.Assert.assertEquals
@@ -216,6 +218,18 @@ class UiAndLoggingTest {
         assertEquals(legacy.y, scratch[1], 1e-5f)
         assertEquals(legacy.depth, scratch[2], 1e-5f)
         assertEquals(legacy.perspective, scratch[3], 1e-5f)
+
+        // All 10 Futuristic Orbs have unique storage keys and valid fallback
+        assertEquals(10, OrbStyle.entries.size)
+        assertEquals(10, OrbStyle.entries.map { it.storageKey }.distinct().size)
+        assertEquals(OrbStyle.REACTOR, OrbStyle.fromStorage("reactor"))
+        assertEquals(OrbStyle.DEFAULT, OrbStyle.fromStorage("unknown_orb"))
+
+        // Precomputed 3D meshes match zero-alloc projection dimensions
+        assertEquals(34, OrbGeometry.constellationNodes.size)
+        assertTrue(OrbGeometry.constellationEdges.isNotEmpty())
+        assertEquals(14, OrbGeometry.prismVertices.size)
+        assertEquals(28, OrbGeometry.prismEdges.size)
     }
 
     @Test

@@ -67,6 +67,7 @@ import com.joyaai.assistant.service.JoyaUiStatus
 import com.joyaai.assistant.ui.orb.GeminiConnectionState
 import com.joyaai.assistant.ui.orb.JoyaOrb
 import com.joyaai.assistant.ui.orb.OrbState
+import com.joyaai.assistant.ui.orb.OrbStyle
 import com.joyaai.assistant.ui.theme.AccentViolet
 import com.joyaai.assistant.ui.theme.JoyaTextStyles
 import com.joyaai.assistant.ui.theme.LocalJoyaColors
@@ -161,6 +162,7 @@ fun HomeScreen(
     onToggleMute: () -> Unit = {},
     onSleepClick: () -> Unit = {},
     onQuickPrompt: (String) -> Unit = {},
+    orbStyle: OrbStyle = OrbStyle.DEFAULT,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalJoyaColors.current
@@ -289,6 +291,7 @@ fun HomeScreen(
                     pulseEnabled = true,
                     onClick = onOrbClick,
                     orbSize = responsiveOrbDp,
+                    orbStyle = orbStyle,
                     modifier = Modifier.semantics {
                         contentDescription = if (status.isVoiceSessionActive) {
                             "Joya Orb, ${hudState.voiceStatusLabel}. Tap to stop session."

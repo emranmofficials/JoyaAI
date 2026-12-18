@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.joyaai.assistant.ui.orb.OrbStyle
 import com.joyaai.assistant.ui.theme.AppThemeStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +17,7 @@ data class JoyaSettingsState(
     val wakeWordEnabled: Boolean = true,
     val isDarkTheme: Boolean = true,
     val themeStyle: AppThemeStyle = AppThemeStyle.DEFAULT,
+    val orbStyle: OrbStyle = OrbStyle.DEFAULT,
     val timeFormatMode: String = "auto",
     val userName: String = "",
     val language: String = "bn",
@@ -121,6 +123,16 @@ class JoyaPreferences(context: Context) {
 
     fun setThemeStyle(style: AppThemeStyle) {
         plainPrefs.edit().putString(KEY_THEME_STYLE, style.storageKey).apply()
+        refresh()
+    }
+
+    fun getOrbStyle(): OrbStyle {
+        return OrbStyle.fromStorage(plainPrefs.getString(KEY_ORB_STYLE, null))
+    }
+
+    fun setOrbStyle(style: OrbStyle) {
+        plainPrefs.edit().putString(KEY_ORB_STYLE, style.storageKey).apply()
+        AppLogger.i("Prefs", "Updated orb style: ${style.storageKey}")
         refresh()
     }
 
@@ -284,6 +296,7 @@ class JoyaPreferences(context: Context) {
             wakeWordEnabled = isWakeWordEnabled(),
             isDarkTheme = isDarkTheme(),
             themeStyle = getThemeStyle(),
+            orbStyle = getOrbStyle(),
             timeFormatMode = getTimeFormatMode(),
             userName = getUserName(),
             language = getLanguage(),
@@ -312,6 +325,7 @@ class JoyaPreferences(context: Context) {
         private const val KEY_WAKE_WORD = "wake_word_enabled"
         private const val KEY_DARK_THEME = "dark_theme"
         private const val KEY_THEME_STYLE = "theme_style"
+        private const val KEY_ORB_STYLE = "orb_style"
         private const val KEY_TIME_FORMAT = "time_format_mode"
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_LANGUAGE = "language"
