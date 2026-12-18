@@ -15,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aponai.assistant.core.firebase.AuthState
+import com.aponai.assistant.features.auth.GoogleSignInScreen
 import com.aponai.assistant.notifications.JoyaNotificationDispatcher
 import com.aponai.assistant.service.JoyaController
 import com.aponai.assistant.tools.ActivityLauncher
@@ -50,6 +52,8 @@ class MainActivity : ComponentActivity() {
             val cameraDirective by controller.cameraDirective.collectAsStateWithLifecycle()
             val openBrowserTabSignal by controller.openBrowserTabEvent.collectAsStateWithLifecycle()
             val notifRoute by pendingNotificationRoute
+            val authState by controller.authSessionManager.authState.collectAsStateWithLifecycle()
+            val localContinueOverride by controller.authSessionManager.localContinueOverride.collectAsStateWithLifecycle()
 
             LaunchedEffect(uiStatus.isSleeping) {
                 syncKeepScreenOn(!uiStatus.isSleeping)
@@ -60,6 +64,25 @@ class MainActivity : ComponentActivity() {
                 isDark = settings.isDarkTheme,
                 themeStyle = settings.themeStyle
             ) {
+                val mustShowAuthGate = !localContinueOverride &&
+                    (authState is AuthState.SignedOut || authState is AuthState.SigningIn)
+
+                if (mustShowAuthGate) {
+                    GoogleSignInScreen(
+                        authState = authState,
+                        onContinueWithGoogle = { activity ->
+                            controller.authSessionManager.startGoogleSignIn(activity)
+                        },
+                        onRetryRefresh = { controller.authSessionManager.refreshSession() },
+                        onContinueLocalMode = {
+                            controller.authSessionManager.continueLocalOfflineWithoutFirebase()
+                        },
+                        onSignOut = { controller.authSessionManager.signOut() },
+                        onProceedToMainApp = {
+                            controller.authSessionManager.continueLocalOfflineWithoutFirebase()
+                        }
+                    )
+                } else {
                 JoyaNavigation(
                     settingsState = settings,
                     uiStatus = uiStatus,
@@ -111,10 +134,17 @@ class MainActivity : ComponentActivity() {
                     onScheduleQuickReminder = { msg, delaySec ->
                         controller.scheduleQuickReminder(msg, delaySec)
                     },
+                    authState = authState,
+                    onContinueWithGoogle = { activity ->
+                        controller.authSessionManager.startGoogleSignIn(activity)
+                    },
+                    onRetryAuth = { controller.authSessionManager.refreshSession() },
+                    onSignOut = { controller.authSessionManager.signOut() },
                     onMarkBatteryPromptShown = {
                         controller.preferences.setBatteryPromptShown(true)
                     }
                 )
+                }
             }
         }
     }

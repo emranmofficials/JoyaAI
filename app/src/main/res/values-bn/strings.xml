@@ -214,4 +214,28 @@
     <string name="notif_sound_sub">নতুন পুশ এলে অ্যালার্ট সাউন্ড ও ভাইব্রেশন</string>
     <string name="notif_hybrid_title">হাইব্রিড পুশ সক্রিয় (লোকাল + FCM ব্রিজ)</string>
     <string name="notif_hybrid_detail">শিডিউল রিমাইন্ডার ও ব্যাকগ্রাউন্ড GitHub আপডেট অ্যালার্ট এখনই কাজ করছে। ভবিষ্যতে রিমোট ক্লাউড পুশের জন্য শুধু google-services.json যোগ করলেই FCM চালু হয়ে যাবে।</string>
+
+    <!-- Account & Firebase Google Sign-In -->
+    <string name="settings_account">Google অ্যাকাউন্ট</string>
+    <string name="auth_checking_session">Firebase সেশন যাচাই করা হচ্ছে…</string>
+    <string name="auth_signing_in">Google দিয়ে সাইন-ইন চলছে…</string>
+    <string name="auth_setup_required_title">লাইভ ক্লাউডের জন্য Firebase কনফিগারেশন প্রয়োজন</string>
+    <string name="auth_setup_required_body">আপন AI-এর লোকাল ফিচার এখনই সচল আছে। লাইভ Google সাইন-ইন ও আলাদা ক্লাউড প্রোফাইল চালু করতে Firebase কনফিগারেশন যোগ করুন।</string>
+    <string name="auth_checklist_heading">অ্যাক্টিভেশন চেকলিস্ট</string>
+    <string name="auth_continue_local_btn">লোকাল মোডে চলুন</string>
+    <string name="auth_welcome_headline">আপন AI-এ সাইন-ইন করুন</string>
+    <string name="auth_google_only_note">আপনার ব্যক্তিগত ও সুরক্ষিত অ্যাসিস্ট্যান্ট প্রোফাইল তৈরি করতে শুধুমাত্র Google অ্যাকাউন্ট দিয়ে সাইন-ইন করুন।</string>
+    <string name="auth_continue_google_btn">Continue with Google</string>
+    <string name="auth_error_title">সাইন-ইন সমস্যা</string>
+    <string name="auth_retry_btn">আবার চেষ্টা করুন</string>
+    <string name="auth_status_onboarding_pending">সাইন-ইন সফল · অনবোর্ডিং বাকি</string>
+    <string name="auth_onboarding_phase_note">Google অ্যাকাউন্ট ও বিচ্ছিন্ন ক্লাউড রুট (`users/{uid}`) যাচাই হয়েছে। পূর্ণ প্রোফাইল ও অ্যাসিস্ট্যান্ট উইজার্ড পরবর্তী ধাপে যুক্ত হবে।</string>
+    <string name="auth_status_verified">যাচাইকৃত অ্যাকাউন্ট</string>
+    <string name="auth_sign_out_btn">সাইন আউট</string>
+    <string name="auth_enter_app_btn">অ্যাপে প্রবেশ করুন</string>
+    <string name="auth_uid_isolation_footer">UID-ভিত্তিক Firestore Security Rules দ্বারা সুরক্ষিত। আপনার লোকাল মেমোরি অক্ষত রয়েছে।</string>
+    <string name="auth_not_signed_in_short">সাইন-ইন</string>
+    <string name="auth_pending_config_short">কনফিগার বাকি</string>
+    <string name="auth_error_short">ত্রুটি</string>
+    <string name="auth_checking_short">যাচাই হচ্ছে…</string>
 </resources>

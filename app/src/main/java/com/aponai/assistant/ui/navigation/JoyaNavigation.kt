@@ -41,6 +41,7 @@ import com.aponai.assistant.chat.data.ConversationMessage
 import com.aponai.assistant.chat.data.ConversationRepository
 import com.aponai.assistant.chat.presentation.ChatScreen
 import com.aponai.assistant.chat.presentation.ChatViewModel
+import com.aponai.assistant.core.firebase.AuthState
 import com.aponai.assistant.data.AppNotesStore
 import com.aponai.assistant.data.JoyaPreferences
 import com.aponai.assistant.data.JoyaSettingsState
@@ -103,6 +104,10 @@ fun JoyaNavigation(
     onSyncNotificationJobs: () -> Unit = {},
     onSendTestPush: () -> PushDispatchOutcome? = { null },
     onScheduleQuickReminder: (message: String, delaySeconds: Long) -> Unit = { _, _ -> },
+    authState: AuthState = AuthState.UnconfiguredLocalMode(emptyList()),
+    onContinueWithGoogle: (android.app.Activity) -> Unit = {},
+    onRetryAuth: () -> Unit = {},
+    onSignOut: () -> Unit = {},
     onMarkBatteryPromptShown: () -> Unit
 ) {
     val colors = LocalJoyaColors.current
@@ -354,6 +359,10 @@ fun JoyaNavigation(
                             onSpeakerProfileChanged = onSpeakerProfileChanged,
                             onSyncNotificationJobs = onSyncNotificationJobs,
                             onSendTestPush = onSendTestPush,
+                            authState = authState,
+                            onContinueWithGoogle = onContinueWithGoogle,
+                            onRetryAuth = onRetryAuth,
+                            onSignOut = onSignOut,
                             externalSubScreenRoute = externalSettingsRoute,
                             onConsumeExternalSubScreenRoute = { externalSettingsRoute = null }
                         )

@@ -214,4 +214,28 @@
     <string name="notif_sound_sub">Play alert sound and vibration for incoming pushes</string>
     <string name="notif_hybrid_title">Hybrid Push Ready (Local + FCM Bridge)</string>
     <string name="notif_hybrid_detail">Scheduled reminders and background GitHub update checks run offline-first right now. Add google-services.json anytime to activate remote Firebase Cloud Messaging.</string>
+
+    <!-- Account & Firebase Google Sign-In -->
+    <string name="settings_account">google account</string>
+    <string name="auth_checking_session">Checking Firebase authentication session…</string>
+    <string name="auth_signing_in">Signing in with Google…</string>
+    <string name="auth_setup_required_title">Firebase Setup Required for Cloud Sync</string>
+    <string name="auth_setup_required_body">Apon AI builds and runs locally right now. Add your real Firebase configuration to activate live Google Sign-In and isolated cloud profiles.</string>
+    <string name="auth_checklist_heading">Activation Checklist</string>
+    <string name="auth_continue_local_btn">Continue Local Mode</string>
+    <string name="auth_welcome_headline">Sign in to Apon AI</string>
+    <string name="auth_google_only_note">Sign in exclusively with your Google account to create your isolated personal assistant identity.</string>
+    <string name="auth_continue_google_btn">Continue with Google</string>
+    <string name="auth_error_title">Authentication Issue</string>
+    <string name="auth_retry_btn">Retry</string>
+    <string name="auth_status_onboarding_pending">Signed In · Profile Setup Pending</string>
+    <string name="auth_onboarding_phase_note">Google account verified and isolated cloud root created. Profile and Assistant Creation Wizard arrive in Phases 5–6.</string>
+    <string name="auth_status_verified">Verified Account</string>
+    <string name="auth_sign_out_btn">Sign Out</string>
+    <string name="auth_enter_app_btn">Continue to App</string>
+    <string name="auth_uid_isolation_footer">Protected by UID-isolated Firestore Security Rules. Local memory remains device-safe.</string>
+    <string name="auth_not_signed_in_short">Sign In</string>
+    <string name="auth_pending_config_short">Setup Pending</string>
+    <string name="auth_error_short">Auth Error</string>
+    <string name="auth_checking_short">Checking…</string>
 </resources>

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
+import com.aponai.assistant.AponApplication
 import com.aponai.assistant.audio.EncryptedSpeakerProfileStore
 import com.aponai.assistant.audio.SpeakerRecognitionEngine
 import com.aponai.assistant.audio.SpeakerVerificationState
@@ -14,12 +15,17 @@ import com.aponai.assistant.chat.data.ConversationMessage
 import com.aponai.assistant.chat.data.ConversationRepository
 import com.aponai.assistant.chat.data.ConversationStorage
 import com.aponai.assistant.chat.domain.ConversationEvent
+import com.aponai.assistant.core.firebase.CredentialManagerGoogleSignIn
+import com.aponai.assistant.core.firebase.FirebaseAuthGateway
+import com.aponai.assistant.core.firebase.FirebaseInitializer
+import com.aponai.assistant.core.firebase.FirestoreUserRootRepository
 import com.aponai.assistant.data.AdaptiveMemoryEngine
 import com.aponai.assistant.data.AppLogger
 import com.aponai.assistant.data.AppNotesStore
 import com.aponai.assistant.data.JoyaPreferences
 import com.aponai.assistant.data.MemoryConfirmationGate
 import com.aponai.assistant.data.MemoryStore
+import com.aponai.assistant.features.auth.AuthSessionManager
 import com.aponai.assistant.live.LiveTextTurnRunner
 import com.aponai.assistant.live.LiveVoiceSession
 import com.aponai.assistant.notifications.IncomingPushPayload
@@ -106,6 +112,23 @@ class JoyaController private constructor(context: Context) {
     )
     val conversationRepository = ConversationRepository(ConversationStorage(appContext))
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val credentialBroker = CredentialManagerGoogleSignIn(appContext)
+    val authSessionManager = AuthSessionManager(
+        configStatusProvider = {
+            val base = FirebaseInitializer.inspectRuntimeConfig(appContext)
+            val appStatus = AponApplication.instance?.firebaseConfigStatus
+            base.copy(
+                firebaseAppInitialized = base.firebaseAppInitialized || (appStatus?.firebaseAppInitialized == true),
+                appCheckConfigured = appStatus?.appCheckConfigured == true
+            )
+        },
+        authGateway = FirebaseAuthGateway(appContext, credentialBroker),
+        userRepository = FirestoreUserRootRepository(appContext),
+        credentialBroker = credentialBroker,
+        scope = scope
+    ).also { manager ->
+        manager.refreshSession()
+    }
     private val micMutex = Mutex()
     private val textTurnRunner = LiveTextTurnRunner(
         context = appContext,

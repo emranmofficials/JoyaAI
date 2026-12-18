@@ -69,7 +69,9 @@ import com.aponai.assistant.BuildConfig
 import com.aponai.assistant.R
 import com.aponai.assistant.audio.SpeakerRecognitionEngine
 import com.aponai.assistant.audio.SpeakerVerificationState
+import com.aponai.assistant.core.firebase.AuthState
 import com.aponai.assistant.data.AppLogger
+import com.aponai.assistant.features.auth.GoogleSignInScreen
 import com.aponai.assistant.data.AppNotesStore
 import com.aponai.assistant.data.DiagnosticReportFacts
 import com.aponai.assistant.data.DiagnosticsReport
@@ -88,6 +90,7 @@ import com.aponai.assistant.ui.theme.LocalJoyaColors
 
 private enum class SettingsSubScreen {
     MAIN,
+    ACCOUNT,
     PROFILE,
     PERSONALITY,
     API_KEY,
@@ -128,6 +131,10 @@ fun SettingsScreen(
     onSpeakerProfileChanged: () -> Unit = {},
     onSyncNotificationJobs: () -> Unit = {},
     onSendTestPush: () -> PushDispatchOutcome? = { null },
+    authState: AuthState = AuthState.UnconfiguredLocalMode(emptyList()),
+    onContinueWithGoogle: (android.app.Activity) -> Unit = {},
+    onRetryAuth: () -> Unit = {},
+    onSignOut: () -> Unit = {},
     externalSubScreenRoute: String? = null,
     onConsumeExternalSubScreenRoute: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -188,6 +195,8 @@ fun SettingsScreen(
                     appNotesCount = appNotes.size,
                     logCount = logs.size,
                     versionLabel = versionLabel,
+                    authState = authState,
+                    onOpenAccount = { subScreen = SettingsSubScreen.ACCOUNT },
                     onOpenProfile = { subScreen = SettingsSubScreen.PROFILE },
                     onOpenPersonality = { subScreen = SettingsSubScreen.PERSONALITY },
                     onOpenApiKey = { subScreen = SettingsSubScreen.API_KEY },
@@ -223,6 +232,17 @@ fun SettingsScreen(
                     onOpenNotifications = { subScreen = SettingsSubScreen.NOTIFICATIONS },
                     onOpenOrbGallery = { subScreen = SettingsSubScreen.ORB_GALLERY },
                     onOpenAbout = { subScreen = SettingsSubScreen.ABOUT }
+                )
+            }
+            SettingsSubScreen.ACCOUNT -> {
+                GoogleSignInScreen(
+                    authState = authState,
+                    onContinueWithGoogle = onContinueWithGoogle,
+                    onRetryRefresh = onRetryAuth,
+                    onContinueLocalMode = { subScreen = SettingsSubScreen.MAIN },
+                    onSignOut = onSignOut,
+                    onProceedToMainApp = { subScreen = SettingsSubScreen.MAIN },
+                    onBack = { subScreen = SettingsSubScreen.MAIN }
                 )
             }
             SettingsSubScreen.PROFILE -> {
@@ -442,6 +462,8 @@ private fun SettingsMainList(
     appNotesCount: Int,
     logCount: Int,
     versionLabel: String,
+    authState: AuthState,
+    onOpenAccount: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenPersonality: () -> Unit,
     onOpenApiKey: () -> Unit,
@@ -560,6 +582,25 @@ private fun SettingsMainList(
         }
 
         SettingsSection(title = stringResource(R.string.settings_section_profile)) {
+            val accountSummary = when (authState) {
+                is AuthState.AuthenticatedReady -> authState.user.email ?: stringResource(R.string.auth_status_verified)
+                is AuthState.AuthenticatedNeedsOnboarding -> authState.user.email ?: stringResource(R.string.auth_status_onboarding_pending)
+                is AuthState.SignedOut -> stringResource(R.string.auth_not_signed_in_short)
+                is AuthState.UnconfiguredLocalMode -> stringResource(R.string.auth_pending_config_short)
+                is AuthState.Error -> stringResource(R.string.auth_error_short)
+                else -> stringResource(R.string.auth_checking_short)
+            }
+            SettingsRow(
+                title = stringResource(R.string.settings_account),
+                value = accountSummary,
+                valueColor = if (authState is AuthState.AuthenticatedReady || authState is AuthState.AuthenticatedNeedsOnboarding) {
+                    colors.accentEmerald
+                } else {
+                    colors.accentGold
+                },
+                onClick = onOpenAccount
+            )
+            SectionDivider()
             SettingsRow(
                 title = stringResource(R.string.settings_user_name),
                 value = settingsState.userName.ifEmpty { "Not set" },

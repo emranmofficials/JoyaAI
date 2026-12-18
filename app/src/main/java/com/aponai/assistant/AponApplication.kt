@@ -1,6 +1,8 @@
 package com.aponai.assistant
 
 import android.app.Application
+import com.aponai.assistant.core.firebase.FirebaseConfigStatus
+import com.aponai.assistant.core.firebase.FirebaseInitializer
 import com.aponai.assistant.data.AppLogger
 import com.aponai.assistant.service.JoyaController
 
@@ -16,18 +18,29 @@ object AponAppConfig {
 
 /**
  * Process-wide Application entry point for Apon AI.
- * Keeps existing lazy single-controller initialization intact while preparing
- * centralized configuration, diagnostics logging, and future Firebase setup.
+ * Initializes guarded Firebase Auth/Firestore/AppCheck foundation alongside
+ * existing single-controller Gemini Live, Audio, Wake/Sleep, and Tool systems.
  */
 class AponApplication : Application() {
 
     lateinit var controller: JoyaController
         private set
 
+    @Volatile
+    var firebaseConfigStatus: FirebaseConfigStatus = FirebaseConfigStatus(
+        hasGoogleAppId = false,
+        hasWebClientId = false,
+        firebaseAppInitialized = false,
+        appCheckConfigured = false,
+        missingItems = emptyList()
+    )
+        private set
+
     override fun onCreate() {
         super.onCreate()
         instance = this
         AppLogger.i("App", "${AponAppConfig.BRAND_NAME_EN} initialized (${AponAppConfig.PACKAGE_ID})")
+        firebaseConfigStatus = FirebaseInitializer.initializeSafely(this, BuildConfig.DEBUG)
         controller = JoyaController.get(this)
     }
 

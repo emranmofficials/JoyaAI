@@ -1,0 +1,990 @@
+rules_version = '2';
+
+// ============================================================================
+// Apon AI (com.aponai.assistant) — Cloud Firestore Security Rules
+// ============================================================================
+// Prototype security ruleset aligned with:
+//   - APON_AI_FIREBASE_DATABASE_DESIGN.md
+//   - APON_AI_SECURITY_ARCHITECTURE.md
+//
+// Security Posture:
+//   1. Default-deny fallback for all unmatched paths and root /users listing.
+//   2. Strict Firebase Auth UID isolation on every /users/{uid}/** path.
+//   3. Validator Function Pattern enforced identically across create & update.
+//   4. Strict schema allowlists (hasOnly + hasAll), CEL type safety, and
+//      string/list/map bounds to block schema pollution & 1MB DoS payloads.
+//   5. Immutability guards (uid, id, backupId, createdAt, createdAtMs, role,
+//      timestampMs) and monotonic version / updatedAtMs enforcement.
+//   6. Zero secrets/biometrics in Firestore (Gemini API key & voice embeddings
+//      stay device-local in EncryptedSharedPreferences).
+// ============================================================================
+
+// ============================================================================
+// Assumed Data Model
+// ============================================================================
+//
+// Collection: users
+// Document ID: {uid} (must match request.auth.uid)
+// Fields:
+//   - uid: string (required, == uid, immutable)
+//   - email: string | null (optional, valid email, <= 254 chars)
+//   - onboardingCompleted: bool (required)
+//   - onboardingLastStep: string | null (optional, 1..64 chars)
+//   - activeAssistantId: string (required, 1..64 chars, ^[a-zA-Z0-9_-]+$)
+//   - accountStatus: string (required, 'active' | 'pending_deletion' | 'suspended';
+//       client create must be 'active', client update cannot set/clear 'suspended')
+//   - legacyDataMigrated: bool (required)
+//   - schemaVersion: int (required, 1..1000)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required, monotonic on update)
+//   - deletionRequestedAt: timestamp | null (optional)
+//
+// Collection: users/{uid}/profile
+// Document ID: main
+// Fields:
+//   - fullName: string (required, 1..80 chars, non-empty trimmed)
+//   - photoUrl: string | null (optional, <= 512 chars, https:// or scoped Storage path)
+//   - genderIdentity: string | null (optional, <= 32 chars)
+//   - customGenderLabel: string | null (optional, <= 40 chars)
+//   - preferredLanguage: string (required, 2..16 chars)
+//   - country: string | null (optional, <= 64 chars)
+//   - timezone: string | null (optional, <= 64 chars)
+//   - bioNote: string | null (optional, <= 200 chars)
+//   - version: int (required, >= 1, monotonic on update)
+//   - updatedAt: timestamp (required)
+//
+// Collection: users/{uid}/assistant
+// Document ID: main | settings | voice
+//   Doc 'main':
+//     - assistantId: string (required, == 'main', immutable)
+//     - assistantName: string (required, 1..40 chars, non-empty trimmed)
+//     - assistantNameBn: string | null (optional, <= 40 chars)
+//     - wakeAliases: list<string> | null (optional, <= 8 items, each 1..40 chars)
+//     - presentation: string (required, 'feminine' | 'masculine' | 'neutral')
+//     - avatarId: string (required, 1..256 chars, scoped if Storage path)
+//     - personalities: list<string> (required, 1..5 items from allowed enum)
+//     - customPersonality: string | null (optional, <= 300 chars)
+//     - introduction: string | null (optional, <= 250 chars)
+//     - description: string | null (optional, <= 300 chars)
+//     - version: int (required, >= 1, monotonic on update)
+//     - createdAt: timestamp (required, immutable)
+//     - updatedAt: timestamp (required)
+//   Doc 'settings':
+//     - formality: string (required, 'formal' | 'informal' | 'balanced')
+//     - responseLength: string (required, 'short' | 'balanced' | 'detailed')
+//     - toneStyle: string (required, 'friendly' | 'professional')
+//     - emotionalExpression: string (required, 'low' | 'moderate' | 'warm')
+//     - humorLevel: string (required, 'none' | 'light' | 'playful')
+//     - greetingStyle: string | null (optional, <= 80 chars)
+//     - userAddressing: string | null (optional, <= 40 chars)
+//     - conversationInitiative: string (required, 'reactive' | 'balanced' | 'proactive')
+//     - customInstructions: string | null (optional, <= 500 chars)
+//     - primaryLanguage: string (required, 2..16 chars)
+//     - secondaryLanguage: string | null (optional, <= 16 chars)
+//     - orbStyle: string (required, OrbStyle.storageKey)
+//     - orbColorPreset: string (required, 1..40 chars)
+//     - animationStyle: string (required, 'calm' | 'balanced' | 'energetic')
+//     - themeMode: string (required, 'dark' | 'light' | 'system')
+//     - themeStyle: string (required, 'midnight' | 'oled' | 'nebula')
+//     - personalMemoryEnabled: bool (required)
+//     - conversationMemoryEnabled: bool (required)
+//     - preferenceMemoryEnabled: bool (required)
+//     - longTermMemoryEnabled: bool (required)
+//     - adaptiveLearningEnabled: bool (required)
+//     - version: int (required, >= 1, monotonic on update)
+//     - createdAt: timestamp (optional, immutable if set)
+//     - updatedAt: timestamp (required)
+//   Doc 'voice':
+//     - voiceName: string (required, JoyaVoice apiName)
+//     - voicePresentation: string (required, 'feminine' | 'masculine' | 'neutral')
+//     - speakingLanguage: string (required, 2..24 chars)
+//     - accentPreference: string | null (optional, <= 40 chars)
+//     - expressiveStyle: string (required, 'natural' | 'calm' | 'expressive')
+//     - version: int (required, >= 1, monotonic on update)
+//     - createdAt: timestamp (optional, immutable if set)
+//     - updatedAt: timestamp (required)
+//
+// Collection: users/{uid}/memory
+// Document ID: {memoryId}
+// Fields:
+//   - id: string (required, == memoryId, immutable)
+//   - category: string (required, 'personal' | 'conversation' | 'preference' | 'long_term' | 'general')
+//   - fact: string (required, 1..300 chars, non-empty trimmed)
+//   - normalizedFactHash: string (required, 16..128 chars)
+//   - source: string (required, 'manual' | 'adaptive' | 'migration_legacy')
+//   - version: int (required, >= 1, monotonic on update)
+//   - deleted: bool (required)
+//   - createdAtMs: int (required, >= 0, immutable)
+//   - updatedAtMs: int (required, >= createdAtMs, monotonic on update)
+//   - deviceUpdatedBy: string | null (optional, <= 128 chars)
+//
+// Collection: users/{uid}/conversations
+// Document ID: {conversationId}
+// Fields:
+//   - id: string (required, == conversationId, immutable)
+//   - title: string (required, 1..120 chars)
+//   - assistantId: string (required, 1..64 chars)
+//   - messageCount: int (required, 0..100000)
+//   - deleted: bool (required)
+//   - createdAtMs: int (required, >= 0, immutable)
+//   - updatedAtMs: int (required, >= createdAtMs, monotonic on update)
+//
+// Collection: users/{uid}/conversations/{conversationId}/messages
+// Document ID: {messageId}
+// Fields:
+//   - id: string (required, == messageId, immutable)
+//   - role: string (required, 'USER' | 'ASSISTANT', immutable)
+//   - content: string (required, 0..4000 chars)
+//   - type: string (optional, 'TEXT' | 'VOICE_TRANSCRIPT' | 'TASK_STATUS')
+//   - timestampMs: int (required, >= 0, immutable)
+//   - deliveryStatus: string (optional, 'SENDING' | 'PARTIAL' | 'SENT' | 'FAILED')
+//   - attachmentNames: list<string> | null (optional, <= 10 items, each 1..120 chars)
+//
+// Collection: users/{uid}/preferences
+// Document ID: app | app_notes
+//   Doc 'app':
+//     - wakeWordEnabled: bool (required)
+//     - screenUnderstandingEnabled: bool (required)
+//     - appNotesEnabled: bool (required)
+//     - pushNotificationsEnabled: bool (required)
+//     - updateAlertsEnabled: bool (required)
+//     - notificationSoundEnabled: bool (required)
+//     - timeFormatMode: string (required, 'auto' | '12' | '24')
+//     - version: int (required, >= 1, monotonic on update)
+//     - updatedAt: timestamp (required)
+//   Doc 'app_notes':
+//     - notes: map<string, list<string>> (required, <= 20 apps, <= 5 notes/app, <= 120 chars/note)
+//     - version: int (required, >= 1, monotonic on update)
+//     - updatedAt: timestamp (required)
+//
+// Collection: users/{uid}/backups
+// Document ID: {backupId}
+// Fields:
+//   - backupId: string (required, == backupId, immutable)
+//   - reason: string (required, 'manual' | 'pre_legacy_migration' | 'auto_daily')
+//   - schemaVersion: int (required, 1..1000)
+//   - appVersionCode: int (required, >= 1)
+//   - payloadJson: string (required, 1..204800 chars)
+//   - checksumSha256: string (required, 64 hex chars)
+//   - createdAt: timestamp (required, immutable)
+//
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================================================
+    // Global Default-Deny Rule
+    // ========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ========================================================================
+    // Core Auth, Ownership, Schema & Primitive Helper Functions
+    // ========================================================================
+
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function userRootExistsAfter(uid) {
+      return existsAfter(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isNonEmptyTrimmedString(val, maxLen) {
+      return val is string && val.size() <= maxLen && val.trim().size() >= 1;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        isBoundedString(data[field], minLen, maxLen);
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time + duration.value(5, 'm');
+    }
+
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidTimestamp(data[field]);
+    }
+
+    function isOptionalCreatedAtImmutable() {
+      return !('createdAt' in resource.data) ||
+        ('createdAt' in request.resource.data &&
+         request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isSafeScopedOrHttpsUrl(val, uid, maxLen) {
+      return val is string &&
+        val.size() <= maxLen &&
+        !val.matches('.*\\.\\..*') &&
+        (
+          val.size() == 0 ||
+          val.matches('^https://.*') ||
+          val.matches('^users/' + uid + '/avatars/.*')
+        );
+    }
+
+    function isSafeAvatarRef(val, uid) {
+      return isBoundedString(val, 1, 256) &&
+        !val.matches('.*\\.\\..*') &&
+        (
+          val.matches('^[a-zA-Z0-9_.-]{1,64}$') ||
+          val.matches('^https://.*') ||
+          val.matches('^users/' + uid + '/avatars/.*')
+        );
+    }
+
+    function isMonotonicVersionUpdate() {
+      return request.resource.data.version is int &&
+        request.resource.data.version >= 1 &&
+        request.resource.data.version >= resource.data.version;
+    }
+
+    // Bounded list-of-strings validators (Firestore CEL does not allow loops).
+    function isValidWakeAliases(aliases) {
+      return aliases is list &&
+        aliases.size() <= 8 &&
+        (aliases.size() < 1 || isBoundedString(aliases[0], 1, 40)) &&
+        (aliases.size() < 2 || isBoundedString(aliases[1], 1, 40)) &&
+        (aliases.size() < 3 || isBoundedString(aliases[2], 1, 40)) &&
+        (aliases.size() < 4 || isBoundedString(aliases[3], 1, 40)) &&
+        (aliases.size() < 5 || isBoundedString(aliases[4], 1, 40)) &&
+        (aliases.size() < 6 || isBoundedString(aliases[5], 1, 40)) &&
+        (aliases.size() < 7 || isBoundedString(aliases[6], 1, 40)) &&
+        (aliases.size() < 8 || isBoundedString(aliases[7], 1, 40));
+    }
+
+    function isValidAttachmentNames(names) {
+      return names is list &&
+        names.size() <= 10 &&
+        (names.size() < 1 || isBoundedString(names[0], 1, 120)) &&
+        (names.size() < 2 || isBoundedString(names[1], 1, 120)) &&
+        (names.size() < 3 || isBoundedString(names[2], 1, 120)) &&
+        (names.size() < 4 || isBoundedString(names[3], 1, 120)) &&
+        (names.size() < 5 || isBoundedString(names[4], 1, 120)) &&
+        (names.size() < 6 || isBoundedString(names[5], 1, 120)) &&
+        (names.size() < 7 || isBoundedString(names[6], 1, 120)) &&
+        (names.size() < 8 || isBoundedString(names[7], 1, 120)) &&
+        (names.size() < 9 || isBoundedString(names[8], 1, 120)) &&
+        (names.size() < 10 || isBoundedString(names[9], 1, 120));
+    }
+
+    function isValidAppNoteList(noteList) {
+      return noteList is list &&
+        noteList.size() <= 5 &&
+        (noteList.size() < 1 || isBoundedString(noteList[0], 1, 120)) &&
+        (noteList.size() < 2 || isBoundedString(noteList[1], 1, 120)) &&
+        (noteList.size() < 3 || isBoundedString(noteList[2], 1, 120)) &&
+        (noteList.size() < 4 || isBoundedString(noteList[3], 1, 120)) &&
+        (noteList.size() < 5 || isBoundedString(noteList[4], 1, 120));
+    }
+
+    function isValidAppNoteEntry(keys, vals, idx) {
+      return keys.size() <= idx ||
+        (isBoundedString(keys[idx], 1, 80) && isValidAppNoteList(vals[idx]));
+    }
+
+    function isValidAppNotesEntries(keys, vals) {
+      return isValidAppNoteEntry(keys, vals, 0) &&
+        isValidAppNoteEntry(keys, vals, 1) &&
+        isValidAppNoteEntry(keys, vals, 2) &&
+        isValidAppNoteEntry(keys, vals, 3) &&
+        isValidAppNoteEntry(keys, vals, 4) &&
+        isValidAppNoteEntry(keys, vals, 5) &&
+        isValidAppNoteEntry(keys, vals, 6) &&
+        isValidAppNoteEntry(keys, vals, 7) &&
+        isValidAppNoteEntry(keys, vals, 8) &&
+        isValidAppNoteEntry(keys, vals, 9) &&
+        isValidAppNoteEntry(keys, vals, 10) &&
+        isValidAppNoteEntry(keys, vals, 11) &&
+        isValidAppNoteEntry(keys, vals, 12) &&
+        isValidAppNoteEntry(keys, vals, 13) &&
+        isValidAppNoteEntry(keys, vals, 14) &&
+        isValidAppNoteEntry(keys, vals, 15) &&
+        isValidAppNoteEntry(keys, vals, 16) &&
+        isValidAppNoteEntry(keys, vals, 17) &&
+        isValidAppNoteEntry(keys, vals, 18) &&
+        isValidAppNoteEntry(keys, vals, 19);
+    }
+
+    function isValidAppNotesMap(notesMap) {
+      return notesMap is map &&
+        notesMap.size() <= 20 &&
+        isValidAppNotesEntries(notesMap.keys(), notesMap.values());
+    }
+
+    // ========================================================================
+    // Domain Validators (Called on BOTH create and update)
+    // ========================================================================
+
+    function isValidUserRoot(data, uid) {
+      return hasOnlyAllowedFields([
+          'uid',
+          'email',
+          'onboardingCompleted',
+          'onboardingLastStep',
+          'activeAssistantId',
+          'accountStatus',
+          'legacyDataMigrated',
+          'schemaVersion',
+          'createdAt',
+          'updatedAt',
+          'deletionRequestedAt'
+        ]) &&
+        hasRequiredFields([
+          'uid',
+          'onboardingCompleted',
+          'activeAssistantId',
+          'accountStatus',
+          'legacyDataMigrated',
+          'schemaVersion',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid is string &&
+        data.uid == uid &&
+        (!('email' in data) || data.email == null || isValidEmail(data.email)) &&
+        data.onboardingCompleted is bool &&
+        isValidOptionalString(data, 'onboardingLastStep', 1, 64) &&
+        isBoundedString(data.activeAssistantId, 1, 64) &&
+        data.activeAssistantId.matches('^[a-zA-Z0-9_-]{1,64}$') &&
+        data.accountStatus in ['active', 'pending_deletion', 'suspended'] &&
+        data.legacyDataMigrated is bool &&
+        data.schemaVersion is int &&
+        data.schemaVersion >= 1 &&
+        data.schemaVersion <= 1000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt) &&
+        isValidOptionalTimestamp(data, 'deletionRequestedAt');
+    }
+
+    function isValidUserProfile(data, uid) {
+      return hasOnlyAllowedFields([
+          'fullName',
+          'photoUrl',
+          'genderIdentity',
+          'customGenderLabel',
+          'preferredLanguage',
+          'country',
+          'timezone',
+          'bioNote',
+          'version',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'fullName',
+          'preferredLanguage',
+          'version',
+          'updatedAt'
+        ]) &&
+        isNonEmptyTrimmedString(data.fullName, 80) &&
+        (!('photoUrl' in data) || data.photoUrl == null || isSafeScopedOrHttpsUrl(data.photoUrl, uid, 512)) &&
+        isValidOptionalString(data, 'genderIdentity', 0, 32) &&
+        isValidOptionalString(data, 'customGenderLabel', 0, 40) &&
+        isBoundedString(data.preferredLanguage, 2, 16) &&
+        isValidOptionalString(data, 'country', 0, 64) &&
+        isValidOptionalString(data, 'timezone', 0, 64) &&
+        isValidOptionalString(data, 'bioNote', 0, 200) &&
+        data.version is int &&
+        data.version >= 1 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAssistantMain(data, uid) {
+      let allowedPersonalities = [
+        'friendly',
+        'caring',
+        'romantic',
+        'affectionate',
+        'professional',
+        'humorous',
+        'calm',
+        'intelligent',
+        'supportive',
+        'custom'
+      ];
+      return hasOnlyAllowedFields([
+          'assistantId',
+          'assistantName',
+          'assistantNameBn',
+          'wakeAliases',
+          'presentation',
+          'avatarId',
+          'personalities',
+          'customPersonality',
+          'introduction',
+          'description',
+          'version',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'assistantId',
+          'assistantName',
+          'presentation',
+          'avatarId',
+          'personalities',
+          'version',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.assistantId is string &&
+        data.assistantId == 'main' &&
+        isNonEmptyTrimmedString(data.assistantName, 40) &&
+        isValidOptionalString(data, 'assistantNameBn', 0, 40) &&
+        (!('wakeAliases' in data) || data.wakeAliases == null || isValidWakeAliases(data.wakeAliases)) &&
+        data.presentation in ['feminine', 'masculine', 'neutral'] &&
+        isSafeAvatarRef(data.avatarId, uid) &&
+        data.personalities is list &&
+        data.personalities.size() >= 1 &&
+        data.personalities.size() <= 5 &&
+        data.personalities.hasOnly(allowedPersonalities) &&
+        isValidOptionalString(data, 'customPersonality', 0, 300) &&
+        isValidOptionalString(data, 'introduction', 0, 250) &&
+        isValidOptionalString(data, 'description', 0, 300) &&
+        data.version is int &&
+        data.version >= 1 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAssistantSettings(data) {
+      return hasOnlyAllowedFields([
+          'formality',
+          'responseLength',
+          'toneStyle',
+          'emotionalExpression',
+          'humorLevel',
+          'greetingStyle',
+          'userAddressing',
+          'conversationInitiative',
+          'customInstructions',
+          'primaryLanguage',
+          'secondaryLanguage',
+          'orbStyle',
+          'orbColorPreset',
+          'animationStyle',
+          'themeMode',
+          'themeStyle',
+          'personalMemoryEnabled',
+          'conversationMemoryEnabled',
+          'preferenceMemoryEnabled',
+          'longTermMemoryEnabled',
+          'adaptiveLearningEnabled',
+          'version',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'formality',
+          'responseLength',
+          'toneStyle',
+          'emotionalExpression',
+          'humorLevel',
+          'conversationInitiative',
+          'primaryLanguage',
+          'orbStyle',
+          'orbColorPreset',
+          'animationStyle',
+          'themeMode',
+          'themeStyle',
+          'personalMemoryEnabled',
+          'conversationMemoryEnabled',
+          'preferenceMemoryEnabled',
+          'longTermMemoryEnabled',
+          'adaptiveLearningEnabled',
+          'version',
+          'updatedAt'
+        ]) &&
+        data.formality in ['formal', 'informal', 'balanced'] &&
+        data.responseLength in ['short', 'balanced', 'detailed'] &&
+        data.toneStyle in ['friendly', 'professional'] &&
+        data.emotionalExpression in ['low', 'moderate', 'warm'] &&
+        data.humorLevel in ['none', 'light', 'playful'] &&
+        isValidOptionalString(data, 'greetingStyle', 0, 80) &&
+        isValidOptionalString(data, 'userAddressing', 0, 40) &&
+        data.conversationInitiative in ['reactive', 'balanced', 'proactive'] &&
+        isValidOptionalString(data, 'customInstructions', 0, 500) &&
+        isBoundedString(data.primaryLanguage, 2, 16) &&
+        isValidOptionalString(data, 'secondaryLanguage', 0, 16) &&
+        data.orbStyle in [
+          'aurora',
+          'fibonacci',
+          'quantum',
+          'vortex',
+          'prism',
+          'reactor',
+          'singularity',
+          'constellation',
+          'helix',
+          'matrix'
+        ] &&
+        isBoundedString(data.orbColorPreset, 1, 40) &&
+        data.animationStyle in ['calm', 'balanced', 'energetic'] &&
+        data.themeMode in ['dark', 'light', 'system'] &&
+        data.themeStyle in ['midnight', 'oled', 'nebula'] &&
+        data.personalMemoryEnabled is bool &&
+        data.conversationMemoryEnabled is bool &&
+        data.preferenceMemoryEnabled is bool &&
+        data.longTermMemoryEnabled is bool &&
+        data.adaptiveLearningEnabled is bool &&
+        data.version is int &&
+        data.version >= 1 &&
+        isValidOptionalTimestamp(data, 'createdAt') &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAssistantVoice(data) {
+      return hasOnlyAllowedFields([
+          'voiceName',
+          'voicePresentation',
+          'speakingLanguage',
+          'accentPreference',
+          'expressiveStyle',
+          'version',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'voiceName',
+          'voicePresentation',
+          'speakingLanguage',
+          'expressiveStyle',
+          'version',
+          'updatedAt'
+        ]) &&
+        data.voiceName in [
+          'Aoede',
+          'Charon',
+          'Kore',
+          'Fenrir',
+          'Puck',
+          'Leda',
+          'Orus',
+          'Zephyr'
+        ] &&
+        data.voicePresentation in ['feminine', 'masculine', 'neutral'] &&
+        isBoundedString(data.speakingLanguage, 2, 24) &&
+        isValidOptionalString(data, 'accentPreference', 0, 40) &&
+        data.expressiveStyle in ['natural', 'calm', 'expressive'] &&
+        data.version is int &&
+        data.version >= 1 &&
+        isValidOptionalTimestamp(data, 'createdAt') &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMemory(data, memoryId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'category',
+          'fact',
+          'normalizedFactHash',
+          'source',
+          'version',
+          'deleted',
+          'createdAtMs',
+          'updatedAtMs',
+          'deviceUpdatedBy'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'category',
+          'fact',
+          'normalizedFactHash',
+          'source',
+          'version',
+          'deleted',
+          'createdAtMs',
+          'updatedAtMs'
+        ]) &&
+        isBoundedString(data.id, 1, 128) &&
+        data.id == memoryId &&
+        data.category in [
+          'personal',
+          'conversation',
+          'preference',
+          'long_term',
+          'general'
+        ] &&
+        isNonEmptyTrimmedString(data.fact, 300) &&
+        isBoundedString(data.normalizedFactHash, 16, 128) &&
+        data.source in ['manual', 'adaptive', 'migration_legacy'] &&
+        data.version is int &&
+        data.version >= 1 &&
+        data.deleted is bool &&
+        data.createdAtMs is int &&
+        data.createdAtMs >= 0 &&
+        data.updatedAtMs is int &&
+        data.updatedAtMs >= data.createdAtMs &&
+        isValidOptionalString(data, 'deviceUpdatedBy', 0, 128);
+    }
+
+    function isValidConversation(data, conversationId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'title',
+          'assistantId',
+          'messageCount',
+          'deleted',
+          'createdAtMs',
+          'updatedAtMs'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'title',
+          'assistantId',
+          'messageCount',
+          'deleted',
+          'createdAtMs',
+          'updatedAtMs'
+        ]) &&
+        isBoundedString(data.id, 1, 128) &&
+        data.id == conversationId &&
+        isNonEmptyTrimmedString(data.title, 120) &&
+        isBoundedString(data.assistantId, 1, 64) &&
+        data.messageCount is int &&
+        data.messageCount >= 0 &&
+        data.messageCount <= 100000 &&
+        data.deleted is bool &&
+        data.createdAtMs is int &&
+        data.createdAtMs >= 0 &&
+        data.updatedAtMs is int &&
+        data.updatedAtMs >= data.createdAtMs;
+    }
+
+    function isValidConversationMessage(data, messageId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'role',
+          'content',
+          'type',
+          'timestampMs',
+          'deliveryStatus',
+          'attachmentNames'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'role',
+          'content',
+          'timestampMs'
+        ]) &&
+        isBoundedString(data.id, 1, 128) &&
+        data.id == messageId &&
+        data.role in ['USER', 'ASSISTANT'] &&
+        isBoundedString(data.content, 0, 4000) &&
+        (!('type' in data) || data.type in ['TEXT', 'VOICE_TRANSCRIPT', 'TASK_STATUS']) &&
+        data.timestampMs is int &&
+        data.timestampMs >= 0 &&
+        (!('deliveryStatus' in data) || data.deliveryStatus in ['SENDING', 'PARTIAL', 'SENT', 'FAILED']) &&
+        (!('attachmentNames' in data) || data.attachmentNames == null || isValidAttachmentNames(data.attachmentNames));
+    }
+
+    function isValidAppPreferences(data) {
+      return hasOnlyAllowedFields([
+          'wakeWordEnabled',
+          'screenUnderstandingEnabled',
+          'appNotesEnabled',
+          'pushNotificationsEnabled',
+          'updateAlertsEnabled',
+          'notificationSoundEnabled',
+          'timeFormatMode',
+          'version',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'wakeWordEnabled',
+          'screenUnderstandingEnabled',
+          'appNotesEnabled',
+          'pushNotificationsEnabled',
+          'updateAlertsEnabled',
+          'notificationSoundEnabled',
+          'timeFormatMode',
+          'version',
+          'updatedAt'
+        ]) &&
+        data.wakeWordEnabled is bool &&
+        data.screenUnderstandingEnabled is bool &&
+        data.appNotesEnabled is bool &&
+        data.pushNotificationsEnabled is bool &&
+        data.updateAlertsEnabled is bool &&
+        data.notificationSoundEnabled is bool &&
+        data.timeFormatMode in ['auto', '12', '24'] &&
+        data.version is int &&
+        data.version >= 1 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAppNotesDoc(data) {
+      return hasOnlyAllowedFields([
+          'notes',
+          'version',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'notes',
+          'version',
+          'updatedAt'
+        ]) &&
+        isValidAppNotesMap(data.notes) &&
+        data.version is int &&
+        data.version >= 1 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBackup(data, backupId) {
+      return hasOnlyAllowedFields([
+          'backupId',
+          'reason',
+          'schemaVersion',
+          'appVersionCode',
+          'payloadJson',
+          'checksumSha256',
+          'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'backupId',
+          'reason',
+          'schemaVersion',
+          'appVersionCode',
+          'payloadJson',
+          'checksumSha256',
+          'createdAt'
+        ]) &&
+        isBoundedString(data.backupId, 1, 128) &&
+        data.backupId == backupId &&
+        data.reason in ['manual', 'pre_legacy_migration', 'auto_daily'] &&
+        data.schemaVersion is int &&
+        data.schemaVersion >= 1 &&
+        data.schemaVersion <= 1000 &&
+        data.appVersionCode is int &&
+        data.appVersionCode >= 1 &&
+        isBoundedString(data.payloadJson, 1, 204800) &&
+        data.checksumSha256 is string &&
+        data.checksumSha256.size() == 64 &&
+        data.checksumSha256.matches('^[a-fA-F0-9]{64}$') &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    // ========================================================================
+    // User Root & Subcollection Match Rules
+    // ========================================================================
+
+    match /users/{uid} {
+      // Disallow listing /users across accounts; allow owner get/create/update/delete.
+      allow get: if isOwner(uid);
+      allow list: if false;
+
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        isValidUserRoot(request.resource.data, uid) &&
+        request.resource.data.accountStatus == 'active';
+
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        isValidUserRoot(request.resource.data, uid) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']) &&
+        resource.data.accountStatus != 'suspended' &&
+        request.resource.data.accountStatus in ['active', 'pending_deletion'] &&
+        (
+          request.resource.data.accountStatus != 'pending_deletion' ||
+          ('deletionRequestedAt' in request.resource.data &&
+           request.resource.data.deletionRequestedAt is timestamp)
+        ) &&
+        request.resource.data.updatedAt >= resource.data.updatedAt;
+
+      allow delete: if isOwner(uid);
+
+      // ----------------------------------------------------------------------
+      // Human Profile: users/{uid}/profile/main
+      // ----------------------------------------------------------------------
+      match /profile/{profileId} {
+        allow get: if isOwner(uid) && profileId == 'main';
+        allow list: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+          profileId == 'main' &&
+          userRootExistsAfter(uid) &&
+          isValidUserProfile(request.resource.data, uid);
+
+        allow update: if isOwner(uid) &&
+          profileId == 'main' &&
+          isValidUserProfile(request.resource.data, uid) &&
+          isMonotonicVersionUpdate();
+
+        allow delete: if isOwner(uid) && profileId == 'main';
+      }
+
+      // ----------------------------------------------------------------------
+      // AI Assistant Identity, Settings & Voice: users/{uid}/assistant/{docId}
+      // ----------------------------------------------------------------------
+      match /assistant/{docId} {
+        allow get: if isOwner(uid) && docId in ['main', 'settings', 'voice'];
+        allow list: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+          userRootExistsAfter(uid) &&
+          (
+            (docId == 'main' && isValidAssistantMain(request.resource.data, uid)) ||
+            (docId == 'settings' && isValidAssistantSettings(request.resource.data)) ||
+            (docId == 'voice' && isValidAssistantVoice(request.resource.data))
+          );
+
+        allow update: if isOwner(uid) &&
+          (
+            (
+              docId == 'main' &&
+              isValidAssistantMain(request.resource.data, uid) &&
+              areImmutableFieldsUnchanged(['assistantId', 'createdAt'])
+            ) ||
+            (
+              docId == 'settings' &&
+              isValidAssistantSettings(request.resource.data) &&
+              isOptionalCreatedAtImmutable()
+            ) ||
+            (
+              docId == 'voice' &&
+              isValidAssistantVoice(request.resource.data) &&
+              isOptionalCreatedAtImmutable()
+            )
+          ) &&
+          isMonotonicVersionUpdate();
+
+        allow delete: if isOwner(uid) && docId in ['main', 'settings', 'voice'];
+      }
+
+      // ----------------------------------------------------------------------
+      // Personal Memory Sync: users/{uid}/memory/{memoryId}
+      // ----------------------------------------------------------------------
+      match /memory/{memoryId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+          userRootExistsAfter(uid) &&
+          isValidMemory(request.resource.data, memoryId);
+
+        allow update: if isOwner(uid) &&
+          isValidMemory(request.resource.data, memoryId) &&
+          areImmutableFieldsUnchanged(['id', 'createdAtMs']) &&
+          isMonotonicVersionUpdate() &&
+          request.resource.data.updatedAtMs >= resource.data.updatedAtMs;
+
+        allow delete: if isOwner(uid);
+      }
+
+      // ----------------------------------------------------------------------
+      // Conversations & Nested Messages: users/{uid}/conversations/{conversationId}
+      // ----------------------------------------------------------------------
+      match /conversations/{conversationId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+          userRootExistsAfter(uid) &&
+          isValidConversation(request.resource.data, conversationId);
+
+        allow update: if isOwner(uid) &&
+          isValidConversation(request.resource.data, conversationId) &&
+          areImmutableFieldsUnchanged(['id', 'createdAtMs']) &&
+          request.resource.data.updatedAtMs >= resource.data.updatedAtMs;
+
+        allow delete: if isOwner(uid);
+
+        match /messages/{messageId} {
+          allow read: if isOwner(uid);
+
+          allow create: if isOwner(uid) &&
+            existsAfter(/databases/$(database)/documents/users/$(uid)/conversations/$(conversationId)) &&
+            isValidConversationMessage(request.resource.data, messageId);
+
+          allow update: if isOwner(uid) &&
+            isValidConversationMessage(request.resource.data, messageId) &&
+            areImmutableFieldsUnchanged(['id', 'role', 'timestampMs']);
+
+          allow delete: if isOwner(uid);
+        }
+      }
+
+      // ----------------------------------------------------------------------
+      // App Preferences & Per-App Notes: users/{uid}/preferences/{preferenceId}
+      // ----------------------------------------------------------------------
+      match /preferences/{preferenceId} {
+        allow get: if isOwner(uid) && preferenceId in ['app', 'app_notes'];
+        allow list: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+          userRootExistsAfter(uid) &&
+          (
+            (preferenceId == 'app' && isValidAppPreferences(request.resource.data)) ||
+            (preferenceId == 'app_notes' && isValidAppNotesDoc(request.resource.data))
+          );
+
+        allow update: if isOwner(uid) &&
+          (
+            (preferenceId == 'app' && isValidAppPreferences(request.resource.data)) ||
+            (preferenceId == 'app_notes' && isValidAppNotesDoc(request.resource.data))
+          ) &&
+          isMonotonicVersionUpdate();
+
+        allow delete: if isOwner(uid) && preferenceId in ['app', 'app_notes'];
+      }
+
+      // ----------------------------------------------------------------------
+      // Versioned Point-in-Time Backups: users/{uid}/backups/{backupId}
+      // ----------------------------------------------------------------------
+      match /backups/{backupId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+          userRootExistsAfter(uid) &&
+          isValidBackup(request.resource.data, backupId);
+
+        allow update: if isOwner(uid) &&
+          isValidBackup(request.resource.data, backupId) &&
+          areImmutableFieldsUnchanged(['backupId', 'createdAt', 'reason']);
+
+        allow delete: if isOwner(uid);
+      }
+    }
+  }
+}
