@@ -5,8 +5,6 @@ import com.aponai.assistant.data.AppLogger
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.appcheck.FirebaseAppCheck
-import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
-import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.firestore.FirebaseFirestore
@@ -66,7 +64,7 @@ object FirebaseInitializer {
         return resolveStringResource(context, RES_WEB_CLIENT_ID)?.takeIf { it.isNotBlank() }
     }
 
-    fun initializeSafely(context: Context, isDebugBuild: Boolean): FirebaseConfigStatus {
+    fun initializeSafely(context: Context): FirebaseConfigStatus {
         val appContext = context.applicationContext
         val preCheck = inspectRuntimeConfig(appContext)
         if (!preCheck.hasGoogleAppId) {
@@ -95,13 +93,9 @@ object FirebaseInitializer {
         }
 
         val appCheckOk = runCatching {
-            val appCheck = FirebaseAppCheck.getInstance()
-            val factory = if (isDebugBuild) {
-                DebugAppCheckProviderFactory.getInstance()
-            } else {
-                PlayIntegrityAppCheckProviderFactory.getInstance()
-            }
-            appCheck.installAppCheckProviderFactory(factory)
+            // Variant-specific provider: debug uses the debug provider, release uses
+            // Play Integrity (see src/debug and src/release AppCheckVariant.kt).
+            FirebaseAppCheck.getInstance().installVariantAppCheckProvider()
             true
         }.onFailure { err ->
             AppLogger.w("Firebase", "AppCheck setup skipped: ${err.javaClass.simpleName}")

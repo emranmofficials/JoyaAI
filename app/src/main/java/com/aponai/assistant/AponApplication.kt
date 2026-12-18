@@ -40,7 +40,7 @@ class AponApplication : Application() {
         super.onCreate()
         instance = this
         AppLogger.i("App", "${AponAppConfig.BRAND_NAME_EN} initialized (${AponAppConfig.PACKAGE_ID})")
-        firebaseConfigStatus = FirebaseInitializer.initializeSafely(this, BuildConfig.DEBUG)
+        firebaseConfigStatus = FirebaseInitializer.initializeSafely(this)
         controller = JoyaController.get(this)
     }
 
