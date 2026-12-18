@@ -18,6 +18,7 @@ import com.aponai.assistant.data.JoyaPreferences
 import com.aponai.assistant.data.JoyaVoice
 import com.aponai.assistant.data.MemoryConfirmationGate
 import com.aponai.assistant.data.MemoryStore
+import com.aponai.assistant.features.assistant.AssistantProfile
 import com.aponai.assistant.service.SleepModePolicy
 import com.aponai.assistant.service.VoiceCommandIntent
 import com.aponai.assistant.service.VoiceEngineState
@@ -65,6 +66,7 @@ class LiveVoiceSession(
     private val onStopSpeakingRequested: () -> Unit = {},
     private val onTemporaryMuteRequested: () -> Unit = {},
     private val onCameraDirective: (String) -> Unit = {},
+    private val assistantProvider: () -> AssistantProfile? = { null },
     private val onSessionEnded: () -> Unit
 ) {
     private val appContext = context.applicationContext
@@ -226,7 +228,7 @@ class LiveVoiceSession(
         micRecorder = mic
 
         onStateChanged(OrbState.CONNECTING)
-        connectSocket(apiKey, preferences.getVoice())
+        connectSocket(apiKey, effectiveVoice())
         startInactivityWatchdog()
         return true
     }
@@ -268,7 +270,7 @@ class LiveVoiceSession(
     fun refreshSystemContext() {
         if (!active.get()) return
         AppLogger.i("Voice", "Refreshing session instructions for personality/settings update")
-        reconnectWithVoice(preferences.getVoice())
+        reconnectWithVoice(effectiveVoice())
     }
 
     fun endSessionForSleep() {
@@ -306,6 +308,14 @@ class LiveVoiceSession(
             onConversationEvent(ConversationEvent.SessionEnded)
         }
     }
+
+    /**
+     * Voice configured on the user's personal assistant (validated against the
+     * supported Gemini set) wins; otherwise the legacy preference voice is used.
+     */
+    private fun effectiveVoice(): JoyaVoice =
+        assistantProvider()?.let { JoyaVoice.findByName(it.voice.voiceName) }
+            ?: preferences.getVoice()
 
     private fun connectSocket(
         apiKey: String,
@@ -559,7 +569,8 @@ class LiveVoiceSession(
             screenUnderstandingEnabled = preferences.isScreenUnderstandingEnabled(),
             speakerRecognitionEnabled = preferences.isSpeakerRecognitionEnabled(),
             speakerState = speakerStateNow,
-            appNotes = appNotesStore?.activePromptNotes().orEmpty()
+            appNotes = appNotesStore?.activePromptNotes().orEmpty(),
+            assistant = assistantProvider()
         )
         liveClient.connect(
             apiKey = apiKey,
@@ -626,7 +637,7 @@ class LiveVoiceSession(
         scope.launch(Dispatchers.IO) {
             delay(350)
             if (active.get()) {
-                connectSocket(apiKey, preferences.getVoice())
+                connectSocket(apiKey, effectiveVoice())
             }
         }
     }

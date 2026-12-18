@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
             val authState by controller.authSessionManager.authState.collectAsStateWithLifecycle()
             val localContinueOverride by controller.authSessionManager.localContinueOverride.collectAsStateWithLifecycle()
             val profileUiState by controller.userProfileController.uiState.collectAsStateWithLifecycle()
+            val assistantUiState by controller.assistantController.uiState.collectAsStateWithLifecycle()
 
             LaunchedEffect(uiStatus.isSleeping) {
                 syncKeepScreenOn(!uiStatus.isSleeping)
@@ -143,6 +144,8 @@ class MainActivity : ComponentActivity() {
                     onSignOut = { controller.authSessionManager.signOut() },
                     userProfileController = controller.userProfileController,
                     profileUiState = profileUiState,
+                    assistantController = controller.assistantController,
+                    assistantUiState = assistantUiState,
                     onMarkBatteryPromptShown = {
                         controller.preferences.setBatteryPromptShown(true)
                     }

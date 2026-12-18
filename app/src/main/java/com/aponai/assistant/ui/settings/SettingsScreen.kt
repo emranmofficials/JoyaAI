@@ -71,6 +71,9 @@ import com.aponai.assistant.audio.SpeakerRecognitionEngine
 import com.aponai.assistant.audio.SpeakerVerificationState
 import com.aponai.assistant.core.firebase.AuthState
 import com.aponai.assistant.data.AppLogger
+import com.aponai.assistant.features.assistant.AssistantController
+import com.aponai.assistant.features.assistant.AssistantCreationWizardScreen
+import com.aponai.assistant.features.assistant.AssistantWizardUiState
 import com.aponai.assistant.features.auth.GoogleSignInScreen
 import com.aponai.assistant.features.profile.PersonalInfoScreen
 import com.aponai.assistant.features.profile.UserProfileController
@@ -95,6 +98,7 @@ private enum class SettingsSubScreen {
     MAIN,
     ACCOUNT,
     PROFILE,
+    ASSISTANT_WIZARD,
     PERSONALITY,
     API_KEY,
     VOICE_PICKER,
@@ -140,6 +144,9 @@ fun SettingsScreen(
     onSignOut: () -> Unit = {},
     userProfileController: UserProfileController? = null,
     profileUiState: UserProfileUiState = UserProfileUiState(),
+    assistantController: AssistantController? = null,
+    assistantUiState: AssistantWizardUiState = AssistantWizardUiState(),
+    onStartVoiceSession: () -> Unit = {},
     externalSubScreenRoute: String? = null,
     onConsumeExternalSubScreenRoute: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -203,6 +210,15 @@ fun SettingsScreen(
                     authState = authState,
                     onOpenAccount = { subScreen = SettingsSubScreen.ACCOUNT },
                     onOpenProfile = { subScreen = SettingsSubScreen.PROFILE },
+                    onOpenAssistant = { subScreen = SettingsSubScreen.ASSISTANT_WIZARD },
+                    assistantDisplayName = assistantUiState.createdProfile?.assistantName
+                        ?.takeIf { it.isNotBlank() }
+                        ?: assistantUiState.draft.assistantName.takeIf { it.isNotBlank() }
+                        ?: if (java.util.Locale.getDefault().language.equals("bn", ignoreCase = true)) {
+                            "এখনো তৈরি হয়নি"
+                        } else {
+                            "Not created"
+                        },
                     onOpenPersonality = { subScreen = SettingsSubScreen.PERSONALITY },
                     onOpenApiKey = { subScreen = SettingsSubScreen.API_KEY },
                     onOpenVoice = { subScreen = SettingsSubScreen.VOICE_PICKER },
@@ -275,6 +291,26 @@ fun SettingsScreen(
                             }
                         },
                         onBack = { subScreen = SettingsSubScreen.MAIN }
+                    )
+                } else {
+                    ProfileNameEntryView(
+                        initialName = settingsState.userName,
+                        onSave = { name ->
+                            preferences.setUserName(name)
+                            subScreen = SettingsSubScreen.MAIN
+                        },
+                        onCancel = { subScreen = SettingsSubScreen.MAIN }
+                    )
+                }
+            }
+            SettingsSubScreen.ASSISTANT_WIZARD -> {
+                if (assistantController != null) {
+                    AssistantCreationWizardScreen(
+                        uiState = assistantUiState,
+                        controller = assistantController,
+                        onBack = { subScreen = SettingsSubScreen.MAIN },
+                        onStartConversation = onStartVoiceSession,
+                        apiKeyProvider = { preferences.getApiKey() }
                     )
                 } else {
                     ProfileNameEntryView(
@@ -497,6 +533,8 @@ private fun SettingsMainList(
     authState: AuthState,
     onOpenAccount: () -> Unit,
     onOpenProfile: () -> Unit,
+    onOpenAssistant: () -> Unit,
+    assistantDisplayName: String,
     onOpenPersonality: () -> Unit,
     onOpenApiKey: () -> Unit,
     onOpenVoice: () -> Unit,
@@ -644,6 +682,13 @@ private fun SettingsMainList(
                 title = stringResource(R.string.settings_personality),
                 value = stringResource(settingsState.personalityMode.titleRes),
                 onClick = onOpenPersonality
+            )
+            SectionDivider()
+            SettingsRow(
+                title = stringResource(R.string.settings_my_assistant),
+                value = assistantDisplayName,
+                valueHighlight = assistantDisplayName.isNotBlank(),
+                onClick = onOpenAssistant
             )
             SectionDivider()
             SettingsRow(

@@ -440,12 +440,15 @@ service cloud.firestore {
         'friendly',
         'caring',
         'romantic',
+        'loving',
         'affectionate',
         'professional',
         'humorous',
         'calm',
         'intelligent',
         'supportive',
+        'creative',
+        'minimal_direct',
         'custom'
       ];
       return hasOnlyAllowedFields([

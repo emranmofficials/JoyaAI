@@ -17,7 +17,9 @@ import com.aponai.assistant.chat.domain.ConversationEvent
 import com.aponai.assistant.data.AppNotesStore
 import com.aponai.assistant.data.JoyaPreferences
 import com.aponai.assistant.data.MemoryConfirmationGate
+import com.aponai.assistant.data.JoyaVoice
 import com.aponai.assistant.data.MemoryStore
+import com.aponai.assistant.features.assistant.AssistantProfile
 import com.aponai.assistant.tools.PromptBuilder
 import com.aponai.assistant.tools.TerminalBackend
 import com.aponai.assistant.tools.ToolDispatcher
@@ -44,6 +46,7 @@ class LiveTextTurnRunner(
     private val terminalBackend: TerminalBackend? = null,
     private val browserBridge: InAppBrowserBridge? = null,
     private val speakerStateProvider: () -> SpeakerVerificationState = { SpeakerVerificationState.VOICE_PROFILE_NOT_ENROLLED },
+    private val assistantProvider: () -> AssistantProfile? = { null },
     private val scope: CoroutineScope,
     private val onConversationEvent: (ConversationEvent) -> Unit,
     private val onTaskStateChanged: (Boolean) -> Unit,
@@ -51,6 +54,11 @@ class LiveTextTurnRunner(
     private val onCameraDirective: (String) -> Unit = {}
 ) {
     private val appContext = context.applicationContext
+
+    /** Personal-assistant voice (validated) wins over the legacy preference voice. */
+    private fun effectiveVoice(): JoyaVoice =
+        assistantProvider()?.let { JoyaVoice.findByName(it.voice.voiceName) }
+            ?: preferences.getVoice()
 
     suspend fun buildPartsOrError(
         text: String,
@@ -217,11 +225,12 @@ class LiveTextTurnRunner(
             screenUnderstandingEnabled = preferences.isScreenUnderstandingEnabled(),
             speakerRecognitionEnabled = preferences.isSpeakerRecognitionEnabled(),
             speakerState = speakerStateProvider(),
-            appNotes = appNotesStore?.activePromptNotes().orEmpty()
+            appNotes = appNotesStore?.activePromptNotes().orEmpty(),
+            assistant = assistantProvider()
         )
         client.connect(
             apiKey = apiKey,
-            voiceName = preferences.getVoice().apiName,
+            voiceName = effectiveVoice().apiName,
             systemInstruction = prompt,
             tools = ToolSchemas.buildToolsArray(),
             enableSessionResumption = false

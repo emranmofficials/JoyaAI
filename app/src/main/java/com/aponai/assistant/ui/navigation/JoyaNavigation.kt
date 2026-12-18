@@ -43,6 +43,8 @@ import com.aponai.assistant.chat.presentation.ChatScreen
 import com.aponai.assistant.chat.presentation.ChatViewModel
 import com.aponai.assistant.core.firebase.AuthState
 import com.aponai.assistant.data.AppNotesStore
+import com.aponai.assistant.features.assistant.AssistantController
+import com.aponai.assistant.features.assistant.AssistantWizardUiState
 import com.aponai.assistant.features.profile.UserProfileController
 import com.aponai.assistant.features.profile.UserProfileUiState
 import com.aponai.assistant.data.JoyaPreferences
@@ -112,6 +114,8 @@ fun JoyaNavigation(
     onSignOut: () -> Unit = {},
     userProfileController: UserProfileController? = null,
     profileUiState: UserProfileUiState = UserProfileUiState(),
+    assistantController: AssistantController? = null,
+    assistantUiState: AssistantWizardUiState = AssistantWizardUiState(),
     onMarkBatteryPromptShown: () -> Unit
 ) {
     val colors = LocalJoyaColors.current
@@ -369,6 +373,14 @@ fun JoyaNavigation(
                             onSignOut = onSignOut,
                             userProfileController = userProfileController,
                             profileUiState = profileUiState,
+                            assistantController = assistantController,
+                            assistantUiState = assistantUiState,
+                            onStartVoiceSession = {
+                                selectedTab = NavigationDestination.MICROPHONE
+                                if (!uiStatus.isVoiceSessionActive) {
+                                    onToggleVoiceSession()
+                                }
+                            },
                             externalSubScreenRoute = externalSettingsRoute,
                             onConsumeExternalSubScreenRoute = { externalSettingsRoute = null }
                         )

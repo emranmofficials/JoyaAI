@@ -25,7 +25,10 @@ import com.aponai.assistant.data.AppLogger
 import com.aponai.assistant.data.AppNotesStore
 import com.aponai.assistant.data.JoyaPreferences
 import com.aponai.assistant.data.MemoryConfirmationGate
+import com.aponai.assistant.data.JoyaVoice
 import com.aponai.assistant.data.MemoryStore
+import com.aponai.assistant.features.assistant.AssistantController
+import com.aponai.assistant.features.assistant.HybridAssistantRepository
 import com.aponai.assistant.features.auth.AuthSessionManager
 import com.aponai.assistant.features.profile.HybridUserProfileRepository
 import com.aponai.assistant.features.profile.UserProfileController
@@ -44,6 +47,8 @@ import com.aponai.assistant.notifications.UpdateJobScheduler
 import com.aponai.assistant.tools.TerminalBackend
 import com.aponai.assistant.ui.orb.GeminiConnectionState
 import com.aponai.assistant.ui.orb.OrbState
+import com.aponai.assistant.ui.orb.OrbStyle
+import com.aponai.assistant.ui.theme.AppThemeStyle
 import com.aponai.assistant.wake.WakeWordEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -152,6 +157,32 @@ class JoyaController private constructor(context: Context) {
             }
         }
     }
+    val assistantRepository = HybridAssistantRepository(appContext)
+    val assistantController = AssistantController(
+        repository = assistantRepository,
+        scope = scope,
+        onAssistantCommitted = { profile ->
+            // Apply the created assistant's genuinely wired settings to the
+            // existing preference-driven engines (voice, orb, visual theme).
+            // Legacy settings keys are reused, so every existing feature keeps working.
+            JoyaVoice.findByName(profile.voice.voiceName)?.let { preferences.setVoice(it) }
+            preferences.setOrbStyle(OrbStyle.fromStorage(profile.appearance.orbStyleKey))
+            preferences.setThemeStyle(AppThemeStyle.fromStorage(profile.appearance.themeStyleKey))
+            preferences.setThemeMode(profile.appearance.themeMode)
+        }
+    ).also { assistantCtrl ->
+        scope.launch {
+            authSessionManager.authState.collect { st ->
+                when (st) {
+                    is AuthState.AuthenticatedNeedsOnboarding -> assistantCtrl.loadForUser(st.user)
+                    is AuthState.AuthenticatedReady -> assistantCtrl.loadForUser(st.user)
+                    is AuthState.UnconfiguredLocalMode -> assistantCtrl.loadForUser(null)
+                    is AuthState.SignedOut -> assistantCtrl.onSignOut()
+                    else -> Unit
+                }
+            }
+        }
+    }
     private val micMutex = Mutex()
     private val textTurnRunner = LiveTextTurnRunner(
         context = appContext,
@@ -162,6 +193,7 @@ class JoyaController private constructor(context: Context) {
         terminalBackend = terminalBackend,
         browserBridge = browserBridge,
         speakerStateProvider = { speakerEngine.currentStatusSummary() },
+        assistantProvider = { assistantRepository.activeAssistant.value },
         scope = scope,
         onConversationEvent = { conversationRepository.onEvent(it) },
         onTaskStateChanged = { active ->
@@ -727,6 +759,7 @@ class JoyaController private constructor(context: Context) {
             terminalBackend = terminalBackend,
             browserBridge = browserBridge,
             speakerEngine = speakerEngine,
+            assistantProvider = { assistantRepository.activeAssistant.value },
             scope = scope,
             onStateChanged = { state ->
                 when (state) {
