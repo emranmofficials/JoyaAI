@@ -10,7 +10,7 @@ enum class CameraLensFacing {
 }
 
 /**
- * Pure JVM-testable helpers for Joya's Camera2 preview sizing,
+ * Pure JVM-testable helpers for the Camera2 preview sizing,
  * Gemini Live real-time video frame throttling, and `realtimeInput.video` framing.
  */
 object CameraFramePolicy {

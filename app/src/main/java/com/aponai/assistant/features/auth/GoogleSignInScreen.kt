@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aponai.assistant.R
 import com.aponai.assistant.core.firebase.AuthState
+import com.aponai.assistant.features.onboarding.OnboardingProgressHeader
+import com.aponai.assistant.features.onboarding.OnboardingStep
 import com.aponai.assistant.ui.components.AponBrandWordmark
 import com.aponai.assistant.ui.components.AponErrorState
 import com.aponai.assistant.ui.components.AponLoadingState
@@ -42,6 +44,7 @@ import com.aponai.assistant.ui.theme.AponShapeTokens
 import com.aponai.assistant.ui.theme.AponSpacingTokens
 import com.aponai.assistant.ui.theme.AponTypographyTokens
 import com.aponai.assistant.ui.theme.LocalJoyaColors
+import java.util.Locale
 
 /**
  * Google Sign-In Only & Firebase Foundation Entry / Account Panel.
@@ -54,14 +57,15 @@ fun GoogleSignInScreen(
     onRetryRefresh: () -> Unit,
     onContinueLocalMode: () -> Unit,
     onSignOut: () -> Unit,
-    onProceedToMainApp: () -> Unit,
     onBack: (() -> Unit)? = null,
+    showProgress: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalJoyaColors.current
     val context = LocalContext.current
     val hairline = with(LocalDensity.current) { 1.toDp() }
     val activity = context as? Activity
+    val isBanglaUi = Locale.getDefault().language.equals("bn", ignoreCase = true)
 
     Column(
         modifier = modifier
@@ -155,6 +159,9 @@ fun GoogleSignInScreen(
                     }
                 }
                 is AuthState.SignedOut -> {
+                    if (showProgress) {
+                        OnboardingProgressHeader(step = OnboardingStep.PROFILE)
+                    }
                     Text(
                         text = stringResource(R.string.auth_welcome_headline),
                         style = AponTypographyTokens.headline,
@@ -183,11 +190,27 @@ fun GoogleSignInScreen(
                             style = AponTypographyTokens.title.copy(fontSize = 14.sp)
                         )
                     }
+                    Text(
+                        text = stringResource(R.string.auth_local_mode_note),
+                        style = AponTypographyTokens.body.copy(fontSize = 12.5.sp),
+                        color = colors.secondary
+                    )
+                    OutlinedButton(
+                        onClick = onContinueLocalMode,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = AponShapeTokens.pill
+                    ) {
+                        Text(
+                            text = stringResource(R.string.auth_continue_local_btn),
+                            style = AponTypographyTokens.label,
+                            color = colors.accentEmerald
+                        )
+                    }
                 }
                 is AuthState.Error -> {
                     AponErrorState(
                         title = stringResource(R.string.auth_error_title),
-                        message = authState.error.messageBn,
+                        message = if (isBanglaUi) authState.error.messageBn else authState.error.messageEn,
                         retryLabel = stringResource(R.string.auth_retry_btn),
                         onRetry = onRetryRefresh
                     )
@@ -219,7 +242,7 @@ fun GoogleSignInScreen(
                 }
                 is AuthState.AuthenticatedNeedsOnboarding -> {
                     AuthenticatedAccountSummary(
-                        email = authState.user.email ?: "Signed in with Google",
+                        email = authState.user.email ?: stringResource(R.string.auth_google_account_fallback),
                         statusLabel = stringResource(R.string.auth_status_onboarding_pending),
                         accent = colors.accentGold
                     )
@@ -228,58 +251,26 @@ fun GoogleSignInScreen(
                         style = AponTypographyTokens.body.copy(fontSize = 13.sp),
                         color = colors.secondary
                     )
-                    Row(
+                    OutlinedButton(
+                        onClick = onSignOut,
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(AponSpacingTokens.sm)
+                        shape = AponShapeTokens.pill
                     ) {
-                        OutlinedButton(
-                            onClick = onSignOut,
-                            modifier = Modifier.weight(1f),
-                            shape = AponShapeTokens.pill
-                        ) {
-                            Text(stringResource(R.string.auth_sign_out_btn), color = colors.foreground)
-                        }
-                        Button(
-                            onClick = onProceedToMainApp,
-                            modifier = Modifier.weight(1.4f),
-                            shape = AponShapeTokens.pill,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = colors.accentEmerald,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(stringResource(R.string.auth_enter_app_btn))
-                        }
+                        Text(stringResource(R.string.auth_sign_out_btn), color = colors.foreground)
                     }
                 }
                 is AuthState.AuthenticatedReady -> {
                     AuthenticatedAccountSummary(
-                        email = authState.user.email ?: "Signed in with Google",
+                        email = authState.user.email ?: stringResource(R.string.auth_google_account_fallback),
                         statusLabel = stringResource(R.string.auth_status_verified),
                         accent = colors.accentEmerald
                     )
-                    Row(
+                    OutlinedButton(
+                        onClick = onSignOut,
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(AponSpacingTokens.sm)
+                        shape = AponShapeTokens.pill
                     ) {
-                        OutlinedButton(
-                            onClick = onSignOut,
-                            modifier = Modifier.weight(1f),
-                            shape = AponShapeTokens.pill
-                        ) {
-                            Text(stringResource(R.string.auth_sign_out_btn), color = colors.foreground)
-                        }
-                        Button(
-                            onClick = onProceedToMainApp,
-                            modifier = Modifier.weight(1.4f),
-                            shape = AponShapeTokens.pill,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = colors.accentEmerald,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(stringResource(R.string.auth_enter_app_btn))
-                        }
+                        Text(stringResource(R.string.auth_sign_out_btn), color = colors.foreground)
                     }
                 }
             }

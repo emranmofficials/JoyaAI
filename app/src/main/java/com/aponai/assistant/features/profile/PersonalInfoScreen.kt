@@ -99,7 +99,8 @@ fun PersonalInfoScreen(
     onClearPhoto: () -> Unit,
     onSaveClick: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    headerContent: (@Composable () -> Unit)? = null
 ) {
     val colors = LocalJoyaColors.current
     val context = LocalContext.current
@@ -144,6 +145,7 @@ fun PersonalInfoScreen(
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(AponSpacingTokens.md)
         ) {
+            headerContent?.invoke()
             // Top bar
             Row(
                 modifier = Modifier.fillMaxWidth(),

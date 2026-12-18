@@ -262,7 +262,6 @@ fun SettingsScreen(
                     onRetryRefresh = onRetryAuth,
                     onContinueLocalMode = { subScreen = SettingsSubScreen.MAIN },
                     onSignOut = onSignOut,
-                    onProceedToMainApp = { subScreen = SettingsSubScreen.MAIN },
                     onBack = { subScreen = SettingsSubScreen.MAIN }
                 )
             }
@@ -573,7 +572,7 @@ private fun SettingsMainList(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        // Hero Card: Joya avatar + user name + mode + live readiness badge
+        // Hero Card: Apon AI avatar + user name + mode + live readiness badge
         Row(
             modifier = Modifier
                 .fillMaxWidth()

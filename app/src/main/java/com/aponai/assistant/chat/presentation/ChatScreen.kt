@@ -75,7 +75,7 @@ import kotlinx.coroutines.launch
 /**
  * Unified Chat screen styled with the Cyan/Purple Midnight prototype:
  * - Indigo user / Cyan AI conversation bubbles with formatted timestamps + copy icon
- * - Animated 3-dot Joya typing bubble & floating scroll-to-bottom button
+ * - Animated 3-dot assistant typing bubble & floating scroll-to-bottom button
  * - Horizontal quick suggestions + single clean pill input bar + SAF attachments/code snippets
  * - Conversation history & contextual Clear/New Chat dialog triggered from header
  */

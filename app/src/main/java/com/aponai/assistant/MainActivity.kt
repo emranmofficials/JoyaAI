@@ -10,13 +10,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.core.content.ContextCompat
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.aponai.assistant.core.firebase.AuthState
 import com.aponai.assistant.features.auth.GoogleSignInScreen
+import com.aponai.assistant.features.onboarding.AppEntryRoute
+import com.aponai.assistant.features.onboarding.OnboardingHost
 import com.aponai.assistant.notifications.JoyaNotificationDispatcher
 import com.aponai.assistant.service.JoyaController
 import com.aponai.assistant.tools.ActivityLauncher
@@ -24,17 +29,20 @@ import com.aponai.assistant.ui.navigation.JoyaNavigation
 import com.aponai.assistant.ui.theme.AponTheme
 
 /**
- * Single-activity Compose host for Joya AI's 3-tab navigation (Chat, Microphone, Settings).
+ * Single-activity Compose host for Apon AI's 5-tab navigation (Chat, Camera, Microphone, Browser, Settings).
  */
 class MainActivity : ComponentActivity() {
 
     private lateinit var controller: JoyaController
     private val pendingNotificationRoute = mutableStateOf<String?>(null)
 
-    private val permissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) {
+    private val recordPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
         controller.syncBackgroundService()
+        if (!granted) {
+            controller.showTransientError("microphone permission needed")
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,8 +50,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         controller = JoyaController.get(this)
         handleNotificationIntent(intent)
-
-        requestStartupPermissionsIfNeeded()
 
         setContent {
             val settings by controller.preferences.state.collectAsStateWithLifecycle()
@@ -53,7 +59,7 @@ class MainActivity : ComponentActivity() {
             val openBrowserTabSignal by controller.openBrowserTabEvent.collectAsStateWithLifecycle()
             val notifRoute by pendingNotificationRoute
             val authState by controller.authSessionManager.authState.collectAsStateWithLifecycle()
-            val localContinueOverride by controller.authSessionManager.localContinueOverride.collectAsStateWithLifecycle()
+            val onboardingUiState by controller.onboardingCoordinator.uiState.collectAsStateWithLifecycle()
             val profileUiState by controller.userProfileController.uiState.collectAsStateWithLifecycle()
             val assistantUiState by controller.assistantController.uiState.collectAsStateWithLifecycle()
 
@@ -66,28 +72,44 @@ class MainActivity : ComponentActivity() {
                 isDark = settings.isDarkTheme,
                 themeStyle = settings.themeStyle
             ) {
-                val mustShowAuthGate = !localContinueOverride &&
-                    (authState is AuthState.Checking ||
-                        authState is AuthState.SignedOut ||
-                        authState is AuthState.SigningIn ||
-                        authState is AuthState.Error)
-
-                if (mustShowAuthGate) {
-                    GoogleSignInScreen(
-                        authState = authState,
-                        onContinueWithGoogle = { activity ->
-                            controller.authSessionManager.startGoogleSignIn(activity)
-                        },
-                        onRetryRefresh = { controller.authSessionManager.refreshSession() },
-                        onContinueLocalMode = {
-                            controller.authSessionManager.continueLocalOfflineWithoutFirebase()
-                        },
-                        onSignOut = { controller.authSessionManager.signOut() },
-                        onProceedToMainApp = {
-                            controller.authSessionManager.continueLocalOfflineWithoutFirebase()
-                        }
-                    )
-                } else {
+                when (val route = onboardingUiState.route) {
+                    is AppEntryRoute.Splash -> {
+                        // Single splash: the Android native splash hands off to this
+                        // same-colour surface while auth/onboarding state resolves.
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(colorResource(R.color.splash_background))
+                        )
+                    }
+                    is AppEntryRoute.Auth -> {
+                        GoogleSignInScreen(
+                            authState = authState,
+                            onContinueWithGoogle = { activity ->
+                                controller.authSessionManager.startGoogleSignIn(activity)
+                            },
+                            onRetryRefresh = { controller.authSessionManager.refreshSession() },
+                            onContinueLocalMode = {
+                                controller.authSessionManager.continueLocalOfflineWithoutFirebase()
+                            },
+                            onSignOut = { controller.authSessionManager.signOut() },
+                            showProgress = true
+                        )
+                    }
+                    is AppEntryRoute.Onboarding -> {
+                        OnboardingHost(
+                            step = route.step,
+                            coordinator = controller.onboardingCoordinator,
+                            profileController = controller.userProfileController,
+                            assistantController = controller.assistantController,
+                            profileUiState = profileUiState,
+                            assistantUiState = assistantUiState,
+                            uiState = onboardingUiState,
+                            apiKeyProvider = { controller.preferences.getApiKey() },
+                            apiKeySaver = { controller.preferences.setApiKey(it) }
+                        )
+                    }
+                    is AppEntryRoute.MainApp -> {
                 JoyaNavigation(
                     settingsState = settings,
                     uiStatus = uiStatus,
@@ -99,8 +121,11 @@ class MainActivity : ComponentActivity() {
                     speakerEngine = controller.speakerEngine,
                     onToggleVoiceSession = {
                         if (!controller.hasRecordPermission()) {
-                            requestStartupPermissionsIfNeeded()
-                            controller.showTransientError("microphone permission needed")
+                            runCatching {
+                                recordPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                            }.onFailure {
+                                controller.showTransientError("microphone permission needed")
+                            }
                         } else {
                             controller.toggleLiveSession()
                         }
@@ -153,6 +178,7 @@ class MainActivity : ComponentActivity() {
                         controller.preferences.setBatteryPromptShown(true)
                     }
                 )
+                    }
                 }
             }
         }
@@ -177,6 +203,7 @@ class MainActivity : ComponentActivity() {
         ActivityLauncher.onActivityResumed(this)
         syncKeepScreenOn(!controller.status.value.isSleeping)
         controller.syncBackgroundService()
+        controller.onboardingCoordinator.retryCloudSync()
     }
 
     override fun onPause() {
@@ -193,28 +220,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun requestStartupPermissionsIfNeeded() {
-        val needed = buildList {
-            if (ContextCompat.checkSelfPermission(
-                    this@MainActivity,
-                    Manifest.permission.RECORD_AUDIO
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                add(Manifest.permission.RECORD_AUDIO)
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                ContextCompat.checkSelfPermission(
-                    this@MainActivity,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
-        if (needed.isNotEmpty()) {
-            permissionLauncher.launch(needed.toTypedArray())
-        } else {
-            controller.syncBackgroundService()
-        }
-    }
 }

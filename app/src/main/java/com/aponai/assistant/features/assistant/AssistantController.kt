@@ -49,7 +49,9 @@ data class AssistantWizardUiState(
     val isBannerError: Boolean = false,
     val saveSucceeded: Boolean = false,
     val createdProfile: AssistantProfile? = null,
-    val hasSavedDraft: Boolean = false
+    val hasSavedDraft: Boolean = false,
+    val assistantExists: Boolean = false,
+    val hasLoaded: Boolean = false
 )
 
 /**
@@ -84,6 +86,8 @@ class AssistantController(
                         draft = res.profile,
                         step = AssistantWizardStep.REVIEW,
                         isLoading = false,
+                        hasLoaded = true,
+                        assistantExists = res.profile.assistantName.isNotBlank(),
                         cloudPersistenceAvailable = res.cloudAvailable,
                         createdProfile = res.profile
                     )
@@ -97,6 +101,8 @@ class AssistantController(
                             step = AssistantWizardStep.fromIndex(draftRecord.step)
                                 .takeIf { it != AssistantWizardStep.MEET } ?: AssistantWizardStep.WELCOME,
                             isLoading = false,
+                            hasLoaded = true,
+                            assistantExists = false,
                             cloudPersistenceAvailable = res.cloudAvailable,
                             hasSavedDraft = true
                         )
@@ -104,6 +110,8 @@ class AssistantController(
                         AssistantWizardUiState(
                             uid = uid,
                             isLoading = false,
+                            hasLoaded = true,
+                            assistantExists = false,
                             cloudPersistenceAvailable = res.cloudAvailable
                         )
                     }
@@ -114,6 +122,8 @@ class AssistantController(
                         uid = uid,
                         draft = fallback,
                         isLoading = false,
+                        hasLoaded = true,
+                        assistantExists = res.fallbackProfile?.assistantName?.isNotBlank() == true,
                         bannerMessageEn = res.messageEn,
                         bannerMessageBn = res.messageBn,
                         isBannerError = true,
@@ -342,6 +352,13 @@ class AssistantController(
         persistDraftAsync()
     }
 
+    /** Re-opens the completed assistant's Meet step (used when returning from onboarding blocker steps). */
+    fun showCreatedAssistantMeet() {
+        val cur = _uiState.value
+        if (cur.createdProfile == null) return
+        _uiState.value = cur.copy(step = AssistantWizardStep.MEET)
+    }
+
     fun goToStep(step: AssistantWizardStep) {
         if (step == AssistantWizardStep.MEET && _uiState.value.createdProfile == null) return
         _uiState.value = _uiState.value.copy(
@@ -376,10 +393,18 @@ class AssistantController(
 
     // ------------------------------------------------------------ create
 
+    private val creationInFlight = java.util.concurrent.atomic.AtomicBoolean(false)
+
     fun createAssistant(onCreated: (AssistantSaveResult) -> Unit = {}) {
+        // Fast double-taps are ignored while a creation is already running.
+        if (!creationInFlight.compareAndSet(false, true)) return
         scope.launch {
-            val res = createAssistantSuspend()
-            onCreated(res)
+            try {
+                val res = createAssistantSuspend()
+                onCreated(res)
+            } finally {
+                creationInFlight.set(false)
+            }
         }
     }
 
@@ -418,6 +443,7 @@ class AssistantController(
                     createdProfile = result.profile,
                     step = AssistantWizardStep.MEET,
                     isSaving = false,
+                    assistantExists = true,
                     cloudPersistenceAvailable = true,
                     hasSavedDraft = false,
                     bannerMessageEn = "Your assistant was created and saved to cloud & device.",
@@ -434,6 +460,7 @@ class AssistantController(
                     createdProfile = result.profile,
                     step = AssistantWizardStep.MEET,
                     isSaving = false,
+                    assistantExists = true,
                     cloudPersistenceAvailable = false,
                     hasSavedDraft = false,
                     bannerMessageEn = result.reasonEn,

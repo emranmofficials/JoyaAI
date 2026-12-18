@@ -34,7 +34,7 @@ import com.aponai.assistant.ui.theme.JoyaTextStyles
 import com.aponai.assistant.ui.theme.LocalJoyaColors
 
 /**
- * Monochrome About & Info screen displaying Joya AI identity, version, Gemini engine state,
+ * Monochrome About & Info screen displaying Apon AI identity, version, Gemini engine state,
  * creator attribution (Imran Mahmud / ইমরান মাহমুদ), and concise copyright notice.
  */
 @Composable

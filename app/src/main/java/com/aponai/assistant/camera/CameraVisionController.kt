@@ -25,9 +25,9 @@ import kotlin.math.abs
 import kotlin.math.max
 
 /**
- * Self-contained Android Camera2 controller driving Joya's live viewfinder,
+ * Self-contained Android Camera2 controller driving the live viewfinder,
  * front/back lens switching, LED torch flash, still snapshots, and compressed
- * JPEG video frames for Gemini Live ("Joya's Eyes").
+ * JPEG video frames for Gemini Live vision.
  */
 class CameraVisionController(
     context: Context,

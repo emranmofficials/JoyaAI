@@ -25,7 +25,7 @@ object NotificationCenterProvider {
 }
 
 /**
- * Persistent atomic JSON store for Joya's Notification Inbox and Scheduled Reminders.
+ * Persistent atomic JSON store for the Notification Inbox and Scheduled Reminders.
  */
 class NotificationCenterStore(
     private val inboxFile: File,

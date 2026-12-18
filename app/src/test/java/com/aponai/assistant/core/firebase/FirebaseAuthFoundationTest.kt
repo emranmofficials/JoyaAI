@@ -228,5 +228,18 @@ class FirebaseAuthFoundationTest {
         }
 
         override suspend fun updateLastSeen(uid: String): Result<Unit> = Result.success(Unit)
+
+        override suspend fun updateOnboardingState(
+            uid: String,
+            completed: Boolean?,
+            lastStep: String?
+        ): Result<Unit> {
+            val cur = store[uid] ?: return Result.failure(IllegalStateException("missing_root"))
+            store[uid] = cur.copy(
+                onboardingCompleted = cur.onboardingCompleted || completed == true,
+                onboardingLastStep = lastStep?.trim()?.take(64)?.takeIf { it.isNotEmpty() } ?: cur.onboardingLastStep
+            )
+            return Result.success(Unit)
+        }
     }
 }

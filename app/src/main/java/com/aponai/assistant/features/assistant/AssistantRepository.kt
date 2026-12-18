@@ -116,7 +116,7 @@ class HybridAssistantRepository(
         }
 
         val localCached = readLocalAssistant(verifiedUid)
-        val cloudReady = liveFirebaseCheck()
+        val cloudReady = liveFirebaseCheck() && !isDeviceLocalUid(verifiedUid)
 
         if (!cloudReady) {
             return if (localCached != null) {
@@ -218,6 +218,14 @@ class HybridAssistantRepository(
             )
         }
         _activeAssistant.value = stampedProfile
+
+        if (isDeviceLocalUid(verifiedUid)) {
+            return AssistantSaveResult.SavedLocalCloudUnavailable(
+                profile = stampedProfile,
+                reasonEn = "Assistant saved locally on this device (Local Mode).",
+                reasonBn = "সহায়কটি এই ডিভাইসে লোকাল মোডে সংরক্ষিত হয়েছে।"
+            )
+        }
 
         if (!liveFirebaseCheck()) {
             return AssistantSaveResult.SavedLocalCloudUnavailable(
@@ -344,6 +352,9 @@ class HybridAssistantRepository(
         if (clean.isEmpty() || clean.contains("/") || clean.contains("..")) {
             return Result.failure(IllegalArgumentException("invalid_uid"))
         }
+        // The fixed local sandbox is a device-local principal: it never owns cloud data,
+        // so a live Firebase session (or its absence) must not block Local Mode.
+        if (isDeviceLocalUid(clean)) return Result.success(clean)
         if (liveFirebaseCheck()) {
             val authUid = authenticatedUidProvider()?.trim().orEmpty()
             if (authUid.isEmpty() || authUid != clean) {
@@ -352,6 +363,8 @@ class HybridAssistantRepository(
         }
         return Result.success(clean)
     }
+
+    private fun isDeviceLocalUid(uid: String): Boolean = uid == LOCAL_SANDBOX_UID
 
     private fun userDir(uid: String): File = File(File(localFilesRoot, "users"), uid)
 

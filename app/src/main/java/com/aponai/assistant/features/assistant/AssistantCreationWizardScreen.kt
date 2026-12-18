@@ -85,6 +85,7 @@ fun AssistantCreationWizardScreen(
     controller: AssistantController,
     onBack: () -> Unit,
     onStartConversation: () -> Unit = {},
+    onWizardFinished: (() -> Unit)? = null,
     apiKeyProvider: () -> String? = { null },
     onOpenMemorySettings: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -929,7 +930,7 @@ fun AssistantCreationWizardScreen(
                     Button(
                         onClick = {
                             onStartConversation()
-                            onBack()
+                            if (onWizardFinished != null) onWizardFinished() else onBack()
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = AponShapeTokens.pill,
@@ -941,7 +942,7 @@ fun AssistantCreationWizardScreen(
                         Text(stringResource(R.string.assistant_start_conversation_btn))
                     }
                     OutlinedButton(
-                        onClick = onBack,
+                        onClick = { if (onWizardFinished != null) onWizardFinished() else onBack() },
                         modifier = Modifier.fillMaxWidth(),
                         shape = AponShapeTokens.pill
                     ) {

@@ -16,10 +16,12 @@ import com.aponai.assistant.chat.data.ConversationRepository
 import com.aponai.assistant.chat.data.ConversationStorage
 import com.aponai.assistant.chat.domain.ConversationEvent
 import com.aponai.assistant.core.firebase.AuthState
+import com.aponai.assistant.core.firebase.AuthenticatedUser
 import com.aponai.assistant.core.firebase.CredentialManagerGoogleSignIn
 import com.aponai.assistant.core.firebase.FirebaseAuthGateway
 import com.aponai.assistant.core.firebase.FirebaseInitializer
 import com.aponai.assistant.core.firebase.FirestoreUserRootRepository
+import com.aponai.assistant.core.database.LegacyDataDetector
 import com.aponai.assistant.data.AdaptiveMemoryEngine
 import com.aponai.assistant.data.AppLogger
 import com.aponai.assistant.data.AppNotesStore
@@ -30,6 +32,9 @@ import com.aponai.assistant.data.MemoryStore
 import com.aponai.assistant.features.assistant.AssistantController
 import com.aponai.assistant.features.assistant.HybridAssistantRepository
 import com.aponai.assistant.features.auth.AuthSessionManager
+import com.aponai.assistant.features.onboarding.FileLocalModeStore
+import com.aponai.assistant.features.onboarding.LocalOnboardingStore
+import com.aponai.assistant.features.onboarding.OnboardingCoordinator
 import com.aponai.assistant.features.profile.HybridUserProfileRepository
 import com.aponai.assistant.features.profile.UserProfileController
 import com.aponai.assistant.live.LiveTextTurnRunner
@@ -58,11 +63,34 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.util.UUID
+
+private data class SessionLoadTarget(
+    val key: String?,
+    val user: AuthenticatedUser?,
+    val loadLocal: Boolean,
+    val clear: Boolean
+)
+
+private fun authSessionLoadTarget(state: AuthState, localMode: Boolean): SessionLoadTarget = when (state) {
+    is AuthState.AuthenticatedNeedsOnboarding ->
+        SessionLoadTarget("cloud:${state.user.uid}", state.user, loadLocal = false, clear = false)
+    is AuthState.AuthenticatedReady ->
+        SessionLoadTarget("cloud:${state.user.uid}", state.user, loadLocal = false, clear = false)
+    else -> if (localMode &&
+        (state is AuthState.SignedOut || state is AuthState.UnconfiguredLocalMode || state is AuthState.Error)
+    ) {
+        SessionLoadTarget("local", null, loadLocal = true, clear = false)
+    } else {
+        SessionLoadTarget(null, null, loadLocal = false, clear = true)
+    }
+}
 
 data class CameraDirective(
     val id: Long,
@@ -121,6 +149,8 @@ class JoyaController private constructor(context: Context) {
     val conversationRepository = ConversationRepository(ConversationStorage(appContext))
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val credentialBroker = CredentialManagerGoogleSignIn(appContext)
+    private val localModeStore = FileLocalModeStore(appContext.filesDir)
+    private val cloudUserRepository = FirestoreUserRootRepository(appContext)
     val authSessionManager = AuthSessionManager(
         configStatusProvider = {
             val base = FirebaseInitializer.inspectRuntimeConfig(appContext)
@@ -131,9 +161,10 @@ class JoyaController private constructor(context: Context) {
             )
         },
         authGateway = FirebaseAuthGateway(appContext, credentialBroker),
-        userRepository = FirestoreUserRootRepository(appContext),
+        userRepository = cloudUserRepository,
         credentialBroker = credentialBroker,
-        scope = scope
+        scope = scope,
+        localModeStore = localModeStore
     ).also { manager ->
         manager.refreshSession()
     }
@@ -143,16 +174,17 @@ class JoyaController private constructor(context: Context) {
         scope = scope,
         onDisplayNameCommitted = { fullName ->
             preferences.setUserName(fullName)
-        }
+        },
+        fallbackDisplayNameProvider = { preferences.getUserName() }
     ).also { profileCtrl ->
         scope.launch {
-            authSessionManager.authState.collect { st ->
-                when (st) {
-                    is AuthState.AuthenticatedNeedsOnboarding -> profileCtrl.loadForUser(st.user)
-                    is AuthState.AuthenticatedReady -> profileCtrl.loadForUser(st.user)
-                    is AuthState.UnconfiguredLocalMode -> profileCtrl.loadForUser(null)
-                    is AuthState.SignedOut -> profileCtrl.onSignOut()
-                    else -> Unit
+            combine(authSessionManager.authState, authSessionManager.localContinueOverride) { st, localMode ->
+                authSessionLoadTarget(st, localMode)
+            }.distinctUntilChanged().collect { target ->
+                when {
+                    target.user != null -> profileCtrl.loadForUser(target.user)
+                    target.loadLocal -> profileCtrl.loadForUser(null)
+                    target.clear -> profileCtrl.onSignOut()
                 }
             }
         }
@@ -175,17 +207,28 @@ class JoyaController private constructor(context: Context) {
         }
     ).also { assistantCtrl ->
         scope.launch {
-            authSessionManager.authState.collect { st ->
-                when (st) {
-                    is AuthState.AuthenticatedNeedsOnboarding -> assistantCtrl.loadForUser(st.user)
-                    is AuthState.AuthenticatedReady -> assistantCtrl.loadForUser(st.user)
-                    is AuthState.UnconfiguredLocalMode -> assistantCtrl.loadForUser(null)
-                    is AuthState.SignedOut -> assistantCtrl.onSignOut()
-                    else -> Unit
+            combine(authSessionManager.authState, authSessionManager.localContinueOverride) { st, localMode ->
+                authSessionLoadTarget(st, localMode)
+            }.distinctUntilChanged().collect { target ->
+                when {
+                    target.user != null -> assistantCtrl.loadForUser(target.user)
+                    target.loadLocal -> assistantCtrl.loadForUser(null)
+                    target.clear -> assistantCtrl.onSignOut()
                 }
             }
         }
     }
+    val onboardingCoordinator = OnboardingCoordinator(
+        scope = scope,
+        authSessionManager = authSessionManager,
+        cloudUserRepository = cloudUserRepository,
+        profileController = userProfileController,
+        assistantController = assistantController,
+        localOnboardingStore = LocalOnboardingStore(appContext.filesDir),
+        legacyDataAvailable = {
+            LegacyDataDetector.inspect(appContext).hasAnyLegacyData
+        }
+    )
     private val micMutex = Mutex()
     private val textTurnRunner = LiveTextTurnRunner(
         context = appContext,

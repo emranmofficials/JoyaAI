@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets
 
 /**
  * Pure JVM-testable URL validation, action normalization, and text extraction hygiene
- * for Joya's shared In-App Browser (`in_app_browser` AI tool + Browser Tab UI).
+ * for the shared In-App Browser (`in_app_browser` AI tool + Browser Tab UI).
  */
 object InAppBrowserPolicy {
 

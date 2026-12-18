@@ -459,6 +459,47 @@ class AssistantProfileTest {
         }
     }
 
+    @Test
+    fun localSandboxAssistant_worksWhileFirebaseIsLiveAndNeverTouchesCloud() = runTest {
+        val tempRoot = kotlin.io.path.createTempDirectory("apon_assistant_local_mode_test").toFile()
+        try {
+            var liveReady = true
+            var authUid: String? = "uid_google_owner"
+            val repo = HybridAssistantRepository(
+                context = null,
+                localFilesRoot = tempRoot,
+                liveFirebaseCheck = { liveReady },
+                authenticatedUidProvider = { authUid }
+            )
+
+            // Local Mode: the device-local principal is exempt from the cloud ownership
+            // check even when Firebase is live and a different Google user is signed in.
+            val saved = repo.saveAssistant(HybridAssistantRepository.LOCAL_SANDBOX_UID, validDraft())
+            assertTrue(saved is AssistantSaveResult.SavedLocalCloudUnavailable)
+            assertEquals("Maya", (saved as AssistantSaveResult.SavedLocalCloudUnavailable).profile.assistantName)
+
+            val draft = AssistantDraftRecord(profile = AssistantProfile(), step = 3, updatedAtMs = 7L)
+            assertTrue(repo.saveDraft(HybridAssistantRepository.LOCAL_SANDBOX_UID, draft))
+            assertEquals(3, repo.loadDraft(HybridAssistantRepository.LOCAL_SANDBOX_UID)?.step)
+
+            val loaded = repo.loadAssistant(HybridAssistantRepository.LOCAL_SANDBOX_UID)
+            assertTrue(loaded is AssistantLoadResult.Loaded)
+            assertFalse((loaded as AssistantLoadResult.Loaded).cloudAvailable)
+
+            // Real UIDs keep the strict Firebase ownership check.
+            val spoofed = repo.saveAssistant("uid_victim_2", validDraft("Arian"))
+            assertTrue(spoofed is AssistantSaveResult.Error)
+            assertTrue((spoofed as AssistantSaveResult.Error).messageEn.contains("uid_mismatch_rejected"))
+
+            // Unconfigured Firebase keeps working for real UIDs as before.
+            liveReady = false
+            val offline = repo.saveAssistant("uid_google_owner", validDraft("Owner Assistant"))
+            assertTrue(offline is AssistantSaveResult.SavedLocalCloudUnavailable)
+        } finally {
+            tempRoot.deleteRecursively()
+        }
+    }
+
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     @Test
     fun controller_wizardValidationStepsDraftResumeCreateAndSignOut() = runTest {
@@ -564,5 +605,89 @@ class AssistantProfileTest {
         )
         assertNotNull(restoredOff)
         assertFalse(restoredOff!!.memory.enabled)
+    }
+
+    @Test
+    fun quickSetupSelectionsPersistThroughCreationAndReachThePrompt() = runTest {
+        val tempRoot = kotlin.io.path.createTempDirectory("apon_quick_setup_test").toFile()
+        try {
+            val repo = HybridAssistantRepository(
+                context = null,
+                localFilesRoot = tempRoot,
+                liveFirebaseCheck = { false },
+                authenticatedUidProvider = { null }
+            )
+            val controller = AssistantController(repository = repo, scope = this)
+            controller.loadForUserSuspend("uid_quick")
+
+            controller.updateAssistantName("Nova")
+            controller.togglePersonalityTrait(PersonalityTrait.FRIENDLY)
+            controller.togglePersonalityTrait(PersonalityTrait.SUPPORTIVE)
+            controller.togglePersonalityTrait(PersonalityTrait.CALM)
+            controller.selectSpokenLanguage(AssistantLanguage.ENGLISH)
+            controller.selectTextLanguage(AssistantLanguage.ENGLISH)
+            controller.selectVoiceLanguage(AssistantLanguage.ENGLISH)
+            controller.selectVoice(JoyaVoice.PUCK)
+            controller.selectAvatar(AssistantProfile.AVATAR_BRAND_LOGO)
+            controller.selectOrbColorPreset(OrbColorPreset.OCEAN_BLUE)
+
+            val res = controller.createAssistantSuspend()
+            assertTrue(res is AssistantSaveResult.SavedLocalCloudUnavailable)
+            val created = (res as AssistantSaveResult.SavedLocalCloudUnavailable).profile
+            assertEquals("Nova", created.assistantName)
+            assertEquals(listOf(PersonalityTrait.CALM), created.personalities)
+            assertEquals(AssistantLanguage.ENGLISH, created.languages.spoken)
+            assertEquals(AssistantLanguage.ENGLISH, created.languages.text)
+            assertEquals(AssistantLanguage.ENGLISH, created.languages.voice)
+            assertEquals(JoyaVoice.PUCK.apiName, created.voice.voiceName)
+            assertEquals(AssistantProfile.AVATAR_BRAND_LOGO, created.avatarId)
+            assertEquals(OrbColorPreset.OCEAN_BLUE, created.appearance.orbColorPreset)
+            // Quick setup never touches memory preferences.
+            assertTrue(created.memory.enabled)
+
+            // Only one record exists and it reloads with the same values.
+            val reloaded = repo.loadAssistant("uid_quick")
+            assertTrue(reloaded is AssistantLoadResult.Loaded)
+            assertEquals("Nova", (reloaded as AssistantLoadResult.Loaded).profile.assistantName)
+
+            // The configuration reaches the live prompt.
+            val prompt = PromptBuilder.build(
+                userName = "Quick User",
+                memories = emptyList(),
+                assistant = created
+            )
+            assertTrue(prompt.contains("Nova"))
+            assertTrue(prompt.contains("Calm"))
+            assertFalse(prompt.contains("Joya", ignoreCase = true))
+            assertFalse(prompt.contains("জয়া"))
+        } finally {
+            tempRoot.deleteRecursively()
+        }
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun quickSetupRapidDoubleTapCreatesOnlyOnce() = runTest {
+        val tempRoot = kotlin.io.path.createTempDirectory("apon_quick_double_test").toFile()
+        try {
+            val repo = HybridAssistantRepository(
+                context = null,
+                localFilesRoot = tempRoot,
+                liveFirebaseCheck = { false },
+                authenticatedUidProvider = { null }
+            )
+            val controller = AssistantController(repository = repo, scope = this)
+            controller.loadForUserSuspend("uid_double")
+            controller.updateAssistantName("Nova")
+
+            var callbacks = 0
+            controller.createAssistant { callbacks++ }
+            controller.createAssistant { callbacks++ }
+            advanceUntilIdle()
+
+            assertEquals(1, callbacks)
+        } finally {
+            tempRoot.deleteRecursively()
+        }
     }
 }

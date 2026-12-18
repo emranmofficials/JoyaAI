@@ -87,6 +87,42 @@ class FirestoreUserRootRepository(
         }
     }
 
+    /**
+     * Additive, rules-compatible onboarding progress update via `.update()` ONLY.
+     * Never calls `.set()` (which could overwrite the root document) and never sends
+     * `uid`, `createdAt`, `activeAssistantId`, or `accountStatus`.
+     */
+    override suspend fun updateOnboardingState(
+        uid: String,
+        completed: Boolean?,
+        lastStep: String?
+    ): Result<Unit> {
+        val cleanUid = uid.trim()
+        if (cleanUid.isEmpty() || cleanUid.contains("/") || cleanUid.contains("..")) {
+            return Result.failure(IllegalArgumentException("blank_uid"))
+        }
+        val fields = CloudUserRoot.onboardingUpdateMap(completed, lastStep)
+        if (fields.isEmpty()) return Result.success(Unit)
+        val db = resolveFirestore() ?: return Result.failure(IllegalStateException("firebase_not_configured"))
+        return try {
+            val payload: Map<String, Any> = buildMap {
+                putAll(fields)
+                put("updatedAt", FieldValue.serverTimestamp())
+            }
+            db.collection(COLLECTION_USERS)
+                .document(cleanUid)
+                .update(payload)
+                .await()
+            AppLogger.i("Firestore", "Updated onboarding progress fields via partial update")
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            AppLogger.w("Firestore", "Onboarding progress update failed: ${t.javaClass.simpleName}")
+            Result.failure(t)
+        }
+    }
+
     companion object {
         const val COLLECTION_USERS = "users"
     }

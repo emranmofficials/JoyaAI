@@ -21,7 +21,7 @@ import kotlinx.coroutines.CompletableDeferred
 
 /**
  * Accessibility service enabling screen inspection, UI automation, and the
- * non-intrusive floating automation Stop pill (TYPE_ACCESSIBILITY_OVERLAY) for Joya.
+ * non-intrusive floating automation Stop pill (TYPE_ACCESSIBILITY_OVERLAY) for Apon AI.
  * Runs node tree walks on its own dedicated HandlerThread.
  */
 class JoyaAccessibilityService : AccessibilityService() {
@@ -67,7 +67,7 @@ class JoyaAccessibilityService : AccessibilityService() {
 
     /**
      * Shows or hides a lightweight monochrome/cyan floating pill with an instant Stop action
-     * while Joya controls an app, using TYPE_ACCESSIBILITY_OVERLAY (no extra overlay permission needed).
+     * while Apon AI controls an app, using TYPE_ACCESSIBILITY_OVERLAY (no extra overlay permission needed).
      */
     fun setAutomationOverlayVisible(active: Boolean, labelText: String = "Assistant controlling screen") {
         mainHandler.post {

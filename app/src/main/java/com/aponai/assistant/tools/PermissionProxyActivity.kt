@@ -12,7 +12,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Translucent, non-exported proxy activity used when a voice tool needs runtime permissions
- * while Joya is running in the background.
+ * while Apon AI is running in the background.
  */
 class PermissionProxyActivity : Activity() {
 

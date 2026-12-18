@@ -45,7 +45,7 @@ data class IncomingPushPayload(
 
 /**
  * Clean gateway contract allowing future `FirebaseMessagingService` integration
- * to forward remote FCM payloads directly into Joya's unified Notification Center.
+ * to forward remote FCM payloads directly into the unified Notification Center.
  */
 interface PushNotificationGateway {
     fun dispatchPush(payload: IncomingPushPayload): PushNotificationItem?

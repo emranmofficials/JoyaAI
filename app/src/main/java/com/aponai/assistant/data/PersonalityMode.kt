@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.aponai.assistant.R
 
 /**
- * Conversation personality modes shaping Joya's tone while preserving all safety,
+ * Conversation personality modes shaping the assistant's tone while preserving all safety,
  * tool permission, and accuracy rules.
  */
 enum class PersonalityMode(

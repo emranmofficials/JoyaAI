@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Single source of truth for the native splash / first-frame handoff color. -->
+    <color name="splash_background">#050F0E</color>
+</resources>

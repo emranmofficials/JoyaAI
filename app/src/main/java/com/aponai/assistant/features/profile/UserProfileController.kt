@@ -20,7 +20,9 @@ data class UserProfileUiState(
     val bannerMessageEn: String? = null,
     val bannerMessageBn: String? = null,
     val isBannerError: Boolean = false,
-    val saveSucceeded: Boolean = false
+    val saveSucceeded: Boolean = false,
+    val profileExists: Boolean = false,
+    val hasLoaded: Boolean = false
 )
 
 /**
@@ -30,7 +32,8 @@ data class UserProfileUiState(
 class UserProfileController(
     private val repository: UserProfileRepository,
     private val scope: CoroutineScope,
-    private val onDisplayNameCommitted: (String) -> Unit = {}
+    private val onDisplayNameCommitted: (String) -> Unit = {},
+    private val fallbackDisplayNameProvider: () -> String = { "" }
 ) {
     private val _uiState = MutableStateFlow(UserProfileUiState())
     val uiState: StateFlow<UserProfileUiState> = _uiState.asStateFlow()
@@ -43,9 +46,12 @@ class UserProfileController(
     }
 
     suspend fun loadForUserSuspend(uid: String, authenticatedUser: AuthenticatedUser?) {
-        _uiState.value = _uiState.value.copy(
+        val previous = _uiState.value
+        _uiState.value = previous.copy(
             uid = uid,
             isLoading = true,
+            hasLoaded = false,
+            profileExists = if (previous.uid == uid) previous.profileExists else false,
             bannerMessageEn = null,
             bannerMessageBn = null,
             isBannerError = false,
@@ -61,27 +67,35 @@ class UserProfileController(
                         uid = uid,
                         draft = res.profile,
                         isLoading = false,
+                        hasLoaded = true,
+                        profileExists = res.profile.fullName.isNotBlank(),
                         cloudPersistenceAvailable = res.cloudAvailable,
                         photoUploadStatus = resolvePhotoStatus(res.profile),
                         fieldErrors = emptyMap()
                     )
                 }
                 is ProfileLoadResult.NotFoundPrefilled -> {
+                    val prefill = applyLegacyPrefill(res.draft)
                     _uiState.value = _uiState.value.copy(
                         uid = uid,
-                        draft = res.draft,
+                        draft = prefill,
                         isLoading = false,
+                        hasLoaded = true,
+                        profileExists = false,
                         cloudPersistenceAvailable = res.cloudAvailable,
-                        photoUploadStatus = resolvePhotoStatus(res.draft),
+                        photoUploadStatus = resolvePhotoStatus(prefill),
                         fieldErrors = emptyMap()
                     )
                 }
                 is ProfileLoadResult.Error -> {
-                    val fallback = res.fallbackProfile ?: UserProfileValidator.prefillFromGoogle(authenticatedUser)
+                    val baseFallback = res.fallbackProfile ?: UserProfileValidator.prefillFromGoogle(authenticatedUser)
+                    val fallback = applyLegacyPrefill(baseFallback)
                     _uiState.value = _uiState.value.copy(
                         uid = uid,
                         draft = fallback,
                         isLoading = false,
+                        hasLoaded = true,
+                        profileExists = res.fallbackProfile?.fullName?.isNotBlank() == true,
                         bannerMessageEn = res.messageEn,
                         bannerMessageBn = res.messageBn,
                         isBannerError = true
@@ -189,11 +203,15 @@ class UserProfileController(
         }
     }
 
-    suspend fun saveProfileSuspend(skipGenderIfUnselected: Boolean = false): ProfileSaveResult {
+    suspend fun saveProfileSuspend(
+        skipGenderIfUnselected: Boolean = false,
+        requireGender: Boolean = true
+    ): ProfileSaveResult {
         val cur = _uiState.value
         val validation = UserProfileValidator.validateForSave(
             draft = cur.draft,
-            skipGenderWithPreferNotToSay = skipGenderIfUnselected
+            skipGenderWithPreferNotToSay = skipGenderIfUnselected,
+            requireGender = requireGender
         )
         if (!validation.isValid || validation.normalizedProfile == null) {
             _uiState.value = cur.copy(
@@ -217,13 +235,14 @@ class UserProfileController(
             saveSucceeded = false
         )
 
-        val result = repository.saveProfile(cur.uid, validation.normalizedProfile)
+        val result = repository.saveProfile(cur.uid, validation.normalizedProfile, requireGender)
         when (result) {
             is ProfileSaveResult.SavedToCloudAndLocal -> {
                 onDisplayNameCommitted(result.profile.fullName)
                 _uiState.value = _uiState.value.copy(
                     draft = result.profile,
                     isSaving = false,
+                    profileExists = true,
                     cloudPersistenceAvailable = true,
                     bannerMessageEn = "Personal profile saved to cloud & device.",
                     bannerMessageBn = "আপনার প্রোফাইল ক্লাউড ও ডিভাইসে নিরাপদে সংরক্ষিত হয়েছে।",
@@ -236,6 +255,7 @@ class UserProfileController(
                 _uiState.value = _uiState.value.copy(
                     draft = result.profile,
                     isSaving = false,
+                    profileExists = true,
                     cloudPersistenceAvailable = false,
                     bannerMessageEn = result.reasonEn,
                     bannerMessageBn = result.reasonBn,
@@ -264,6 +284,20 @@ class UserProfileController(
         return result
     }
 
+    /**
+     * Creates a minimal profile from authenticated Google data when none exists for this UID.
+     * Never overwrites an existing profile and never sets gender or date of birth.
+     * Returns null when there is nothing to bootstrap.
+     */
+    suspend fun bootstrapFromGoogleIfMissing(user: AuthenticatedUser): ProfileSaveResult? {
+        val cur = _uiState.value
+        if (cur.uid != user.uid || !cur.hasLoaded || cur.profileExists) return null
+        val prefill = UserProfileValidator.prefillFromGoogle(user)
+        if (prefill.fullName.isBlank()) return null
+        _uiState.value = cur.copy(draft = prefill)
+        return saveProfileSuspend(requireGender = false)
+    }
+
     fun onSignOut() {
         repository.clearInMemorySession()
         _uiState.value = UserProfileUiState()
@@ -287,6 +321,12 @@ class UserProfileController(
             bannerMessageBn = null,
             isBannerError = false
         )
+    }
+
+    private fun applyLegacyPrefill(profile: UserProfile): UserProfile {
+        if (profile.fullName.isNotBlank()) return profile
+        val legacyName = fallbackDisplayNameProvider().trim().take(80)
+        return if (legacyName.isNotEmpty()) profile.copy(fullName = legacyName) else profile
     }
 
     private fun resolvePhotoStatus(profile: UserProfile): StorageUploadStatus {

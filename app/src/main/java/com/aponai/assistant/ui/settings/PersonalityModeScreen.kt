@@ -35,7 +35,7 @@ import com.aponai.assistant.ui.theme.JoyaTextStyles
 import com.aponai.assistant.ui.theme.LocalJoyaColors
 
 /**
- * Monochrome selector for Joya's conversation Personality Mode (Assistant, Girlfriend, Friend).
+ * Monochrome selector for the conversation Personality Mode (Assistant, Girlfriend, Friend).
  */
 @Composable
 fun PersonalityModeScreen(

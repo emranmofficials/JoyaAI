@@ -193,6 +193,11 @@ class BrandingAndIdentityRegressionTest {
             override suspend fun fetchOrInitializeUserRoot(user: AuthenticatedUser): Result<CloudUserRoot> =
                 Result.success(CloudUserRoot(uid = user.uid, onboardingCompleted = true, accountStatus = AccountStatus.ACTIVE))
             override suspend fun updateLastSeen(uid: String): Result<Unit> = Result.success(Unit)
+            override suspend fun updateOnboardingState(
+                uid: String,
+                completed: Boolean?,
+                lastStep: String?
+            ): Result<Unit> = Result.success(Unit)
         }
         val ready = FirebaseConfigStatus(true, true, true, false, emptyList())
         val manager = AuthSessionManager({ ready }, gateway, repo, scope = this)

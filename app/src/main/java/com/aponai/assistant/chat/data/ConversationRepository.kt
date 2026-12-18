@@ -200,7 +200,7 @@ class ConversationRepository(
         val incoming = event.text
         if (incoming.isBlank() && !event.isFinal) return
 
-        // If Joya was responding before, close that turn cleanly
+        // If the assistant was responding before, close that turn cleanly
         if (activeAssistantTurnId != null && !event.isFinal) {
             finalizeAssistantTurnLocked(interrupted = false)
         }
@@ -238,7 +238,7 @@ class ConversationRepository(
     private fun handleAssistantTranscriptLocked(event: ConversationEvent.AssistantTranscript) {
         val convId = ensureActiveConversationIdLocked()
 
-        // Finalize any open user voice utterance once Joya starts replying
+        // Finalize any open user voice utterance once the assistant starts replying
         if (activeUserTurnId != null) {
             finalizeUserTurnLocked()
         }

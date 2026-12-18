@@ -60,7 +60,7 @@ data class TerminalResult(
 }
 
 /**
- * Persistent Android-sandbox shell backend powering Joya's Chat Terminal frontend
+ * Persistent Android-sandbox shell backend powering the Chat terminal frontend
  * (`$_` mode / `!` prefix) and the `run_terminal` Gemini Live tool.
  *
  * Enforces safety policies (blocks destructive/privilege-escalation/secret-dumping commands),

@@ -57,7 +57,8 @@ interface UserProfileRepository {
 
     suspend fun saveProfile(
         uid: String,
-        profile: UserProfile
+        profile: UserProfile,
+        requireGender: Boolean = true
     ): ProfileSaveResult
 
     fun clearInMemorySession()
@@ -109,7 +110,7 @@ class HybridUserProfileRepository(
         }
 
         val localCached = readLocalProfile(verifiedUid)
-        val cloudReady = liveFirebaseCheck()
+        val cloudReady = liveFirebaseCheck() && !isDeviceLocalUid(verifiedUid)
 
         if (!cloudReady) {
             return if (localCached != null) {
@@ -171,7 +172,8 @@ class HybridUserProfileRepository(
 
     override suspend fun saveProfile(
         uid: String,
-        profile: UserProfile
+        profile: UserProfile,
+        requireGender: Boolean
     ): ProfileSaveResult {
         val verifiedUid = resolveVerifiedUid(uid).getOrElse { err ->
             return ProfileSaveResult.Error(
@@ -180,7 +182,7 @@ class HybridUserProfileRepository(
             )
         }
 
-        val validation = UserProfileValidator.validateForSave(profile)
+        val validation = UserProfileValidator.validateForSave(profile, requireGender = requireGender)
         val cleanProfile = validation.normalizedProfile
             ?: return ProfileSaveResult.ValidationFailed(validation.fieldErrors)
 
@@ -199,6 +201,14 @@ class HybridUserProfileRepository(
             )
         }
         _activeProfile.value = stampedProfile
+
+        if (isDeviceLocalUid(verifiedUid)) {
+            return ProfileSaveResult.SavedLocalCloudUnavailable(
+                profile = stampedProfile,
+                reasonEn = "Saved locally on this device (Local Mode).",
+                reasonBn = "এই ডিভাইসে লোকাল মোডে প্রোফাইল সংরক্ষিত হয়েছে।"
+            )
+        }
 
         if (!liveFirebaseCheck()) {
             return ProfileSaveResult.SavedLocalCloudUnavailable(
@@ -277,6 +287,9 @@ class HybridUserProfileRepository(
         if (clean.isEmpty() || clean.contains("/") || clean.contains("..")) {
             return Result.failure(IllegalArgumentException("invalid_uid"))
         }
+        // The fixed local sandbox is a device-local principal: it never owns cloud data,
+        // so a live Firebase session (or its absence) must not block Local Mode.
+        if (isDeviceLocalUid(clean)) return Result.success(clean)
         if (liveFirebaseCheck()) {
             val authUid = authenticatedUidProvider()?.trim().orEmpty()
             if (authUid.isEmpty() || authUid != clean) {
@@ -285,6 +298,8 @@ class HybridUserProfileRepository(
         }
         return Result.success(clean)
     }
+
+    private fun isDeviceLocalUid(uid: String): Boolean = uid == LOCAL_SANDBOX_UID
 
     private fun profileFile(uid: String): File {
         val userDir = File(File(localFilesRoot, "users"), uid)

@@ -6,7 +6,7 @@ import android.content.Intent
 import com.aponai.assistant.data.JoyaPreferences
 
 /**
- * Fires scheduled Joya AI reminder push notifications and restores alarms + periodic
+ * Fires scheduled Apon AI reminder push notifications and restores alarms + periodic
  * update checks cleanly across device reboots.
  */
 class ReminderAlarmReceiver : BroadcastReceiver() {

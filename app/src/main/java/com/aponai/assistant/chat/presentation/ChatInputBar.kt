@@ -82,7 +82,7 @@ private val terminalQuickCommands = listOf(
 /**
  * Prototype-inspired Chat Composer with:
  * - circular '+' button opening attachments (image/PDF/file/code) & chat actions (new chat/history),
- * - '$_' Terminal Mode toggle connecting the Chat frontend directly to Joya's TerminalBackend,
+ * - '$_' Terminal Mode toggle connecting the Chat frontend directly to the TerminalBackend,
  * - clean pill input field, and gradient circular Send button.
  */
 @Composable

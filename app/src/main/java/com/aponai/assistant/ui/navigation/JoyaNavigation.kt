@@ -65,9 +65,9 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
- * Top-level 3-tab navigation host styled after the Midnight Cyan/Purple prototype:
- * Chat (left), Microphone Home (center), Settings (right), with global Live header,
- * glassmorphic bottom bar, and shared ConversationRepository across voice and text.
+ * Top-level 5-tab navigation host: Chat, Camera, Microphone (center), Browser, Settings,
+ * with the global Apon AI header, glassmorphic bottom bar, and a shared
+ * ConversationRepository across voice and text.
  */
 @Composable
 fun JoyaNavigation(

@@ -47,7 +47,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Multi-style futuristic Orb renderer supporting all 10 Joya AI Orb designs
+ * Multi-style futuristic Orb renderer supporting all 10 Apon AI Orb designs
  * with zero per-frame mesh/Path heap allocations and responsive audio/voice physics.
  */
 @Composable

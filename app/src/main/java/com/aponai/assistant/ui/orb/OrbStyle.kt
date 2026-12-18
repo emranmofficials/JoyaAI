@@ -1,7 +1,7 @@
 package com.aponai.assistant.ui.orb
 
 /**
- * 10 selectable futuristic Orb visual styles for Joya AI.
+ * 10 selectable futuristic Orb visual styles for Apon AI.
  */
 enum class OrbStyle(
     val storageKey: String,

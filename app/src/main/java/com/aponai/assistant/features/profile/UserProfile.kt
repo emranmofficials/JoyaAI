@@ -123,7 +123,8 @@ object UserProfileValidator {
     fun validateForSave(
         draft: UserProfile,
         skipGenderWithPreferNotToSay: Boolean = false,
-        currentYear: Int = Calendar.getInstance().get(Calendar.YEAR)
+        currentYear: Int = Calendar.getInstance().get(Calendar.YEAR),
+        requireGender: Boolean = true
     ): ProfileValidationOutcome {
         val errors = linkedMapOf<String, String>()
 
@@ -141,7 +142,7 @@ object UserProfileValidator {
         } else {
             null
         }
-        if (resolvedGender == null) {
+        if (resolvedGender == null && requireGender) {
             errors[FIELD_GENDER] = "gender_selection_required"
         }
 

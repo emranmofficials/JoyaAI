@@ -99,13 +99,25 @@ data class CloudUserRoot(
             )
         }
 
-        private fun extractTimestampMs(value: Any?): Long? {
+        fun extractTimestampMs(value: Any?): Long? {
             return when (value) {
                 is Number -> value.toLong()
                 is com.google.firebase.Timestamp -> value.toDate().time
                 is java.util.Date -> value.time
                 else -> null
             }
+        }
+
+        /**
+         * Builds a rules-compatible partial update map for onboarding progress.
+         * Only `onboardingCompleted` (monotonic: true only) and a bounded, non-blank
+         * `onboardingLastStep` may ever be written. `uid`, `createdAt`, and all other
+         * root fields are never included; the repository adds `updatedAt` server time.
+         */
+        fun onboardingUpdateMap(completed: Boolean?, lastStep: String?): Map<String, Any> = buildMap {
+            if (completed == true) put("onboardingCompleted", true)
+            val cleanStep = lastStep?.trim()?.take(64)
+            if (!cleanStep.isNullOrEmpty()) put("onboardingLastStep", cleanStep)
         }
     }
 }
@@ -146,4 +158,15 @@ interface AuthGateway {
 interface CloudUserRepository {
     suspend fun fetchOrInitializeUserRoot(user: AuthenticatedUser): Result<CloudUserRoot>
     suspend fun updateLastSeen(uid: String): Result<Unit>
+
+    /**
+     * Partial, additive onboarding update on `users/{uid}` (never `.set()`, never touches
+     * immutable fields). Pass `completed = true` to latch completion; `lastStep` records
+     * resume progress. Cloud failures return [Result.failure] so callers can retry later.
+     */
+    suspend fun updateOnboardingState(
+        uid: String,
+        completed: Boolean? = null,
+        lastStep: String? = null
+    ): Result<Unit>
 }

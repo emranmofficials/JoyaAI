@@ -186,6 +186,65 @@ class UserProfileTest {
     }
 
     @Test
+    fun localSandboxProfile_worksWhileFirebaseIsLiveAndNeverTouchesCloud() = runTest {
+        val tempRoot = kotlin.io.path.createTempDirectory("apon_profile_local_mode_test").toFile()
+        try {
+            var liveReady = true
+            var authUid: String? = "uid_google_owner"
+            val repo = HybridUserProfileRepository(
+                context = null,
+                localFilesRoot = tempRoot,
+                liveFirebaseCheck = { liveReady },
+                authenticatedUidProvider = { authUid }
+            )
+
+            // Local Mode: the device-local principal is exempt from the cloud ownership
+            // check even when Firebase is live and a different Google user is signed in.
+            val saved = repo.saveProfile(
+                uid = HybridUserProfileRepository.LOCAL_SANDBOX_UID,
+                profile = UserProfile(
+                    fullName = "Local Tester",
+                    genderIdentity = GenderIdentity.PREFER_NOT_TO_SAY
+                )
+            )
+            assertTrue(saved is ProfileSaveResult.SavedLocalCloudUnavailable)
+            assertEquals("Local Tester", (saved as ProfileSaveResult.SavedLocalCloudUnavailable).profile.fullName)
+
+            // ... and also when no Firebase user is signed in at all.
+            authUid = null
+            val savedAgain = repo.saveProfile(
+                uid = HybridUserProfileRepository.LOCAL_SANDBOX_UID,
+                profile = saved.profile.copy(fullName = "Local Tester 2")
+            )
+            assertTrue(savedAgain is ProfileSaveResult.SavedLocalCloudUnavailable)
+
+            val loaded = repo.loadProfile(uid = HybridUserProfileRepository.LOCAL_SANDBOX_UID)
+            assertTrue(loaded is ProfileLoadResult.Loaded)
+            assertEquals("Local Tester 2", (loaded as ProfileLoadResult.Loaded).profile.fullName)
+            assertFalse(loaded.cloudAvailable)
+
+            // Real UIDs keep the strict Firebase ownership check.
+            authUid = "uid_google_owner"
+            val spoofed = repo.saveProfile(
+                uid = "uid_victim_2",
+                profile = UserProfile(fullName = "Attacker", genderIdentity = GenderIdentity.MALE)
+            )
+            assertTrue(spoofed is ProfileSaveResult.Error)
+            assertTrue((spoofed as ProfileSaveResult.Error).messageEn.contains("uid_mismatch_rejected"))
+
+            // Unconfigured Firebase keeps working for real UIDs as before.
+            liveReady = false
+            val offline = repo.saveProfile(
+                uid = "uid_google_owner",
+                profile = UserProfile(fullName = "Owner Offline", genderIdentity = GenderIdentity.MALE)
+            )
+            assertTrue(offline is ProfileSaveResult.SavedLocalCloudUnavailable)
+        } finally {
+            tempRoot.deleteRecursively()
+        }
+    }
+
+    @Test
     fun profileController_handlesGooglePrefillEditPhotoStagingSaveOfflineAndSignOutSafety() = runTest {
         val fakeRepo = FakeUserProfileRepository()
         var committedDisplayName = ""
@@ -228,6 +287,68 @@ class UserProfileTest {
         assertNotNull(fakeRepo.stored["uid_1"])
     }
 
+    @Test
+    fun validateForSave_withoutRequiredGenderKeepsGenderAndDobUnset() {
+        val outcome = UserProfileValidator.validateForSave(
+            draft = UserProfile(fullName = "Google User", preferredLanguage = "en"),
+            requireGender = false
+        )
+        assertTrue(outcome.isValid)
+        assertNull(outcome.normalizedProfile?.genderIdentity)
+        assertNull(outcome.normalizedProfile?.dateOfBirth)
+
+        // Normal saves still require an explicit gender decision.
+        val strict = UserProfileValidator.validateForSave(
+            draft = UserProfile(fullName = "Google User", preferredLanguage = "en")
+        )
+        assertFalse(strict.isValid)
+        assertEquals("gender_selection_required", strict.fieldErrors[UserProfileValidator.FIELD_GENDER])
+    }
+
+    @Test
+    fun googleBootstrap_createsOneMinimalProfileAndNeverOverwrites() = runTest {
+        val tempRoot = kotlin.io.path.createTempDirectory("apon_profile_bootstrap_test").toFile()
+        try {
+            val repo = HybridUserProfileRepository(
+                context = null,
+                localFilesRoot = tempRoot,
+                liveFirebaseCheck = { false },
+                authenticatedUidProvider = { null }
+            )
+            val controller = UserProfileController(repository = repo, scope = this)
+            val googleUser = AuthenticatedUser(
+                uid = "uid_google_bootstrap",
+                displayName = "Google User",
+                email = "google@example.com",
+                photoUrl = "https://lh3.googleusercontent.com/a/photo",
+                emailVerified = true
+            )
+
+            controller.loadForUserSuspend(googleUser.uid, googleUser)
+            assertFalse(controller.uiState.value.profileExists)
+
+            val first = controller.bootstrapFromGoogleIfMissing(googleUser)
+            assertTrue(first is ProfileSaveResult.SavedLocalCloudUnavailable)
+            val state = controller.uiState.value
+            assertTrue(state.profileExists)
+            assertEquals("Google User", state.draft.fullName)
+            assertEquals("https://lh3.googleusercontent.com/a/photo", state.draft.photoUrl)
+            assertNull(state.draft.genderIdentity)
+            assertNull(state.draft.dateOfBirth)
+
+            // No duplicate profile and no overwrite on a second call.
+            assertNull(controller.bootstrapFromGoogleIfMissing(googleUser))
+
+            val savedJson = java.io.File(tempRoot, "users/uid_google_bootstrap/profile_main.json")
+                .readText(Charsets.UTF_8)
+            assertTrue(savedJson.contains("Google User"))
+            assertFalse(savedJson.contains("genderIdentity"))
+            assertFalse(savedJson.contains("dateOfBirth"))
+        } finally {
+            tempRoot.deleteRecursively()
+        }
+    }
+
     private class FakeUserProfileRepository : UserProfileRepository {
         val stored = mutableMapOf<String, UserProfile>()
         var cloudAvailable = false
@@ -247,7 +368,11 @@ class UserProfileTest {
             }
         }
 
-        override suspend fun saveProfile(uid: String, profile: UserProfile): ProfileSaveResult {
+        override suspend fun saveProfile(
+            uid: String,
+            profile: UserProfile,
+            requireGender: Boolean
+        ): ProfileSaveResult {
             stored[uid] = profile
             _active.value = profile
             return if (cloudAvailable) {

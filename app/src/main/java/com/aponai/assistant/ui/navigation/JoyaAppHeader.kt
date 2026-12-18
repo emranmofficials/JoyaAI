@@ -59,8 +59,8 @@ import com.aponai.assistant.ui.theme.JoyaTextStyles
 import com.aponai.assistant.ui.theme.LocalJoyaColors
 
 /**
- * Global Joya AI header inspired by the Midnight Cyan/Purple prototype:
- * - Left: 40dp animated cyan/purple mini sphere logo + "Joya AI" + "LIVE" badge + localized subtitle.
+ * Global Apon AI header:
+ * - Left: brand logo + "Apon AI / আপন AI" wordmark + localized tagline.
  * - Right: Contextual clear-chat action (when on Chat tab with messages) + notification bell button.
  */
 @Composable
