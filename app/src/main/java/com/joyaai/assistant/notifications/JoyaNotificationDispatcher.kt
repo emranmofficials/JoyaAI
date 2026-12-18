@@ -16,6 +16,12 @@ import com.joyaai.assistant.data.AppLogger
 import com.joyaai.assistant.data.JoyaPreferences
 import kotlin.math.abs
 
+data class PushDispatchOutcome(
+    val item: PushNotificationItem,
+    val postedToTray: Boolean,
+    val skippedReason: String? = null
+)
+
 /**
  * Posts system push notifications across dedicated Android channels while persisting every alert
  * to [NotificationCenterStore] and serving as the [PushNotificationGateway] for future FCM.
@@ -35,6 +41,10 @@ class JoyaNotificationDispatcher(
     }
 
     override fun dispatchPush(payload: IncomingPushPayload): PushNotificationItem {
+        return dispatchPushWithOutcome(payload).item
+    }
+
+    fun dispatchPushWithOutcome(payload: IncomingPushPayload): PushDispatchOutcome {
         val saved = store.addNotification(
             title = payload.title,
             body = payload.body,
@@ -42,8 +52,8 @@ class JoyaNotificationDispatcher(
             actionRoute = payload.actionRoute,
             tag = payload.tag
         )
-        postSystemNotificationIfAllowed(saved, payload.priority)
-        return saved
+        val (posted, reason) = postSystemNotificationIfAllowed(saved, payload.priority)
+        return PushDispatchOutcome(item = saved, postedToTray = posted, skippedReason = reason)
     }
 
     fun hasSystemPermission(): Boolean {
@@ -57,11 +67,13 @@ class JoyaNotificationDispatcher(
     private fun postSystemNotificationIfAllowed(
         item: PushNotificationItem,
         priority: PushPriority
-    ) {
-        if (!preferences.isPushNotificationsEnabled()) return
+    ): Pair<Boolean, String?> {
+        if (!preferences.isPushNotificationsEnabled()) {
+            return false to "push_disabled_in_settings"
+        }
         if (!hasSystemPermission()) {
             AppLogger.w("Push", "Skipped system tray post (POST_NOTIFICATIONS not granted)")
-            return
+            return false to "permission_missing"
         }
 
         ensureNotificationChannels()
@@ -92,7 +104,7 @@ class JoyaNotificationDispatcher(
         }
 
         val builder = NotificationCompat.Builder(appContext, channelId)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_joya_notification)
             .setContentTitle(item.title)
             .setContentText(item.body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(item.body))
@@ -104,10 +116,12 @@ class JoyaNotificationDispatcher(
             builder.setSilent(true)
         }
 
-        runCatching {
+        return runCatching {
             notificationManager.notify(reqCode, builder.build())
-        }.onFailure { err ->
+            true to null
+        }.getOrElse { err ->
             AppLogger.w("Push", "Notification notify failed: ${err.message}")
+            false to (err.message ?: "notify_failed")
         }
     }
 

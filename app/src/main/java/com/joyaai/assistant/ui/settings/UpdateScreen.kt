@@ -22,6 +22,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,10 +32,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -45,6 +51,7 @@ import com.joyaai.assistant.ui.theme.JoyaTextStyles
 import com.joyaai.assistant.ui.theme.LocalJoyaColors
 import com.joyaai.assistant.update.AppUpdaterPolicy
 import com.joyaai.assistant.update.GitHubAppUpdater
+import com.joyaai.assistant.update.GitHubReleaseInfo
 import com.joyaai.assistant.update.UpdateCheckResult
 import kotlinx.coroutines.launch
 import java.io.File
@@ -58,9 +65,10 @@ internal fun formatLastUpdateCheck(timestampMs: Long, neverLabel: String): Strin
 }
 
 /**
- * Monochrome In-App Update screen backed by GitHub Releases (`emranmofficials/JoyaAI`)
- * with real release checks, progress-tracked APK download, Unknown Sources permission flow,
- * and Android Package Installer launch.
+ * GitHub Releases OTA In-App Update screen (`emranmofficials/JoyaAI`) with:
+ * - Automatic release check on screen open (with rate-limit web fallback)
+ * - Safe Main-thread progress tracking & APK magic-header validation
+ * - Activity-scoped FileProvider Package Installer launch & Unknown Sources permission flow
  */
 @Composable
 fun UpdateScreen(
@@ -92,6 +100,23 @@ fun UpdateScreen(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var canInstall by remember { mutableStateOf(updater.canInstallPackages()) }
 
+    suspend fun runCheck() {
+        isChecking = true
+        errorMessage = null
+        downloadedApk = null
+        val result = updater.checkLatestRelease(installedVersion)
+        checkResult = result
+        if (result is UpdateCheckResult.Error) {
+            errorMessage = result.message
+        }
+        onRecordCheck(System.currentTimeMillis())
+        isChecking = false
+    }
+
+    LaunchedEffect(Unit) {
+        runCheck()
+    }
+
     DisposableEffect(lifecycleOwner, updater) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -113,6 +138,13 @@ fun UpdateScreen(
             is UpdateCheckResult.Error -> res.message
         }
     }
+
+    val targetRelease: GitHubReleaseInfo? = when (val res = checkResult) {
+        is UpdateCheckResult.UpdateAvailable -> res.release
+        is UpdateCheckResult.UpToDate -> res.release
+        else -> null
+    }
+    val isUpdateAvailable = checkResult is UpdateCheckResult.UpdateAvailable
 
     Column(
         modifier = Modifier
@@ -176,16 +208,21 @@ fun UpdateScreen(
                 label = stringResource(R.string.update_install_permission),
                 value = if (canInstall) permGrantedLabel else permMissingLabel,
                 valueColor = if (canInstall) colors.accentEmerald else colors.accentCyan,
-                onClick = if (canInstall) null else ({ updater.openInstallPermissionSettings() })
+                onClick = if (canInstall) null else ({ updater.openInstallPermissionSettings(context) })
             )
             HorizontalDivider(thickness = hairline, color = colors.divider)
             UpdateInfoRow(
                 label = stringResource(R.string.update_status_label),
-                value = statusText
+                value = statusText,
+                valueColor = when {
+                    errorMessage != null -> colors.accentDanger
+                    isUpdateAvailable -> colors.accentEmerald
+                    else -> colors.secondary
+                }
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         Text(
             text = stringResource(R.string.update_status_detail),
@@ -193,15 +230,18 @@ fun UpdateScreen(
             color = colors.secondary
         )
 
-        val available = (checkResult as? UpdateCheckResult.UpdateAvailable)?.release
-        if (available != null) {
+        if (targetRelease != null && targetRelease.apkDownloadUrl != null) {
             Spacer(modifier = Modifier.height(18.dp))
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.surface)
-                    .border(hairline, colors.foreground.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colors.card)
+                    .border(
+                        hairline,
+                        if (isUpdateAvailable) colors.accentCyan.copy(alpha = 0.55f) else colors.cardBorder,
+                        RoundedCornerShape(16.dp)
+                    )
                     .padding(16.dp)
             ) {
                 Row(
@@ -210,21 +250,24 @@ fun UpdateScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = available.title,
-                        style = JoyaTextStyles.rowTitle,
-                        color = colors.foreground
+                        text = targetRelease.title,
+                        style = JoyaTextStyles.rowTitle.copy(fontWeight = FontWeight.Bold),
+                        color = colors.foreground,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp)
                     )
-                    Text(
-                        text = AppUpdaterPolicy.formatFileSize(available.apkSizeBytes),
-                        style = JoyaTextStyles.rowValue,
-                        color = colors.secondary
-                    )
+                    if (targetRelease.apkSizeBytes > 0L) {
+                        Text(
+                            text = AppUpdaterPolicy.formatFileSize(targetRelease.apkSizeBytes),
+                            style = JoyaTextStyles.rowValue,
+                            color = colors.accentCyan
+                        )
+                    }
                 }
 
-                if (available.releaseNotes.isNotBlank()) {
+                if (targetRelease.releaseNotes.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = available.releaseNotes.take(400),
+                        text = targetRelease.releaseNotes.take(400),
                         style = JoyaTextStyles.bodyLight,
                         color = colors.secondary
                     )
@@ -246,7 +289,7 @@ fun UpdateScreen(
                             modifier = Modifier
                                 .fillMaxWidth(ratio)
                                 .fillMaxHeight()
-                                .background(colors.foreground)
+                                .background(Brush.horizontalGradient(listOf(colors.accentCyan, colors.accentPurple)))
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
@@ -258,13 +301,23 @@ fun UpdateScreen(
                     )
                 }
 
+                if (errorMessage != null) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = errorMessage!!,
+                        style = JoyaTextStyles.bodyLight.copy(fontSize = 11.5.sp),
+                        color = colors.accentDanger
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(14.dp))
 
                 val actionLabel = when {
                     !canInstall -> permMissingLabel
                     downloadedApk != null -> stringResource(R.string.update_install_now)
                     isDownloading -> stringResource(R.string.update_downloading)
-                    else -> stringResource(R.string.update_download_install)
+                    isUpdateAvailable -> stringResource(R.string.update_download_install)
+                    else -> stringResource(R.string.update_reinstall_latest)
                 }
 
                 Box(
@@ -272,7 +325,10 @@ fun UpdateScreen(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(999.dp))
-                        .background(if (isDownloading) colors.divider else colors.foreground)
+                        .background(
+                            if (isDownloading) Brush.linearGradient(listOf(colors.divider, colors.divider))
+                            else Brush.linearGradient(listOf(colors.accentCyan, colors.accentPurple))
+                        )
                         .clickable(
                             enabled = !isDownloading,
                             interactionSource = remember { MutableInteractionSource() },
@@ -281,26 +337,26 @@ fun UpdateScreen(
                         ) {
                             errorMessage = null
                             if (!canInstall) {
-                                updater.openInstallPermissionSettings()
+                                updater.openInstallPermissionSettings(context)
                                 return@clickable
                             }
                             val readyApk = downloadedApk
                             if (readyApk != null && readyApk.exists()) {
-                                updater.launchApkInstaller(readyApk)
+                                updater.launchApkInstaller(readyApk, context)
                                     .onFailure { errorMessage = it.message ?: "Installer error" }
                             } else {
                                 scope.launch {
                                     isDownloading = true
                                     downloadedBytes = 0L
-                                    totalBytes = available.apkSizeBytes
-                                    val result = updater.downloadApk(available) { dl, total ->
+                                    totalBytes = targetRelease.apkSizeBytes
+                                    val result = updater.downloadApk(targetRelease) { dl, total ->
                                         downloadedBytes = dl
                                         if (total > 0L) totalBytes = total
                                     }
                                     isDownloading = false
                                     result.onSuccess { apkFile ->
                                         downloadedApk = apkFile
-                                        updater.launchApkInstaller(apkFile)
+                                        updater.launchApkInstaller(apkFile, context)
                                             .onFailure { errorMessage = it.message ?: "Installer error" }
                                     }.onFailure { err ->
                                         errorMessage = err.message ?: "Download failed"
@@ -313,8 +369,8 @@ fun UpdateScreen(
                 ) {
                     Text(
                         text = actionLabel,
-                        style = JoyaTextStyles.actionLink.copy(fontSize = 11.sp, letterSpacing = 1.4.sp),
-                        color = colors.background
+                        style = JoyaTextStyles.actionLink.copy(fontSize = 11.5.sp, fontWeight = FontWeight.Bold),
+                        color = Color(0xFF040711)
                     )
                 }
             }
@@ -334,18 +390,7 @@ fun UpdateScreen(
                     indication = null,
                     role = Role.Button
                 ) {
-                    scope.launch {
-                        isChecking = true
-                        errorMessage = null
-                        downloadedApk = null
-                        val result = updater.checkLatestRelease(installedVersion)
-                        checkResult = result
-                        if (result is UpdateCheckResult.Error) {
-                            errorMessage = result.message
-                        }
-                        onRecordCheck(System.currentTimeMillis())
-                        isChecking = false
-                    }
+                    scope.launch { runCheck() }
                 }
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             contentAlignment = Alignment.Center
@@ -363,13 +408,10 @@ fun UpdateScreen(
 private fun UpdateInfoRow(
     label: String,
     value: String,
-    valueColor: androidx.compose.ui.graphics.Color = LocalJoyaColors.current.secondary,
+    valueColor: Color = LocalJoyaColors.current.secondary,
     onClick: (() -> Unit)? = null
 ) {
     val colors = LocalJoyaColors.current
-    val baseModifier = Modifier
-        .fillMaxWidth()
-        .padding(vertical = 14.dp)
     val rowModifier = if (onClick != null) {
         Modifier
             .fillMaxWidth()
@@ -381,7 +423,9 @@ private fun UpdateInfoRow(
             )
             .padding(vertical = 14.dp)
     } else {
-        baseModifier
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 14.dp)
     }
     Row(
         modifier = rowModifier,
@@ -391,12 +435,17 @@ private fun UpdateInfoRow(
         Text(
             text = label,
             style = JoyaTextStyles.rowTitle,
-            color = colors.foreground
+            color = colors.foreground,
+            modifier = Modifier.padding(end = 12.dp)
         )
         Text(
             text = value,
             style = JoyaTextStyles.rowValue,
-            color = valueColor
+            color = valueColor,
+            textAlign = TextAlign.End,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
         )
     }
 }

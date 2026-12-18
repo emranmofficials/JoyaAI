@@ -15,7 +15,50 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+
+/**
+ * Shared background GitHub Releases checker used both by periodic Android [JobScheduler]
+ * and throttled app-startup checks so users receive update push alerts promptly without waiting 12h.
+ */
+object UpdateCheckRunner {
+    suspend fun checkAndNotifyIfAvailable(appContext: Context): Boolean {
+        val prefs = JoyaPreferences(appContext)
+        if (!prefs.isPushNotificationsEnabled() || !prefs.isUpdateAlertsEnabled()) {
+            return false
+        }
+
+        val updater = GitHubAppUpdater(appContext)
+        val result = updater.checkLatestRelease(BuildConfig.VERSION_NAME)
+        prefs.setLastUpdateCheckMs(System.currentTimeMillis())
+
+        if (result is UpdateCheckResult.UpdateAvailable) {
+            val release = result.release
+            if (NotificationPolicy.shouldTriggerBackgroundUpdateAlert(
+                    remoteTag = release.tagName,
+                    installedVersion = BuildConfig.VERSION_NAME,
+                    lastNotifiedTag = prefs.getLastNotifiedUpdateTag()
+                )
+            ) {
+                prefs.setLastNotifiedUpdateTag(release.tagName)
+                val store = NotificationCenterProvider.get(appContext)
+                JoyaNotificationDispatcher(appContext, store, prefs).dispatchPushWithOutcome(
+                    IncomingPushPayload(
+                        title = "Joya AI ${release.tagName} আপডেট এসেছে",
+                        body = "নতুন ভার্সন ডাউনলোড ও ইনস্টল করতে ট্যাপ করুন।",
+                        source = PushSource.APP_UPDATE,
+                        priority = PushPriority.HIGH,
+                        actionRoute = NotificationPolicy.ACTION_ROUTE_UPDATE,
+                        tag = release.tagName
+                    )
+                )
+            }
+            return true
+        }
+        return result !is UpdateCheckResult.Error
+    }
+}
 
 /**
  * Periodic Android [JobService] checking GitHub Releases (`emranmofficials/JoyaAI`)
@@ -28,48 +71,13 @@ class UpdateCheckJobService : JobService() {
 
     override fun onStartJob(params: JobParameters?): Boolean {
         val appContext = applicationContext
-        val prefs = JoyaPreferences(appContext)
-        if (!prefs.isPushNotificationsEnabled() || !prefs.isUpdateAlertsEnabled()) {
-            jobFinished(params, false)
-            return false
-        }
-
         jobHandle = serviceScope.launch {
-            var needsReschedule = false
-            runCatching {
-                val updater = GitHubAppUpdater(appContext)
-                val result = updater.checkLatestRelease(BuildConfig.VERSION_NAME)
-                prefs.setLastUpdateCheckMs(System.currentTimeMillis())
-
-                if (result is UpdateCheckResult.UpdateAvailable) {
-                    val release = result.release
-                    if (NotificationPolicy.shouldTriggerBackgroundUpdateAlert(
-                            remoteTag = release.tagName,
-                            installedVersion = BuildConfig.VERSION_NAME,
-                            lastNotifiedTag = prefs.getLastNotifiedUpdateTag()
-                        )
-                    ) {
-                        prefs.setLastNotifiedUpdateTag(release.tagName)
-                        val store = NotificationCenterProvider.get(appContext)
-                        JoyaNotificationDispatcher(appContext, store, prefs).dispatchPush(
-                            IncomingPushPayload(
-                                title = "Joya AI ${release.tagName} আপডেট এসেছে",
-                                body = "নতুন ভার্সন ডাউনলোড ও ইনস্টল করতে ট্যাপ করুন।",
-                                source = PushSource.APP_UPDATE,
-                                priority = PushPriority.HIGH,
-                                actionRoute = NotificationPolicy.ACTION_ROUTE_UPDATE,
-                                tag = release.tagName
-                            )
-                        )
-                    }
-                } else if (result is UpdateCheckResult.Error) {
-                    needsReschedule = true
-                }
+            val ok = runCatching {
+                UpdateCheckRunner.checkAndNotifyIfAvailable(appContext)
             }.onFailure { err ->
                 AppLogger.w("UpdateJob", "Background update check failed: ${err.message}")
-                needsReschedule = true
-            }
-            jobFinished(params, needsReschedule)
+            }.getOrDefault(false)
+            jobFinished(params, !ok)
         }
         return true
     }
@@ -77,6 +85,11 @@ class UpdateCheckJobService : JobService() {
     override fun onStopJob(params: JobParameters?): Boolean {
         jobHandle?.cancel()
         return true
+    }
+
+    override fun onDestroy() {
+        serviceScope.cancel()
+        super.onDestroy()
     }
 }
 

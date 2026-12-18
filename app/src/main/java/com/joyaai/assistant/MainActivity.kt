@@ -107,6 +107,9 @@ class MainActivity : ComponentActivity() {
                     onConsumePendingNotificationRoute = { pendingNotificationRoute.value = null },
                     onSyncNotificationJobs = { controller.syncNotificationJobs() },
                     onSendTestPush = { controller.sendTestPushNotification() },
+                    onScheduleQuickReminder = { msg, delaySec ->
+                        controller.scheduleQuickReminder(msg, delaySec)
+                    },
                     onMarkBatteryPromptShown = {
                         controller.preferences.setBatteryPromptShown(true)
                     }

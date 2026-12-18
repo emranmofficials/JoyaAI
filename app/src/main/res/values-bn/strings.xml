@@ -159,6 +159,7 @@
     <string name="update_up_to_date">আপনার অ্যাপটি সর্বশেষ ভার্সনে আছে</string>
     <string name="update_available_badge">নতুন আপডেট পাওয়া গেছে</string>
     <string name="update_download_install">ডাউনলোড ও ইনস্টল করুন</string>
+    <string name="update_reinstall_latest">সর্বশেষ APK রি-ইনস্টল করুন</string>
     <string name="update_install_now">ডাউনলোড করা APK ইনস্টল করুন</string>
     <string name="update_downloading">আপডেট ডাউনলোড হচ্ছে…</string>
 
@@ -194,6 +195,9 @@
     <string name="notif_mark_all_read">সব পড়া হয়েছে</string>
     <string name="notif_clear_all">সব মুছুন</string>
     <string name="notif_test_push_btn">টেস্ট পুশ পাঠান</string>
+    <string name="notif_quick_reminder_btn">+৩০ সেঃ টেস্ট রিমাইন্ডার</string>
+    <string name="notif_request_permission_btn">নোটিফিকেশন অনুমতি দিন</string>
+    <string name="notif_permission_needed_toast">ইনবক্সে সেভ হয়েছে, তবে অ্যান্ড্রয়েড নোটিফিকেশন পারমিশন বন্ধ থাকায় ট্রেতে দেখায়নি। অনুগ্রহ করে অনুমতি দিন।</string>
     <string name="notif_test_sent_msg">টেস্ট পুশ নোটিফিকেশন সিস্টেম ট্রে ও ইনবক্সে পাঠানো হয়েছে।</string>
     <string name="notif_empty_title">এখনও কোনো নোটিফিকেশন নেই</string>
     <string name="notif_empty_body">জয়াকে কোনো রিমাইন্ডার সেট করতে বলুন অথবা টেস্ট পুশ পাঠান বাটনে চাপ দিয়ে পরীক্ষা করুন।</string>

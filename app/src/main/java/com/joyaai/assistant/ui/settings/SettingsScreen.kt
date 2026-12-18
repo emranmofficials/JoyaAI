@@ -76,6 +76,7 @@ import com.joyaai.assistant.data.DiagnosticsReport
 import com.joyaai.assistant.data.JoyaPreferences
 import com.joyaai.assistant.data.JoyaSettingsState
 import com.joyaai.assistant.data.MemoryStore
+import com.joyaai.assistant.notifications.PushDispatchOutcome
 import android.Manifest
 import androidx.core.content.ContextCompat
 import com.joyaai.assistant.service.JoyaAccessibilityService
@@ -125,7 +126,7 @@ fun SettingsScreen(
     onResumeWakeAfterEnroll: () -> Unit = {},
     onSpeakerProfileChanged: () -> Unit = {},
     onSyncNotificationJobs: () -> Unit = {},
-    onSendTestPush: () -> Unit = {},
+    onSendTestPush: () -> PushDispatchOutcome? = { null },
     externalSubScreenRoute: String? = null,
     onConsumeExternalSubScreenRoute: () -> Unit = {},
     modifier: Modifier = Modifier

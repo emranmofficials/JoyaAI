@@ -25,8 +25,11 @@ object AppUpdaterPolicy {
     const val GITHUB_REPO = "JoyaAI"
     const val LATEST_RELEASE_API_URL =
         "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO/releases/latest"
+    const val LATEST_RELEASE_WEB_URL =
+        "https://github.com/$GITHUB_OWNER/$GITHUB_REPO/releases/latest"
     const val RELEASES_PAGE_URL =
         "https://github.com/$GITHUB_OWNER/$GITHUB_REPO/releases"
+    const val DEFAULT_APK_ASSET_NAME = "Jaya-debug.apk"
 
     private val VERSION_EXTRACT_REGEX = Regex("""(\d+(?:\.\d+)*)""")
 
@@ -57,6 +60,43 @@ object AppUpdaterPolicy {
             normalized.startsWith("https://api.github.com/") ||
             normalized.startsWith("https://objects.githubusercontent.com/") ||
             normalized.startsWith("https://release-assets.githubusercontent.com/")
+    }
+
+    /**
+     * Parses fallback release info from a GitHub web redirect URL (`.../releases/tag/v1.4.6`),
+     * bypassing GitHub REST API unauthenticated rate limits (`HTTP 403`).
+     */
+    fun parseReleaseFromTagUrl(tagUrl: String?): GitHubReleaseInfo? {
+        val trimmed = tagUrl?.trim().orEmpty()
+        val marker = "/releases/tag/"
+        val idx = trimmed.indexOf(marker)
+        if (idx < 0) return null
+        val tag = trimmed.substring(idx + marker.length)
+            .substringBefore('?')
+            .substringBefore('#')
+            .trim()
+        if (tag.isEmpty()) return null
+        val ver = normalizeVersionString(tag)
+        if (ver == "0.0.0") return null
+        return GitHubReleaseInfo(
+            tagName = tag,
+            versionName = ver,
+            title = "Joya AI $tag",
+            releaseNotes = "",
+            publishedAt = "",
+            htmlUrl = trimmed,
+            apkAssetName = DEFAULT_APK_ASSET_NAME,
+            apkDownloadUrl = "https://github.com/$GITHUB_OWNER/$GITHUB_REPO/releases/download/$tag/$DEFAULT_APK_ASSET_NAME",
+            apkSizeBytes = 0L
+        )
+    }
+
+    fun isValidApkMagicHeader(header: ByteArray?): Boolean {
+        if (header == null || header.size < 4) return false
+        return header[0] == 0x50.toByte() &&
+            header[1] == 0x4B.toByte() &&
+            header[2] == 0x03.toByte() &&
+            header[3] == 0x04.toByte()
     }
 
     fun parseGitHubReleaseJson(jsonText: String): GitHubReleaseInfo? {

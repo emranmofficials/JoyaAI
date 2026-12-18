@@ -1,5 +1,13 @@
 package com.joyaai.assistant.ui.notifications
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -9,6 +17,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,16 +32,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -40,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.joyaai.assistant.R
 import com.joyaai.assistant.notifications.NotificationPolicy
 import com.joyaai.assistant.notifications.PushNotificationItem
@@ -65,10 +81,44 @@ fun NotificationCenterSheet(
     onMarkAllRead: () -> Unit,
     onClearAll: () -> Unit,
     onSendTestPush: () -> Unit,
+    onScheduleQuickReminder: () -> Unit = {},
     onOpenNotificationSettings: () -> Unit
 ) {
     val colors = LocalJoyaColors.current
+    val context = LocalContext.current
     val hairline = with(LocalDensity.current) { 1.toDp() }
+
+    fun hasPostNotificationPermission(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+    }
+
+    var osPermissionGranted by remember { mutableStateOf(hasPostNotificationPermission()) }
+    LaunchedEffect(visible) {
+        if (visible) {
+            osPermissionGranted = hasPostNotificationPermission()
+        }
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val effective = granted || hasPostNotificationPermission()
+        osPermissionGranted = effective
+        if (!effective) {
+            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            runCatching { context.startActivity(intent) }.onFailure {
+                val fallback = Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:${context.packageName}")
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(fallback) }
+            }
+        }
+    }
 
     AnimatedVisibility(
         visible = visible,
@@ -190,11 +240,24 @@ fun NotificationCenterSheet(
                         }
                     }
 
-                    // Quick Action Strip: Mark All Read / Clear All / Test Push
+                    // Quick Action Strip: Permission (if needed) / Mark All Read / Clear All / Reminder / Test Push
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        if (!osPermissionGranted) {
+                            ActionChipPill(
+                                label = stringResource(R.string.notif_request_permission_btn),
+                                accent = colors.accentCyan,
+                                onClick = {
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    }
+                                }
+                            )
+                        }
                         if (unreadCount > 0) {
                             ActionChipPill(
                                 label = stringResource(R.string.notif_mark_all_read),
@@ -209,7 +272,11 @@ fun NotificationCenterSheet(
                                 onClick = onClearAll
                             )
                         }
-                        Spacer(modifier = Modifier.weight(1f))
+                        ActionChipPill(
+                            label = stringResource(R.string.notif_quick_reminder_btn),
+                            accent = colors.accentEmerald,
+                            onClick = onScheduleQuickReminder
+                        )
                         ActionChipPill(
                             label = stringResource(R.string.notif_test_push_btn),
                             accent = colors.accentPurple,

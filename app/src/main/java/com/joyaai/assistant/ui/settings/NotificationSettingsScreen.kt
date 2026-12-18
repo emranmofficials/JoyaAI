@@ -6,6 +6,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,6 +53,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.joyaai.assistant.R
 import com.joyaai.assistant.data.JoyaSettingsState
+import com.joyaai.assistant.notifications.PushDispatchOutcome
 import com.joyaai.assistant.ui.theme.JoyaTextStyles
 import com.joyaai.assistant.ui.theme.LocalJoyaColors
 
@@ -66,7 +69,7 @@ fun NotificationSettingsScreen(
     onTogglePushNotifications: (Boolean) -> Unit,
     onToggleUpdateAlerts: (Boolean) -> Unit,
     onToggleSound: (Boolean) -> Unit,
-    onSendTestPush: () -> Unit,
+    onSendTestPush: () -> PushDispatchOutcome?,
     onBack: () -> Unit
 ) {
     val colors = LocalJoyaColors.current
@@ -81,7 +84,33 @@ fun NotificationSettingsScreen(
     }
 
     var osPermissionGranted by remember { mutableStateOf(checkOsPermission()) }
-    var testSentBanner by remember { mutableStateOf(false) }
+    var testFeedback by remember { mutableStateOf<Pair<Boolean, Int>?>(null) }
+
+    val openSystemNotificationSettings = remember(context) {
+        {
+            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            runCatching { context.startActivity(intent) }.onFailure {
+                val fallback = Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:${context.packageName}")
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(fallback) }
+            }
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val effective = granted || checkOsPermission()
+        osPermissionGranted = effective
+        if (!effective) {
+            openSystemNotificationSettings()
+        }
+    }
 
     DisposableEffect(lifecycleOwner) {
         val obs = LifecycleEventObserver { _, event ->
@@ -144,16 +173,10 @@ fun NotificationSettingsScreen(
                         indication = null,
                         role = Role.Button
                     ) {
-                        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                        runCatching { context.startActivity(intent) }.onFailure {
-                            val fallback = Intent(
-                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                Uri.parse("package:${context.packageName}")
-                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            runCatching { context.startActivity(fallback) }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            openSystemNotificationSettings()
                         }
                     }
                     .padding(vertical = 14.dp),
@@ -235,8 +258,14 @@ fun NotificationSettingsScreen(
                     indication = null,
                     role = Role.Button
                 ) {
-                    onSendTestPush()
-                    testSentBanner = true
+                    val outcome = onSendTestPush()
+                    val posted = outcome?.postedToTray ?: true
+                    testFeedback = posted to if (posted) {
+                        R.string.notif_test_sent_msg
+                    } else {
+                        R.string.notif_permission_needed_toast
+                    }
+                    osPermissionGranted = checkOsPermission()
                 }
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             contentAlignment = Alignment.Center
@@ -248,11 +277,11 @@ fun NotificationSettingsScreen(
             )
         }
 
-        if (testSentBanner) {
+        testFeedback?.let { (posted, msgRes) ->
             Text(
-                text = stringResource(R.string.notif_test_sent_msg),
+                text = stringResource(msgRes),
                 style = JoyaTextStyles.bodyLight.copy(fontSize = 12.sp),
-                color = colors.accentEmerald
+                color = if (posted) colors.accentEmerald else colors.accentCyan
             )
         }
     }

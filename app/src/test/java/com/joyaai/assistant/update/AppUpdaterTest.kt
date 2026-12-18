@@ -91,4 +91,29 @@ class AppUpdaterTest {
         assertEquals("Unknown size", AppUpdaterPolicy.formatFileSize(0L))
         assertEquals("1.0 MB", AppUpdaterPolicy.formatFileSize(1024L * 1024L))
     }
+
+    @Test
+    fun parseReleaseFromTagUrl_extractsTagAndDownloadUrl() {
+        val parsed = AppUpdaterPolicy.parseReleaseFromTagUrl(
+            "https://github.com/emranmofficials/JoyaAI/releases/tag/v1.4.6"
+        )
+        assertNotNull(parsed)
+        assertEquals("v1.4.6", parsed!!.tagName)
+        assertEquals("1.4.6", parsed.versionName)
+        assertEquals("Jaya-debug.apk", parsed.apkAssetName)
+        assertEquals(
+            "https://github.com/emranmofficials/JoyaAI/releases/download/v1.4.6/Jaya-debug.apk",
+            parsed.apkDownloadUrl
+        )
+        assertNull(AppUpdaterPolicy.parseReleaseFromTagUrl("https://github.com/emranmofficials/JoyaAI/releases"))
+        assertNull(AppUpdaterPolicy.parseReleaseFromTagUrl(null))
+    }
+
+    @Test
+    fun isValidApkMagicHeader_verifiesZipMagicBytes() {
+        assertTrue(AppUpdaterPolicy.isValidApkMagicHeader(byteArrayOf(0x50, 0x4B, 0x03, 0x04, 0x14)))
+        assertFalse(AppUpdaterPolicy.isValidApkMagicHeader(byteArrayOf('<'.code.toByte(), '!'.code.toByte(), 'D'.code.toByte(), 'O'.code.toByte())))
+        assertFalse(AppUpdaterPolicy.isValidApkMagicHeader(byteArrayOf(0x50, 0x4B)))
+        assertFalse(AppUpdaterPolicy.isValidApkMagicHeader(null))
+    }
 }

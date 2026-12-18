@@ -114,7 +114,7 @@ class JoyaForegroundService : Service() {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(contentText)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_joya_notification)
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(openPending)

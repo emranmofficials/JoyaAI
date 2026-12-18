@@ -26,9 +26,11 @@ import com.joyaai.assistant.notifications.IncomingPushPayload
 import com.joyaai.assistant.notifications.JoyaNotificationDispatcher
 import com.joyaai.assistant.notifications.NotificationCenterProvider
 import com.joyaai.assistant.notifications.NotificationPolicy
+import com.joyaai.assistant.notifications.PushDispatchOutcome
 import com.joyaai.assistant.notifications.PushPriority
 import com.joyaai.assistant.notifications.PushSource
 import com.joyaai.assistant.notifications.ReminderScheduler
+import com.joyaai.assistant.notifications.UpdateCheckRunner
 import com.joyaai.assistant.notifications.UpdateJobScheduler
 import com.joyaai.assistant.tools.TerminalBackend
 import com.joyaai.assistant.ui.orb.GeminiConnectionState
@@ -137,6 +139,7 @@ class JoyaController private constructor(context: Context) {
     private val sleepStateMachine = SleepModeStateMachine()
     private var errorClearJob: Job? = null
     private var wakeRecoveryJob: Job? = null
+    private var updatePushCheckJob: Job? = null
     private var liveSession: LiveVoiceSession? = null
     private var wakeEngine: WakeWordEngine? = null
 
@@ -205,13 +208,22 @@ class JoyaController private constructor(context: Context) {
         reminderScheduler.reschedulePersistedReminders()
         if (preferences.isPushNotificationsEnabled() && preferences.isUpdateAlertsEnabled()) {
             UpdateJobScheduler.schedulePeriodicChecks(appContext)
+            val nowMs = System.currentTimeMillis()
+            val lastCheck = preferences.getLastUpdateCheckMs()
+            if (updatePushCheckJob?.isActive != true &&
+                (lastCheck == 0L || nowMs - lastCheck >= STARTUP_UPDATE_CHECK_INTERVAL_MS)
+            ) {
+                updatePushCheckJob = scope.launch(Dispatchers.IO) {
+                    runCatching { UpdateCheckRunner.checkAndNotifyIfAvailable(appContext) }
+                }
+            }
         } else {
             UpdateJobScheduler.cancelPeriodicChecks(appContext)
         }
     }
 
-    fun sendTestPushNotification() {
-        notificationDispatcher.dispatchPush(
+    fun sendTestPushNotification(): PushDispatchOutcome {
+        return notificationDispatcher.dispatchPushWithOutcome(
             IncomingPushPayload(
                 title = "Joya AI পুশ টেস্ট সফল",
                 body = "আপনার ডিভাইসে ব্যাকগ্রাউন্ড রিমাইন্ডার, আপডেট অ্যালার্ট ও পুশ নোটিফিকেশন সক্রিয় আছে।",
@@ -220,6 +232,10 @@ class JoyaController private constructor(context: Context) {
                 actionRoute = NotificationPolicy.ACTION_ROUTE_NOTIFICATIONS
             )
         )
+    }
+
+    fun scheduleQuickReminder(message: String, delaySeconds: Long) {
+        reminderScheduler.scheduleReminder(message = message, delaySeconds = delaySeconds)
     }
 
     fun toggleLiveSession() {
@@ -862,6 +878,8 @@ class JoyaController private constructor(context: Context) {
     }
 
     companion object {
+        private const val STARTUP_UPDATE_CHECK_INTERVAL_MS = 60L * 60L * 1_000L
+
         @Volatile
         private var instance: JoyaController? = null
 

@@ -159,6 +159,7 @@
     <string name="update_up_to_date">You are running the latest version</string>
     <string name="update_available_badge">Update available</string>
     <string name="update_download_install">Download &amp; Install APK</string>
+    <string name="update_reinstall_latest">Reinstall Latest APK</string>
     <string name="update_install_now">Install Downloaded APK</string>
     <string name="update_downloading">Downloading update…</string>
 
@@ -194,6 +195,9 @@
     <string name="notif_mark_all_read">Mark all read</string>
     <string name="notif_clear_all">Clear all</string>
     <string name="notif_test_push_btn">Send Test Push</string>
+    <string name="notif_quick_reminder_btn">+30s Test Reminder</string>
+    <string name="notif_request_permission_btn">Allow Notification Permission</string>
+    <string name="notif_permission_needed_toast">Saved to inbox, but Android notification permission is blocked. Enable it to show in status tray.</string>
     <string name="notif_test_sent_msg">Test push notification dispatched to tray and inbox.</string>
     <string name="notif_empty_title">No notifications yet</string>
     <string name="notif_empty_body">Ask Joya to remind you later or tap Send Test Push to verify device notifications.</string>

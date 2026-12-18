@@ -47,6 +47,7 @@ import com.joyaai.assistant.data.JoyaSettingsState
 import com.joyaai.assistant.data.MemoryStore
 import com.joyaai.assistant.notifications.NotificationCenterStore
 import com.joyaai.assistant.notifications.NotificationPolicy
+import com.joyaai.assistant.notifications.PushDispatchOutcome
 import com.joyaai.assistant.service.CameraDirective
 import com.joyaai.assistant.service.JoyaUiStatus
 import com.joyaai.assistant.ui.browser.BrowserScreen
@@ -100,7 +101,8 @@ fun JoyaNavigation(
     pendingNotificationRoute: String? = null,
     onConsumePendingNotificationRoute: () -> Unit = {},
     onSyncNotificationJobs: () -> Unit = {},
-    onSendTestPush: () -> Unit = {},
+    onSendTestPush: () -> PushDispatchOutcome? = { null },
+    onScheduleQuickReminder: (message: String, delaySeconds: Long) -> Unit = { _, _ -> },
     onMarkBatteryPromptShown: () -> Unit
 ) {
     val colors = LocalJoyaColors.current
@@ -378,11 +380,26 @@ fun JoyaNavigation(
         onMarkAllRead = { notificationStore?.markAllRead() },
         onClearAll = { notificationStore?.clearAllNotifications() },
         onSendTestPush = {
-            onSendTestPush()
+            val outcome = onSendTestPush()
+            snackbarScope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                val msg = if (outcome == null || outcome.postedToTray) {
+                    context.getString(R.string.notif_test_sent_msg)
+                } else {
+                    context.getString(R.string.notif_permission_needed_toast)
+                }
+                snackbarHostState.showSnackbar(
+                    message = msg,
+                    duration = SnackbarDuration.Short
+                )
+            }
+        },
+        onScheduleQuickReminder = {
+            onScheduleQuickReminder("জয়ার ৩০ সেকেন্ডের রিমাইন্ডার টেস্ট — পুশ সিস্টেম সচল আছে!", 30L)
             snackbarScope.launch {
                 snackbarHostState.currentSnackbarData?.dismiss()
                 snackbarHostState.showSnackbar(
-                    message = context.getString(R.string.notif_test_sent_msg),
+                    message = "৩০ সেকেন্ড পর রিমাইন্ডার পুশ পাঠানো হবে",
                     duration = SnackbarDuration.Short
                 )
             }
