@@ -32,11 +32,11 @@ val resolvedVersionName =
     "${1 + (resolvedVersionCode / 100)}.${(resolvedVersionCode / 10) % 10}.${resolvedVersionCode % 10}"
 
 android {
-    namespace = "com.joyaai.assistant"
+    namespace = "com.aponai.assistant"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.joyaai.assistant"
+        applicationId = "com.aponai.assistant"
         minSdk = 26
         targetSdk = 34
         versionCode = resolvedVersionCode

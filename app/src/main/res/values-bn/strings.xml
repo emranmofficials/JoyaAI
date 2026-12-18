@@ -1,12 +1,12 @@
 <resources>
-    <string name="app_name">জয়া</string>
-    <string name="accessibility_service_description">ফোনের কাজ করার জন্য জয়াকে স্ক্রিনের উপাদান পড়তে এবং ট্যাপ, টাইপ, স্ক্রল ও নেভিগেশন করতে অনুমতি দেয়।</string>
+    <string name="app_name">আপন</string>
+    <string name="accessibility_service_description">ফোনের কাজ করার জন্য আপনকে স্ক্রিনের উপাদান পড়তে এবং ট্যাপ, টাইপ, স্ক্রল ও নেভিগেশন করতে অনুমতি দেয়।</string>
 
     <!-- Global Header -->
-    <string name="header_app_name">Joya AI</string>
+    <string name="header_app_name">Apon AI</string>
     <string name="header_subtitle">আপনার এআই সঙ্গী</string>
-    <string name="header_badge">জয়া</string>
-    <string name="header_logo_cd">জয়া এআই লোগো</string>
+    <string name="header_badge">আপন</string>
+    <string name="header_logo_cd">আপন এআই লোগো</string>
     <string name="notifications_bell_cd">নোটিফিকেশন</string>
 
     <!-- Bottom Navigation -->
@@ -16,7 +16,7 @@
     <string name="tab_settings">সেটিংস</string>
 
     <!-- Camera Vision -->
-    <string name="camera_vision_title">জয়া ভিশন</string>
+    <string name="camera_vision_title">আপন ভিশন</string>
     <string name="camera_mode_vision">ভিশন</string>
     <string name="camera_mode_translate">অনুবাদ</string>
     <string name="camera_mode_document">ডকুমেন্ট</string>
@@ -26,16 +26,16 @@
     <string name="camera_flip_btn">ফ্লিপ</string>
     <string name="camera_flash_btn">ফ্ল্যাশ</string>
     <string name="camera_grid_cd">গ্রিড অন/অফ</string>
-    <string name="camera_ask_hint">ছবি বা দৃশ্য নিয়ে জয়াকে প্রশ্ন করুন…</string>
+    <string name="camera_ask_hint">ছবি বা দৃশ্য নিয়ে আপনকে প্রশ্ন করুন…</string>
     <string name="camera_preview_title">ক্যাপচার প্রস্তুত</string>
     <string name="camera_preview_subtitle">পাঠানোর আগে ছবি সম্পর্কে নিজের প্রশ্ন লিখুন বা বদলান</string>
     <string name="camera_retake_btn">আবার তুলুন</string>
-    <string name="camera_send_btn">জয়াকে পাঠান</string>
+    <string name="camera_send_btn">আপনকে পাঠান</string>
     <string name="camera_captured_prompt_vision">এই ছবিটি ভালোভাবে বিশ্লেষণ করে বাংলায় সহজভাবে বুঝিয়ে বলো।</string>
     <string name="camera_captured_prompt_ocr">এই ছবির সমস্ত লেখা নির্ভুলভাবে পড়ে টেক্সট আকারে দাও।</string>
     <string name="camera_captured_prompt_translate">এই ছবির লেখাটি পড়ে সহজ ও সাবলীল বাংলায় অনুবাদ করে দাও।</string>
-    <string name="camera_permission_title">জয়ার চোখের জন্য ক্যামেরা প্রয়োজন</string>
-    <string name="camera_permission_body">লাইভ ভিডিওতে জয়া যেন সামনে সব দেখতে পায় এবং ছবি তুলে উত্তর দিতে পারে, তার জন্য ক্যামেরা পারমিশন দিন।</string>
+    <string name="camera_permission_title">আপনের চোখের জন্য ক্যামেরা প্রয়োজন</string>
+    <string name="camera_permission_body">লাইভ ভিডিওতে আপন যেন সামনে সব দেখতে পায় এবং ছবি তুলে উত্তর দিতে পারে, তার জন্য ক্যামেরা পারমিশন দিন।</string>
     <string name="camera_grant_btn">ক্যামেরা চালু করুন</string>
     <string name="camera_eyes_on">লাইভ চোখ চালু</string>
     <string name="camera_eyes_off">লাইভ চোখ</string>
@@ -44,7 +44,7 @@
     <string name="browser_url_hint">গুগল সার্চ বা ওয়েব ঠিকানা লিখুন…</string>
     <string name="browser_summarize_btn">পেজ সারাংশ</string>
     <string name="browser_translate_btn">বাংলায় অনুবাদ</string>
-    <string name="browser_speak_btn">জয়াকে শোনাও</string>
+    <string name="browser_speak_btn">আপনকে শোনাও</string>
     <string name="browser_back_cd">পেছনে যান</string>
     <string name="browser_forward_cd">সামনে যান</string>
     <string name="browser_home_cd">স্টার্ট পেজ</string>
@@ -64,7 +64,7 @@
     <string name="hud_muted">মিউটেড</string>
     <string name="hud_sleep_action">ঘুমাও</string>
     <string name="hud_mic_muted_hint">মাইক মিউট আছে · কথা বলতে আনমিউট করুন</string>
-    <string name="hud_sleeping_hint">ঠিক আছে, আমি এখন ঘুমাচ্ছি · \"Hey Joya\" বলুন</string>
+    <string name="hud_sleeping_hint">ঠিক আছে, আমি এখন ঘুমাচ্ছি · \"Hey Apon\" বলুন</string>
     <string name="hud_screen_reading_active">স্ক্রিন পড়া চালু আছে</string>
     <string name="hud_battery_prompt">ব্যাকগ্রাউন্ড ওয়েক ওয়ার্ড নিরবচ্ছিন্ন রাখতে ব্যাটারি অপ্টিমাইজেশন বন্ধ রাখুন।</string>
     <string name="action_later">পরে</string>
@@ -78,14 +78,14 @@
     <string name="action_refresh">রিফ্রেশ</string>
 
     <!-- Chat -->
-    <string name="chat_message_hint">জয়াকে মেসেজ লিখুন</string>
+    <string name="chat_message_hint">আপনকে মেসেজ লিখুন</string>
     <string name="chat_terminal_hint">টার্মিনাল কমান্ড লিখুন (যেমন: ls -la, pwd, df -h)…</string>
     <string name="chat_terminal_badge">টার্মিনাল ব্যাকএন্ড</string>
     <string name="chat_terminal_cd">টার্মিনাল মোড টগল</string>
     <string name="chat_empty_title">এখনও কোনো মেসেজ নেই</string>
     <string name="chat_empty_active">ভয়েস সেশন চালু আছে — আপনার কথা ও টেক্সট এখানে লাইভ দেখা যাবে।</string>
     <string name="chat_empty_idle">নিচে টেক্সট, কোড, ডকুমেন্ট বা ছবি পাঠান অথবা মাইক্রোফোন ট্যাবে কথা শুরু করুন।</string>
-    <string name="chat_responding">জয়া উত্তর দিচ্ছে...</string>
+    <string name="chat_responding">আপন উত্তর দিচ্ছে...</string>
     <string name="chat_cta_microphone">মাইক্রোফোন</string>
     <string name="chat_cta_api_key">API Key যোগ করুন</string>
 
@@ -121,7 +121,7 @@
     <string name="memory_adaptive_title">স্বয়ংক্রিয় শেখা (Automatic Learning)</string>
     <string name="memory_adaptive_desc">কথোপকথন থেকে সংবেদনশীল নয় এমন পছন্দ শিখে নেয়; পাসওয়ার্ড বা OTP কখনও সেভ হয় না।</string>
     <string name="memory_search_hint">মেমোরি খুঁজুন...</string>
-    <string name="memory_empty">এখনও কোনো সেভ করা মেমোরি নেই।\nদরকারি তথ্য মনে রাখতে জয়াকে বলুন।</string>
+    <string name="memory_empty">এখনও কোনো সেভ করা মেমোরি নেই।\nদরকারি তথ্য মনে রাখতে আপনকে বলুন।</string>
 
     <!-- Personality Modes -->
     <string name="personality_assistant_title">অ্যাসিস্ট্যান্ট মোড (Assistant)</string>
@@ -134,7 +134,7 @@
 
     <!-- Help & Support -->
     <string name="help_intro_title">ব্যবহার শুরু ও ভয়েস</string>
-    <string name="help_intro_body">Gemini Live ভয়েস কল শুরু করতে মাঝখানের মাইক্রোফোন বাটনে বা Orb-এ ট্যাপ করুন, অথবা Chat ট্যাবে লিখুন। ঘুম থেকে জাগাতে \"Hey Joya\", \"Wake up Joya\", \"জয়া\", বা \"কি খবর জয়া?\" বলুন; কথা থামাতে \"চুপ করো\", আর স্লিপ মোডে যেতে \"ঘুমাও\", \"পরে কথা হবে\" বা \"Go to sleep\" বলুন।</string>
+    <string name="help_intro_body">Gemini Live ভয়েস কল শুরু করতে মাঝখানের মাইক্রোফোন বাটনে বা Orb-এ ট্যাপ করুন, অথবা Chat ট্যাবে লিখুন। ঘুম থেকে জাগাতে \"Hey Apon\", \"Wake up Apon\", \"আপন\", বা \"কি খবর আপন?\" বলুন; কথা থামাতে \"চুপ করো\", আর স্লিপ মোডে যেতে \"ঘুমাও\", \"পরে কথা হবে\" বা \"Go to sleep\" বলুন।</string>
     <string name="help_config_title">API Key, পার্সোনালিটি, মেমোরি ও ভয়েস রিকগনিশন</string>
     <string name="help_config_body">Settings থেকে Gemini API Key যোগ করুন। পার্সোনালিটি মোডে Assistant, Girlfriend বা Friend বেছে নিন। Memory থেকে Automatic Learning চালু/বন্ধ, এডিট ও ডিলিট করুন। অনুমতির তথ্য দেখে Screen Understanding চালু করুন এবং চাইলে Voice Recognition-এ আপনার কণ্ঠস্বর এনরোল করুন।</string>
     <string name="help_tools_title">সমর্থিত টুলস ও স্ক্রিন আন্ডারস্ট্যান্ডিং</string>
@@ -151,7 +151,7 @@
     <string name="update_check_action">আপডেট যাচাই করুন</string>
     <string name="update_checking">যাচাই করা হচ্ছে...</string>
     <string name="update_status_label">অবস্থা</string>
-    <string name="update_status_detail">Joya AI সরাসরি GitHub Releases (emranmofficials/JoyaAI) থেকে নতুন ভার্সন যাচাই করে APK ডাউনলোড ও ইনস্টলার চালু করে।</string>
+    <string name="update_status_detail">Apon AI সরাসরি GitHub Releases (emranmofficials/JoyaAI) থেকে নতুন ভার্সন যাচাই করে APK ডাউনলোড ও ইনস্টলার চালু করে।</string>
     <string name="update_source_label">রিলিজ সোর্স</string>
     <string name="update_install_permission">ইনস্টল অনুমতি</string>
     <string name="update_permission_granted">অনুমোদিত</string>
@@ -166,15 +166,15 @@
     <!-- About & Info -->
     <string name="about_name_row">অ্যাপের নাম</string>
     <string name="about_bengali_name_row">বাংলা নাম</string>
-    <string name="about_bengali_name_val">জয়া</string>
+    <string name="about_bengali_name_val">আপন</string>
     <string name="about_tagline_row">ট্যাগলাইন</string>
     <string name="about_engine_row">AI ইঞ্জিন</string>
     <string name="about_engine_configured">Gemini Live (কনফিগার করা)</string>
     <string name="about_engine_not_configured">Gemini Live (Settings-এ API Key যোগ করুন)</string>
     <string name="about_creator_row">নির্মাতা</string>
     <string name="about_creator_value">Imran Mahmud (ইমরান মাহমুদ)</string>
-    <string name="about_description">Joya AI (জয়া) হলো একটি মনোক্রোম বাংলা-প্রধান ভয়েস ও চ্যাট সঙ্গী যা প্রতিদিনের অ্যান্ড্রয়েড সহায়তা, স্থানীয় পারসিসটেন্ট মেমোরি ও নিরাপদ ডিভাইস কন্ট্রোলের জন্য তৈরি।</string>
-    <string name="about_copyright">© 2026 Imran Mahmud. Joya AI.</string>
+    <string name="about_description">Apon AI (আপন) হলো একটি Emerald &amp; Cyan Glass বাংলা-প্রধান ভয়েস ও চ্যাট সঙ্গী যা প্রতিদিনের অ্যান্ড্রয়েড সহায়তা, স্থানীয় পারসিসটেন্ট মেমোরি ও নিরাপদ ডিভাইস কন্ট্রোলের জন্য তৈরি।</string>
+    <string name="about_copyright">© 2026 Imran Mahmud. Apon AI.</string>
     <string name="memory_clear_title">সব মেমোরি মুছবেন?</string>
     <string name="memory_clear_body">ডিভাইস থেকে সেভ করা সব %1$dটি মেমোরি মুছে ফেলা হবে? এটি আর ফেরানো যাবে না।</string>
     <string name="memory_forget_title">মেমোরি মুছুন</string>
@@ -189,7 +189,7 @@
     <!-- Notifications & Push Center -->
     <string name="settings_notifications">নোটিফিকেশন ও পুশ</string>
     <string name="notif_center_title">নোটিফিকেশন সেন্টার</string>
-    <string name="notif_center_subtitle">রিমাইন্ডার, অ্যাপ আপডেট এবং জয়ার পুশ অ্যালার্ট</string>
+    <string name="notif_center_subtitle">রিমাইন্ডার, অ্যাপ আপডেট এবং আপনের পুশ অ্যালার্ট</string>
     <string name="notif_settings_short">সেটিংস</string>
     <string name="notif_close">বন্ধ</string>
     <string name="notif_mark_all_read">সব পড়া হয়েছে</string>
@@ -200,10 +200,10 @@
     <string name="notif_permission_needed_toast">ইনবক্সে সেভ হয়েছে, তবে অ্যান্ড্রয়েড নোটিফিকেশন পারমিশন বন্ধ থাকায় ট্রেতে দেখায়নি। অনুগ্রহ করে অনুমতি দিন।</string>
     <string name="notif_test_sent_msg">টেস্ট পুশ নোটিফিকেশন সিস্টেম ট্রে ও ইনবক্সে পাঠানো হয়েছে।</string>
     <string name="notif_empty_title">এখনও কোনো নোটিফিকেশন নেই</string>
-    <string name="notif_empty_body">জয়াকে কোনো রিমাইন্ডার সেট করতে বলুন অথবা টেস্ট পুশ পাঠান বাটনে চাপ দিয়ে পরীক্ষা করুন।</string>
+    <string name="notif_empty_body">আপনকে কোনো রিমাইন্ডার সেট করতে বলুন অথবা টেস্ট পুশ পাঠান বাটনে চাপ দিয়ে পরীক্ষা করুন।</string>
     <string name="notif_os_permission">অ্যান্ড্রয়েড পারমিশন</string>
     <string name="notif_master_toggle">পুশ নোটিফিকেশন</string>
-    <string name="notif_master_sub">সিস্টেম নোটিফিকেশন বারে জয়ার পুশ অ্যালার্ট দেখান</string>
+    <string name="notif_master_sub">সিস্টেম নোটিফিকেশন বারে আপনের পুশ অ্যালার্ট দেখান</string>
     <string name="notif_update_alerts_toggle">অটো আপডেট অ্যালার্ট</string>
     <string name="notif_update_alerts_sub">GitHub-এ নতুন ভার্সন এলে স্বয়ংক্রিয়ভাবে পুশ নোটিফিকেশন</string>
     <string name="notif_sound_toggle">সাউন্ড ও ভাইব্রেশন</string>

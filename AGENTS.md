@@ -4,7 +4,7 @@ Instructions and architectural reference for coding agents working in this repos
 
 ## 1. Project Identity
 - **App Name**: Joya AI (জয়া) (`res/values/strings.xml`: `app_name = "Joya AI"`, `res/values-bn/strings.xml`: `app_name = "জয়া"`)
-- **Package / Application ID / Namespace**: `com.joyaai.assistant`
+- **Package / Application ID / Namespace**: `com.aponai.assistant`
 - **Platform**: Native Android (Kotlin + Jetpack Compose)
 - **SDK / Toolchain**: `minSdk = 26`, `targetSdk = 34`, `compileSdk = 35`, JVM Target `17`, AGP `8.7.2`, Kotlin `2.0.20`, Compose BOM `2024.10.00`
 - **Voice Engine**: Gemini Live (`models/gemini-4-live` over `BidiGenerateContent` WebSocket)

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Jaya"
+rootProject.name = "Apon AI"
 include(":app")

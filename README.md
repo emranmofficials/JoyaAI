@@ -1,6 +1,6 @@
 # Joya AI (জয়া) — Voice Assistant (Android)
 
-**Joya AI (জয়া)** (`com.joyaai.assistant`, launcher label `"Joya AI"` / `"জয়া"`) holo ekti native Kotlin + Jetpack Compose Android voice assistant app. Eta kono backend server, Firebase, ba login charai shorashori user-er nijer Gemini API key bebohar kore real-time voice conversation ebong Android phone control kore.
+**Joya AI (জয়া)** (`com.aponai.assistant`, launcher label `"Joya AI"` / `"জয়া"`) holo ekti native Kotlin + Jetpack Compose Android voice assistant app. Eta kono backend server, Firebase, ba login charai shorashori user-er nijer Gemini API key bebohar kore real-time voice conversation ebong Android phone control kore.
 
 ---
 
