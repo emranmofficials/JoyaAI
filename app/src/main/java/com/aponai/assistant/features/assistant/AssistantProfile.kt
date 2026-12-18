@@ -572,6 +572,11 @@ object AssistantProfileValidator {
             (settings?.get(key) as? Boolean) ?: default
 
         val personalMem = boolField("personalMemoryEnabled", true)
+        val conversationMem = boolField("conversationMemoryEnabled", true)
+        val preferenceMem = boolField("preferenceMemoryEnabled", true)
+        val longTermMem = boolField("longTermMemoryEnabled", true)
+        val adaptiveMem = boolField("adaptiveLearningEnabled", true)
+        val anyMemoryLayerEnabled = personalMem || conversationMem || preferenceMem || longTermMem || adaptiveMem
         return AssistantProfile(
             assistantId = AssistantIds.DEFAULT_ASSISTANT_ID,
             assistantName = name,
@@ -630,12 +635,12 @@ object AssistantProfileValidator {
                     ?: AppThemeStyle.DEFAULT.storageKey
             ),
             memory = AssistantMemoryPreference(
-                enabled = personalMem,
+                enabled = anyMemoryLayerEnabled,
                 personalEnabled = personalMem,
-                conversationEnabled = boolField("conversationMemoryEnabled", true),
-                preferenceEnabled = boolField("preferenceMemoryEnabled", true),
-                longTermEnabled = boolField("longTermMemoryEnabled", true),
-                adaptiveLearningEnabled = boolField("adaptiveLearningEnabled", true)
+                conversationEnabled = conversationMem,
+                preferenceEnabled = preferenceMem,
+                longTermEnabled = longTermMem,
+                adaptiveLearningEnabled = adaptiveMem
             ),
             version = ((main["version"] as? Number)?.toInt() ?: 1).coerceAtLeast(1),
             createdAtMs = extractTimestampMs(main["createdAt"]) ?: 0L,

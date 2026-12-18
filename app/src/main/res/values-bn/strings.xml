@@ -335,6 +335,9 @@
     <string name="assistant_memory_preference_label">পছন্দের মেমরি</string>
     <string name="assistant_memory_longterm_label">দীর্ঘমেয়াদি মেমরি</string>
     <string name="assistant_memory_adaptive_label">স্বয়ংক্রিয় শেখা</string>
+    <string name="assistant_review_memories_btn">সংরক্ষিত মেমরি দেখুন বা মুছুন</string>
+    <string name="assistant_confirm_create_title">এই সহায়ক তৈরি করবেন?</string>
+    <string name="assistant_confirm_create_body">এই পরিচয়, ভাষা, কণ্ঠ এবং মেমরি সেটিংস সহ আপনার ব্যক্তিগত সহায়ক সংরক্ষণ করা হবে।</string>
     <string name="assistant_permissions_label">অনুমতির সারসংক্ষেপ</string>
     <string name="assistant_permissions_body">কণ্ঠে কথা বলার জন্য মাইক্রোফোন প্রয়োজন। নোটিফিকেশন রিমাইন্ডার চালু করে। ক্যামেরা আপনার সহায়ককে দেখতে দেয়। কন্টাক্ট ও অ্যাক্সেসিবিলিটি ঐচ্ছিক — শুধু তখনই ব্যবহৃত হয় যখন আপনি সহায়ককে কাউকে কল করতে বা ফোন নিয়ন্ত্রণ করতে বলেন। এখানে কিছুই বাধ্যতামূলক নয়; আপনি পরে Android Settings থেকে অনুমতি দিতে পারেন।</string>
     <string name="assistant_review_label">আপনার সহায়কের পর্যালোচনা</string>

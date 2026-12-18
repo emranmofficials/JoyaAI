@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -523,5 +524,40 @@ class AssistantProfileTest {
         } finally {
             tempRoot.deleteRecursively()
         }
+    }
+
+    @Test
+    fun fromFirestoreMaps_preservesMasterMemoryWhenOnlyPersonalLayerDisabled() {
+        val base = AssistantProfile(
+            assistantName = "Arian",
+            presentation = AssistantPresentation.MASCULINE,
+            personalities = listOf(PersonalityTrait.CALM),
+            memory = AssistantMemoryPreference(
+                enabled = true,
+                personalEnabled = false,
+                conversationEnabled = true,
+                preferenceEnabled = false,
+                longTermEnabled = false,
+                adaptiveLearningEnabled = false
+            )
+        )
+        val restored = AssistantProfileValidator.fromFirestoreMaps(
+            main = AssistantProfileValidator.toCloudMainMap(base, nextVersion = 2),
+            settings = AssistantProfileValidator.toCloudSettingsMap(base, nextVersion = 2),
+            voiceDoc = AssistantProfileValidator.toCloudVoiceMap(base, nextVersion = 2)
+        )
+        assertNotNull(restored)
+        assertTrue(restored!!.memory.enabled)
+        assertFalse(restored.memory.personalEnabled)
+        assertTrue(restored.memory.conversationEnabled)
+
+        val allOff = base.copy(memory = AssistantMemoryPreference(enabled = false))
+        val restoredOff = AssistantProfileValidator.fromFirestoreMaps(
+            main = AssistantProfileValidator.toCloudMainMap(allOff, nextVersion = 3),
+            settings = AssistantProfileValidator.toCloudSettingsMap(allOff, nextVersion = 3),
+            voiceDoc = AssistantProfileValidator.toCloudVoiceMap(allOff, nextVersion = 3)
+        )
+        assertNotNull(restoredOff)
+        assertFalse(restoredOff!!.memory.enabled)
     }
 }

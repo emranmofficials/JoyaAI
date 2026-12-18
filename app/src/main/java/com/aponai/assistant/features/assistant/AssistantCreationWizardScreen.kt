@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -85,6 +86,7 @@ fun AssistantCreationWizardScreen(
     onBack: () -> Unit,
     onStartConversation: () -> Unit = {},
     apiKeyProvider: () -> String? = { null },
+    onOpenMemorySettings: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalJoyaColors.current
@@ -98,6 +100,7 @@ fun AssistantCreationWizardScreen(
     val previewScope = rememberCoroutineScope()
     var previewingVoice by remember { mutableStateOf<JoyaVoice?>(null) }
     var previewNote by remember { mutableStateOf<String?>(null) }
+    var showCreateConfirmDialog by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
         onDispose { previewPlayer.stop() }
     }
@@ -758,6 +761,21 @@ fun AssistantCreationWizardScreen(
                             enabled = draft.memory.enabled,
                             onCheckedChange = controller::setAdaptiveLearningEnabled
                         )
+                        if (onOpenMemorySettings != null) {
+                            OutlinedButton(
+                                onClick = {
+                                    controller.saveDraft()
+                                    onOpenMemorySettings()
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = AponShapeTokens.pill
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.assistant_review_memories_btn),
+                                    color = colors.accentEmerald
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -951,7 +969,7 @@ fun AssistantCreationWizardScreen(
                         Button(
                             onClick = {
                                 if (step == AssistantWizardStep.REVIEW) {
-                                    controller.createAssistant()
+                                    showCreateConfirmDialog = true
                                 } else {
                                     controller.nextStep()
                                 }
@@ -973,6 +991,47 @@ fun AssistantCreationWizardScreen(
                         }
                     }
                 }
+            }
+
+            if (showCreateConfirmDialog) {
+                val displayName = draft.assistantName.trim().ifBlank { "—" }
+                val langSummary = localized(draft.languages.spoken.labelEn, draft.languages.spoken.labelBn)
+                AlertDialog(
+                    onDismissRequest = { showCreateConfirmDialog = false },
+                    title = {
+                        Text(
+                            text = stringResource(R.string.assistant_confirm_create_title),
+                            color = colors.foreground
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = "${stringResource(R.string.assistant_confirm_create_body)}\n\n" +
+                                "• $displayName · ${localized(draft.presentation.labelEn, draft.presentation.labelBn)}\n" +
+                                "• $langSummary · ${draft.voice.voiceName}",
+                            color = colors.secondary
+                        )
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showCreateConfirmDialog = false
+                                controller.createAssistant()
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.accentEmerald,
+                                contentColor = colors.foreground
+                            )
+                        ) {
+                            Text(stringResource(R.string.assistant_create_btn))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showCreateConfirmDialog = false }) {
+                            Text(stringResource(R.string.assistant_back_btn), color = colors.secondary)
+                        }
+                    }
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))

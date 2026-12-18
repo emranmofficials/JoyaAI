@@ -1,6 +1,7 @@
 package com.aponai.assistant.features.assistant
 
 import android.content.Context
+import com.aponai.assistant.core.firebase.AuthenticatedUser
 import com.aponai.assistant.core.firebase.FirebaseInitializer
 import com.aponai.assistant.core.firebase.FirestoreUserRootRepository
 import com.aponai.assistant.data.AppLogger
@@ -98,6 +99,7 @@ class HybridAssistantRepository(
     }
 ) : AssistantRepository {
 
+    private val appContext = context?.applicationContext
     private val gson = Gson()
     private val ioLock = Any()
 
@@ -227,31 +229,76 @@ class HybridAssistantRepository(
 
         return try {
             val db = FirebaseFirestore.getInstance()
-            val base = db.collection(FirestoreUserRootRepository.COLLECTION_USERS)
+            val userRef = db.collection(FirestoreUserRootRepository.COLLECTION_USERS)
                 .document(verifiedUid)
-                .collection(SUBCOLLECTION_ASSISTANT)
+            val rootSnap = runCatching { userRef.get().await() }.getOrNull()
+            if (rootSnap == null || !rootSnap.exists()) {
+                appContext?.let { ctx ->
+                    val firebaseUser = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull()
+                    if (firebaseUser != null && firebaseUser.uid == verifiedUid) {
+                        FirestoreUserRootRepository(ctx).fetchOrInitializeUserRoot(
+                            AuthenticatedUser(
+                                uid = verifiedUid,
+                                displayName = firebaseUser.displayName,
+                                email = firebaseUser.email,
+                                photoUrl = firebaseUser.photoUrl?.toString(),
+                                emailVerified = firebaseUser.isEmailVerified
+                            )
+                        )
+                    }
+                }
+            }
+
+            val base = userRef.collection(SUBCOLLECTION_ASSISTANT)
+            val existingMain = runCatching { base.document(DOC_MAIN).get().await() }.getOrNull()
+            val existingSettings = runCatching { base.document(DOC_SETTINGS).get().await() }.getOrNull()
+            val existingVoice = runCatching { base.document(DOC_VOICE).get().await() }.getOrNull()
+
+            // Preserve server-stored createdAt precision and monotonic versions so Firestore rules never reject updates.
+            val remoteMaxVersion = maxOf(
+                (existingMain?.getLong("version") ?: 0L).toInt(),
+                (existingSettings?.getLong("version") ?: 0L).toInt(),
+                (existingVoice?.getLong("version") ?: 0L).toInt()
+            )
+            val cloudVersion = if (remoteMaxVersion > 0) {
+                maxOf(stampedProfile.version, remoteMaxVersion + 1)
+            } else {
+                stampedProfile.version
+            }.coerceAtLeast(1)
+            val preservedCreatedAt = existingMain?.getTimestamp("createdAt")
+                ?: Timestamp(Date(stampedProfile.createdAtMs))
+            val syncedProfile = stampedProfile.copy(
+                version = cloudVersion,
+                createdAtMs = preservedCreatedAt.toDate().time
+            )
 
             val mainPayload = AssistantProfileValidator.toCloudMainMap(
-                stampedProfile, stampedProfile.version
+                syncedProfile, cloudVersion
             ).toMutableMap()
-            mainPayload["createdAt"] = Timestamp(Date(stampedProfile.createdAtMs))
+            mainPayload["createdAt"] = preservedCreatedAt
             mainPayload["updatedAt"] = FieldValue.serverTimestamp()
             base.document(DOC_MAIN).set(mainPayload).await()
 
             val settingsPayload = AssistantProfileValidator.toCloudSettingsMap(
-                stampedProfile, stampedProfile.version
+                syncedProfile, cloudVersion
             ).toMutableMap()
+            existingSettings?.getTimestamp("createdAt")?.let { settingsPayload["createdAt"] = it }
             settingsPayload["updatedAt"] = FieldValue.serverTimestamp()
             base.document(DOC_SETTINGS).set(settingsPayload).await()
 
             val voicePayload = AssistantProfileValidator.toCloudVoiceMap(
-                stampedProfile, stampedProfile.version
+                syncedProfile, cloudVersion
             ).toMutableMap()
+            existingVoice?.getTimestamp("createdAt")?.let { voicePayload["createdAt"] = it }
             voicePayload["updatedAt"] = FieldValue.serverTimestamp()
             base.document(DOC_VOICE).set(voicePayload).await()
 
-            AppLogger.i("Assistant", "Saved UID-isolated assistant to Firestore (v${stampedProfile.version})")
-            AssistantSaveResult.SavedToCloudAndLocal(stampedProfile)
+            if (syncedProfile != stampedProfile) {
+                writeLocalAssistant(verifiedUid, syncedProfile)
+                _activeAssistant.value = syncedProfile
+            }
+            AppLogger.i("Assistant", "Saved UID-isolated assistant to Firestore (v$cloudVersion)")
+            AssistantSaveResult.SavedToCloudAndLocal(syncedProfile)
         } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {

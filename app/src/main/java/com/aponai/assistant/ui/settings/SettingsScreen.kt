@@ -310,7 +310,8 @@ fun SettingsScreen(
                         controller = assistantController,
                         onBack = { subScreen = SettingsSubScreen.MAIN },
                         onStartConversation = onStartVoiceSession,
-                        apiKeyProvider = { preferences.getApiKey() }
+                        apiKeyProvider = { preferences.getApiKey() },
+                        onOpenMemorySettings = { subScreen = SettingsSubScreen.MEMORY }
                     )
                 } else {
                     ProfileNameEntryView(

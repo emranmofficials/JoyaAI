@@ -335,6 +335,9 @@
     <string name="assistant_memory_preference_label">Preference Memory</string>
     <string name="assistant_memory_longterm_label">Long-Term Memory</string>
     <string name="assistant_memory_adaptive_label">Automatic Learning</string>
+    <string name="assistant_review_memories_btn">Review or Delete Saved Memories</string>
+    <string name="assistant_confirm_create_title">Create this assistant?</string>
+    <string name="assistant_confirm_create_body">Your personalized assistant will be saved with these identity, language, voice, and memory settings.</string>
     <string name="assistant_permissions_label">Permissions Overview</string>
     <string name="assistant_permissions_body">Microphone is needed for voice conversation. Notifications enable reminders. Camera enables your assistant to see. Contacts and Accessibility are optional and are only used when you ask your assistant to call someone or control the phone. Nothing here is forced; you can set up permissions later in Android Settings.</string>
     <string name="assistant_review_label">Review Your Assistant</string>
