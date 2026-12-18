@@ -238,4 +238,36 @@
     <string name="auth_pending_config_short">কনফিগার বাকি</string>
     <string name="auth_error_short">ত্রুটি</string>
     <string name="auth_checking_short">যাচাই হচ্ছে…</string>
+
+    <!-- Personal Information Profile -->
+    <string name="profile_screen_title">ব্যক্তিগত প্রোফাইল</string>
+    <string name="profile_screen_subtitle">আপনার নিজের তথ্য (AI অ্যাসিস্ট্যান্ট প্রোফাইল থেকে সম্পূর্ণ আলাদা)</string>
+    <string name="profile_loading">প্রোফাইল লোড হচ্ছে…</string>
+    <string name="profile_cloud_unavailable_notice">Firebase কনফিগার না থাকায় ক্লাউড প্রোফাইল সিঙ্ক এখন অকার্যকর রয়েছে। আপনার তথ্য ডিভাইসেই নিরাপদে সংরক্ষিত হবে।</string>
+    <string name="profile_photo_label">প্রোফাইল ছবি (ঐচ্ছিক)</string>
+    <string name="profile_photo_cd">প্রোফাইল ছবি প্রিভিউ</string>
+    <string name="profile_photo_choose">ছবি বাছুন</string>
+    <string name="profile_photo_remove">মুছুন</string>
+    <string name="profile_photo_storage_blocked">লোকাল প্রিভিউ দেখা যাচ্ছে। Firebase Storage চালু না থাকায় ক্লাউডে ছবি আপলোড ব্লক রয়েছে।</string>
+    <string name="profile_photo_google_prefilled">Google অ্যাকাউন্ট থেকে প্রোফাইল ছবি নেওয়া হয়েছে (পরিবর্তনযোগ্য)।</string>
+    <string name="profile_required_section">আবশ্যক তথ্য</string>
+    <string name="profile_optional_section">ঐচ্ছিক তথ্য</string>
+    <string name="profile_full_name_label">পূর্ণ নাম / ডিসপ্লে নাম *</string>
+    <string name="profile_full_name_hint">আপনার নাম লিখুন</string>
+    <string name="profile_gender_label">লিঙ্গ / পরিচয় *</string>
+    <string name="profile_gender_skip">স্কিপ (বলতে চাই না)</string>
+    <string name="profile_gender_female">নারী</string>
+    <string name="profile_gender_male">পুরুষ</string>
+    <string name="profile_gender_non_binary">নন-বাইনারি</string>
+    <string name="profile_gender_custom">নিজস্ব পরিচয়</string>
+    <string name="profile_gender_prefer_not_to_say">বলতে চাই না</string>
+    <string name="profile_custom_gender_label">নিজস্ব পরিচয়ের নাম লিখুন</string>
+    <string name="profile_dob_label">জন্মতারিখ (ঐচ্ছিক)</string>
+    <string name="profile_language_label">পছন্দের ভাষা (ঐচ্ছিক)</string>
+    <string name="profile_country_label">দেশ (ঐচ্ছিক)</string>
+    <string name="profile_timezone_label">টাইমজোন (ঐচ্ছিক)</string>
+    <string name="profile_bio_label">সংক্ষিপ্ত ব্যক্তিগত পরিচিতি (ঐচ্ছিক)</string>
+    <string name="profile_bio_hint">নিজের সম্পর্কে সংক্ষেপে লিখুন…</string>
+    <string name="profile_error_title">প্রোফাইল সংরক্ষণ করা যায়নি</string>
+    <string name="profile_save_continue_btn">সেভ ও এগিয়ে যান</string>
 </resources>

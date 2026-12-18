@@ -238,4 +238,36 @@
     <string name="auth_pending_config_short">Setup Pending</string>
     <string name="auth_error_short">Auth Error</string>
     <string name="auth_checking_short">Checking…</string>
+
+    <!-- Personal Information Profile -->
+    <string name="profile_screen_title">Personal Profile</string>
+    <string name="profile_screen_subtitle">Your personal identity (kept separate from AI assistant setup)</string>
+    <string name="profile_loading">Loading your profile…</string>
+    <string name="profile_cloud_unavailable_notice">Cloud profile sync is currently unavailable because Firebase is not configured. Changes are saved safely to your local profile on this device.</string>
+    <string name="profile_photo_label">Profile Photo (Optional)</string>
+    <string name="profile_photo_cd">User profile photo preview</string>
+    <string name="profile_photo_choose">Choose Photo</string>
+    <string name="profile_photo_remove">Remove</string>
+    <string name="profile_photo_storage_blocked">Local preview active. Cloud photo upload is blocked until Firebase Storage is configured.</string>
+    <string name="profile_photo_google_prefilled">Photo URL linked from your Google account (editable locally).</string>
+    <string name="profile_required_section">REQUIRED INFORMATION</string>
+    <string name="profile_optional_section">OPTIONAL INFORMATION</string>
+    <string name="profile_full_name_label">Full Name / Preferred Display Name *</string>
+    <string name="profile_full_name_hint">Enter your name</string>
+    <string name="profile_gender_label">Gender / Identity *</string>
+    <string name="profile_gender_skip">Skip (Prefer not to say)</string>
+    <string name="profile_gender_female">Female</string>
+    <string name="profile_gender_male">Male</string>
+    <string name="profile_gender_non_binary">Non-binary</string>
+    <string name="profile_gender_custom">Custom</string>
+    <string name="profile_gender_prefer_not_to_say">Prefer not to say</string>
+    <string name="profile_custom_gender_label">Custom Identity Label</string>
+    <string name="profile_dob_label">Date of Birth (Optional)</string>
+    <string name="profile_language_label">Preferred Language (Optional)</string>
+    <string name="profile_country_label">Country (Optional)</string>
+    <string name="profile_timezone_label">Time Zone (Optional)</string>
+    <string name="profile_bio_label">Short Personal Introduction (Optional)</string>
+    <string name="profile_bio_hint">Share a short note about yourself…</string>
+    <string name="profile_error_title">Could Not Save Profile</string>
+    <string name="profile_save_continue_btn">Save &amp; Continue</string>
 </resources>

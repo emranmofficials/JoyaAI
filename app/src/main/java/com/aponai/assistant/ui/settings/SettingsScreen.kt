@@ -72,6 +72,9 @@ import com.aponai.assistant.audio.SpeakerVerificationState
 import com.aponai.assistant.core.firebase.AuthState
 import com.aponai.assistant.data.AppLogger
 import com.aponai.assistant.features.auth.GoogleSignInScreen
+import com.aponai.assistant.features.profile.PersonalInfoScreen
+import com.aponai.assistant.features.profile.UserProfileController
+import com.aponai.assistant.features.profile.UserProfileUiState
 import com.aponai.assistant.data.AppNotesStore
 import com.aponai.assistant.data.DiagnosticReportFacts
 import com.aponai.assistant.data.DiagnosticsReport
@@ -135,6 +138,8 @@ fun SettingsScreen(
     onContinueWithGoogle: (android.app.Activity) -> Unit = {},
     onRetryAuth: () -> Unit = {},
     onSignOut: () -> Unit = {},
+    userProfileController: UserProfileController? = null,
+    profileUiState: UserProfileUiState = UserProfileUiState(),
     externalSubScreenRoute: String? = null,
     onConsumeExternalSubScreenRoute: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -246,14 +251,41 @@ fun SettingsScreen(
                 )
             }
             SettingsSubScreen.PROFILE -> {
-                ProfileNameEntryView(
-                    initialName = settingsState.userName,
-                    onSave = { name ->
-                        preferences.setUserName(name)
-                        subScreen = SettingsSubScreen.MAIN
-                    },
-                    onCancel = { subScreen = SettingsSubScreen.MAIN }
-                )
+                if (userProfileController != null) {
+                    PersonalInfoScreen(
+                        uiState = profileUiState,
+                        onFullNameChange = userProfileController::updateFullName,
+                        onSelectGender = userProfileController::selectGender,
+                        onSkipGender = userProfileController::skipGenderSelection,
+                        onCustomGenderChange = userProfileController::updateCustomGenderLabel,
+                        onDateOfBirthChange = userProfileController::updateDateOfBirth,
+                        onLanguageChange = userProfileController::updatePreferredLanguage,
+                        onCountryChange = userProfileController::updateCountry,
+                        onTimezoneChange = userProfileController::updateTimezone,
+                        onBioChange = userProfileController::updateBioNote,
+                        onPhotoSelected = userProfileController::stageLocalPhotoSelection,
+                        onClearPhoto = userProfileController::clearPhoto,
+                        onSaveClick = {
+                            userProfileController.saveProfile { result ->
+                                if (result is com.aponai.assistant.features.profile.ProfileSaveResult.SavedToCloudAndLocal ||
+                                    result is com.aponai.assistant.features.profile.ProfileSaveResult.SavedLocalCloudUnavailable
+                                ) {
+                                    subScreen = SettingsSubScreen.MAIN
+                                }
+                            }
+                        },
+                        onBack = { subScreen = SettingsSubScreen.MAIN }
+                    )
+                } else {
+                    ProfileNameEntryView(
+                        initialName = settingsState.userName,
+                        onSave = { name ->
+                            preferences.setUserName(name)
+                            subScreen = SettingsSubScreen.MAIN
+                        },
+                        onCancel = { subScreen = SettingsSubScreen.MAIN }
+                    )
+                }
             }
             SettingsSubScreen.PERSONALITY -> {
                 PersonalityModeScreen(

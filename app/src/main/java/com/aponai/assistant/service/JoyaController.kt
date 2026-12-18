@@ -15,6 +15,7 @@ import com.aponai.assistant.chat.data.ConversationMessage
 import com.aponai.assistant.chat.data.ConversationRepository
 import com.aponai.assistant.chat.data.ConversationStorage
 import com.aponai.assistant.chat.domain.ConversationEvent
+import com.aponai.assistant.core.firebase.AuthState
 import com.aponai.assistant.core.firebase.CredentialManagerGoogleSignIn
 import com.aponai.assistant.core.firebase.FirebaseAuthGateway
 import com.aponai.assistant.core.firebase.FirebaseInitializer
@@ -26,6 +27,8 @@ import com.aponai.assistant.data.JoyaPreferences
 import com.aponai.assistant.data.MemoryConfirmationGate
 import com.aponai.assistant.data.MemoryStore
 import com.aponai.assistant.features.auth.AuthSessionManager
+import com.aponai.assistant.features.profile.HybridUserProfileRepository
+import com.aponai.assistant.features.profile.UserProfileController
 import com.aponai.assistant.live.LiveTextTurnRunner
 import com.aponai.assistant.live.LiveVoiceSession
 import com.aponai.assistant.notifications.IncomingPushPayload
@@ -128,6 +131,26 @@ class JoyaController private constructor(context: Context) {
         scope = scope
     ).also { manager ->
         manager.refreshSession()
+    }
+    val userProfileRepository = HybridUserProfileRepository(appContext)
+    val userProfileController = UserProfileController(
+        repository = userProfileRepository,
+        scope = scope,
+        onDisplayNameCommitted = { fullName ->
+            preferences.setUserName(fullName)
+        }
+    ).also { profileCtrl ->
+        scope.launch {
+            authSessionManager.authState.collect { st ->
+                when (st) {
+                    is AuthState.AuthenticatedNeedsOnboarding -> profileCtrl.loadForUser(st.user)
+                    is AuthState.AuthenticatedReady -> profileCtrl.loadForUser(st.user)
+                    is AuthState.UnconfiguredLocalMode -> profileCtrl.loadForUser(null)
+                    is AuthState.SignedOut -> profileCtrl.onSignOut()
+                    else -> Unit
+                }
+            }
+        }
     }
     private val micMutex = Mutex()
     private val textTurnRunner = LiveTextTurnRunner(

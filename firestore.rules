@@ -46,6 +46,7 @@ rules_version = '2';
 //   - photoUrl: string | null (optional, <= 512 chars, https:// or scoped Storage path)
 //   - genderIdentity: string | null (optional, <= 32 chars)
 //   - customGenderLabel: string | null (optional, <= 40 chars)
+//   - dateOfBirth: string | null (optional, YYYY-MM-DD)
 //   - preferredLanguage: string (required, 2..16 chars)
 //   - country: string | null (optional, <= 64 chars)
 //   - timezone: string | null (optional, <= 64 chars)
@@ -406,6 +407,7 @@ service cloud.firestore {
           'photoUrl',
           'genderIdentity',
           'customGenderLabel',
+          'dateOfBirth',
           'preferredLanguage',
           'country',
           'timezone',
@@ -423,6 +425,7 @@ service cloud.firestore {
         (!('photoUrl' in data) || data.photoUrl == null || isSafeScopedOrHttpsUrl(data.photoUrl, uid, 512)) &&
         isValidOptionalString(data, 'genderIdentity', 0, 32) &&
         isValidOptionalString(data, 'customGenderLabel', 0, 40) &&
+        (!('dateOfBirth' in data) || data.dateOfBirth == null || (data.dateOfBirth is string && data.dateOfBirth.size() == 10 && data.dateOfBirth.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))) &&
         isBoundedString(data.preferredLanguage, 2, 16) &&
         isValidOptionalString(data, 'country', 0, 64) &&
         isValidOptionalString(data, 'timezone', 0, 64) &&

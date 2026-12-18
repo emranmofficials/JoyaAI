@@ -43,6 +43,8 @@ import com.aponai.assistant.chat.presentation.ChatScreen
 import com.aponai.assistant.chat.presentation.ChatViewModel
 import com.aponai.assistant.core.firebase.AuthState
 import com.aponai.assistant.data.AppNotesStore
+import com.aponai.assistant.features.profile.UserProfileController
+import com.aponai.assistant.features.profile.UserProfileUiState
 import com.aponai.assistant.data.JoyaPreferences
 import com.aponai.assistant.data.JoyaSettingsState
 import com.aponai.assistant.data.MemoryStore
@@ -108,6 +110,8 @@ fun JoyaNavigation(
     onContinueWithGoogle: (android.app.Activity) -> Unit = {},
     onRetryAuth: () -> Unit = {},
     onSignOut: () -> Unit = {},
+    userProfileController: UserProfileController? = null,
+    profileUiState: UserProfileUiState = UserProfileUiState(),
     onMarkBatteryPromptShown: () -> Unit
 ) {
     val colors = LocalJoyaColors.current
@@ -363,6 +367,8 @@ fun JoyaNavigation(
                             onContinueWithGoogle = onContinueWithGoogle,
                             onRetryAuth = onRetryAuth,
                             onSignOut = onSignOut,
+                            userProfileController = userProfileController,
+                            profileUiState = profileUiState,
                             externalSubScreenRoute = externalSettingsRoute,
                             onConsumeExternalSubScreenRoute = { externalSettingsRoute = null }
                         )
