@@ -1,9 +1,8 @@
 package com.aponai.assistant.ui.theme
 
 import android.app.Activity
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -23,28 +22,29 @@ val PureWhite = Color(0xFFFFFFFF)
 val MidGray = Color(0xFF9CA3AF)
 val HairlineDark = Color(0x14FFFFFF)
 val HairlineLight = Color(0xFFD9D9D9)
-val SurfaceDark = Color(0xFF141926)
-val SurfaceLight = Color(0xFFF4F4F4)
-val MutedControlDark = Color(0xFF6B7280)
-val MutedControlLight = Color(0xFFA3A3A3)
+val SurfaceDark = AponColorTokens.DarkSurface
+val SurfaceLight = AponColorTokens.LightSurface
+val MutedControlDark = AponColorTokens.DarkMutedControl
+val MutedControlLight = AponColorTokens.LightMutedControl
 
-val AccentCyan = Color(0xFF22D3EE)
-val AccentTeal = Color(0xFF14B8A6)
-val AccentSky = Color(0xFF06B6D4)
-val AccentPurple = Color(0xFF10B981)
-val AccentViolet = Color(0xFF34D399)
-val AccentIndigo = Color(0xFF0D9488)
-val AccentEmerald = Color(0xFF10B981)
-val AccentDanger = Color(0xFFF87171)
+val AccentCyan = AponColorTokens.DeepEmeraldBright
+val AccentTeal = AponColorTokens.IslamicGreen
+val AccentSky = AponColorTokens.DeepEmerald
+val AccentPurple = AponColorTokens.IslamicGreenBright
+val AccentViolet = AponColorTokens.SoftGoldBright
+val AccentIndigo = AponColorTokens.DeepEmerald
+val AccentEmerald = AponColorTokens.DeepEmeraldBright
+val AccentGold = AponColorTokens.SoftGold
+val AccentDanger = AponColorTokens.DangerDark
 
 enum class AppThemeStyle(
     val storageKey: String,
     val displayName: String,
     val swatchColor: Color
 ) {
-    MIDNIGHT_BLACK("midnight", "Emerald & Cyan Glass", Color(0xFF041411)),
-    PURE_OLED("oled", "Pure OLED Glass", Color(0xFF000000)),
-    DEEP_NEBULA("nebula", "Deep Lagoon Cyber", Color(0xFF040D14));
+    MIDNIGHT_BLACK("midnight", "Deep Emerald", Color(0xFF065F46)),
+    PURE_OLED("oled", "Pure OLED", Color(0xFF000000)),
+    DEEP_NEBULA("nebula", "Islamic Green & Gold", Color(0xFF007A3D));
 
     fun next(): AppThemeStyle {
         val list = entries
@@ -71,95 +71,169 @@ data class JoyaColors(
     val surface: Color,
     val mutedControl: Color,
     val isDark: Boolean,
-    val elevated: Color = Color(0xFF0F131D),
-    val card: Color = Color(0xB8141926),
-    val cardBorder: Color = Color(0x14FFFFFF),
-    val accentCyan: Color = AccentCyan,
-    val accentPurple: Color = AccentPurple,
-    val accentIndigo: Color = AccentIndigo,
-    val accentEmerald: Color = AccentEmerald,
-    val accentDanger: Color = AccentDanger,
-    val borderHighlight: Color = Color(0x405CE1E6),
-    val navBackground: Color = Color(0xF50A0C12),
-    val userBubbleTop: Color = Color(0xFF1F233B),
-    val userBubbleBottom: Color = Color(0xFF181B2E),
-    val aiBubble: Color = Color(0xFF121722),
+    val elevated: Color = AponColorTokens.DarkElevated,
+    val card: Color = Color(0xCC0E1714),
+    val cardBorder: Color = Color(0x2810B981),
+    val accentCyan: Color = AponColorTokens.DeepEmeraldBright,
+    val accentPurple: Color = AponColorTokens.IslamicGreenBright,
+    val accentIndigo: Color = AponColorTokens.DeepEmerald,
+    val accentEmerald: Color = AponColorTokens.DeepEmeraldBright,
+    val accentGold: Color = AponColorTokens.SoftGoldBright,
+    val accentDanger: Color = AponColorTokens.DangerDark,
+    val borderHighlight: Color = Color(0x52D4AF37),
+    val navBackground: Color = Color(0xF5070D0B),
+    val userBubbleTop: Color = Color(0xFF0D2D23),
+    val userBubbleBottom: Color = Color(0xFF082018),
+    val aiBubble: Color = Color(0xFF0D1714),
+    val pillFill: Color = Color(0x0DFFFFFF),
+    val pillBorder: Color = Color(0x24FFFFFF),
     val themeStyle: AppThemeStyle = AppThemeStyle.MIDNIGHT_BLACK
 )
 
 val LocalJoyaColors = staticCompositionLocalOf {
-    colorsForTheme(AppThemeStyle.MIDNIGHT_BLACK)
+    colorsForTheme(AppThemeStyle.MIDNIGHT_BLACK, isDark = true)
 }
 
-fun colorsForTheme(style: AppThemeStyle): JoyaColors {
+fun colorsForTheme(
+    style: AppThemeStyle,
+    isDark: Boolean = true
+): JoyaColors {
+    if (!isDark) {
+        // Clean Neutral Light Theme with Deep Emerald Primary, Islamic Green Secondary & Soft Gold Accent
+        return when (style) {
+            AppThemeStyle.DEEP_NEBULA -> JoyaColors(
+                background = Color(0xFFF5F8F6),
+                foreground = AponColorTokens.LightTextPrimary,
+                secondary = AponColorTokens.LightTextSecondary,
+                divider = Color(0x24007A3D),
+                surface = AponColorTokens.LightSurface,
+                mutedControl = AponColorTokens.LightMutedControl,
+                isDark = false,
+                elevated = Color(0xFFFFFFFF),
+                card = Color(0xFFFFFFFF),
+                cardBorder = Color(0x2E007A3D),
+                accentCyan = AponColorTokens.IslamicGreen,
+                accentPurple = AponColorTokens.DeepEmerald,
+                accentIndigo = AponColorTokens.DeepEmerald,
+                accentEmerald = AponColorTokens.IslamicGreen,
+                accentGold = AponColorTokens.SoftGoldLightInk,
+                accentDanger = AponColorTokens.DangerLight,
+                borderHighlight = Color(0x66D4AF37),
+                navBackground = Color(0xF7FFFFFF),
+                userBubbleTop = Color(0xFFE1F5EA),
+                userBubbleBottom = Color(0xFFD2EFE0),
+                aiBubble = Color(0xFFFFFFFF),
+                pillFill = Color(0x12007A3D),
+                pillBorder = Color(0x29007A3D),
+                themeStyle = style
+            )
+            else -> JoyaColors(
+                background = AponColorTokens.LightBackground,
+                foreground = AponColorTokens.LightTextPrimary,
+                secondary = AponColorTokens.LightTextSecondary,
+                divider = AponColorTokens.LightDivider,
+                surface = AponColorTokens.LightSurface,
+                mutedControl = AponColorTokens.LightMutedControl,
+                isDark = false,
+                elevated = AponColorTokens.LightElevated,
+                card = Color(0xFFFFFFFF),
+                cardBorder = Color(0x26065F46),
+                accentCyan = AponColorTokens.DeepEmerald,
+                accentPurple = AponColorTokens.IslamicGreen,
+                accentIndigo = AponColorTokens.DeepEmerald,
+                accentEmerald = AponColorTokens.IslamicGreen,
+                accentGold = AponColorTokens.SoftGoldLightInk,
+                accentDanger = AponColorTokens.DangerLight,
+                borderHighlight = Color(0x66D4AF37),
+                navBackground = Color(0xF7FFFFFF),
+                userBubbleTop = Color(0xFFE0F4EC),
+                userBubbleBottom = Color(0xFFCFEEDF),
+                aiBubble = Color(0xFFFFFFFF),
+                pillFill = Color(0x10065F46),
+                pillBorder = Color(0x26065F46),
+                themeStyle = style
+            )
+        }
+    }
+
+    // High-contrast Dark Theme (Deep Emerald, Islamic Green, Soft Gold accents on clean dark neutral)
     return when (style) {
         AppThemeStyle.MIDNIGHT_BLACK -> JoyaColors(
-            background = Color(0xFF030A09),
-            foreground = Color(0xFFF2FBF9),
-            secondary = Color(0xFF8AA8A4),
-            divider = Color(0x1A34D399),
-            surface = Color(0xFF0A1918),
-            mutedControl = Color(0xFF5A7773),
+            background = AponColorTokens.DarkBackground,
+            foreground = AponColorTokens.DarkTextPrimary,
+            secondary = AponColorTokens.DarkTextSecondary,
+            divider = AponColorTokens.DarkDivider,
+            surface = AponColorTokens.DarkSurface,
+            mutedControl = AponColorTokens.DarkMutedControl,
             isDark = true,
-            elevated = Color(0xFF071312),
-            card = Color(0xBF0B1E1C),
-            cardBorder = Color(0x2834D399),
-            accentCyan = AccentCyan,
-            accentPurple = AccentPurple,
-            accentIndigo = AccentIndigo,
-            accentEmerald = AccentEmerald,
-            accentDanger = AccentDanger,
-            borderHighlight = Color(0x5422D3EE),
-            navBackground = Color(0xF505100F),
-            userBubbleTop = Color(0xFF0F2D28),
-            userBubbleBottom = Color(0xFF091F1C),
-            aiBubble = Color(0xFF081414),
+            elevated = AponColorTokens.DarkElevated,
+            card = Color(0xCC0E1714),
+            cardBorder = Color(0x2B10B981),
+            accentCyan = AponColorTokens.DeepEmeraldBright,
+            accentPurple = AponColorTokens.IslamicGreenBright,
+            accentIndigo = AponColorTokens.DeepEmerald,
+            accentEmerald = AponColorTokens.IslamicGreenBright,
+            accentGold = AponColorTokens.SoftGoldBright,
+            accentDanger = AponColorTokens.DangerDark,
+            borderHighlight = Color(0x52D4AF37),
+            navBackground = Color(0xF5070D0B),
+            userBubbleTop = Color(0xFF0E2F24),
+            userBubbleBottom = Color(0xFF092119),
+            aiBubble = Color(0xFF0C1512),
+            pillFill = Color(0x0DFFFFFF),
+            pillBorder = Color(0x22FFFFFF),
             themeStyle = style
         )
         AppThemeStyle.PURE_OLED -> JoyaColors(
-            background = Color(0xFF000000),
-            foreground = Color(0xFFF2FBF9),
-            secondary = Color(0xFF8EA8A4),
-            divider = Color(0x1A22D3EE),
-            surface = Color(0xFF071110),
-            mutedControl = Color(0xFF5D7673),
+            background = PureBlack,
+            foreground = AponColorTokens.DarkTextPrimary,
+            secondary = AponColorTokens.DarkTextSecondary,
+            divider = Color(0x2110B981),
+            surface = Color(0xFF080D0B),
+            mutedControl = AponColorTokens.DarkMutedControl,
             isDark = true,
-            elevated = Color(0xFF040A09),
-            card = Color(0xDB081413),
-            cardBorder = Color(0x2222D3EE),
-            accentCyan = AccentCyan,
-            accentPurple = AccentPurple,
-            accentIndigo = AccentIndigo,
-            accentEmerald = AccentEmerald,
-            accentDanger = AccentDanger,
-            borderHighlight = Color(0x4D34D399),
-            navBackground = Color(0xF7030807),
-            userBubbleTop = Color(0xFF0D2824),
-            userBubbleBottom = Color(0xFF081A18),
-            aiBubble = Color(0xFF07100F),
+            elevated = Color(0xFF050807),
+            card = Color(0xE60A110E),
+            cardBorder = Color(0x2610B981),
+            accentCyan = AponColorTokens.DeepEmeraldBright,
+            accentPurple = AponColorTokens.IslamicGreenBright,
+            accentIndigo = AponColorTokens.DeepEmerald,
+            accentEmerald = AponColorTokens.IslamicGreenBright,
+            accentGold = AponColorTokens.SoftGoldBright,
+            accentDanger = AponColorTokens.DangerDark,
+            borderHighlight = Color(0x52D4AF37),
+            navBackground = Color(0xFA030605),
+            userBubbleTop = Color(0xFF0C2A20),
+            userBubbleBottom = Color(0xFF071C15),
+            aiBubble = Color(0xFF080E0C),
+            pillFill = Color(0x0DFFFFFF),
+            pillBorder = Color(0x22FFFFFF),
             themeStyle = style
         )
         AppThemeStyle.DEEP_NEBULA -> JoyaColors(
-            background = Color(0xFF040D14),
-            foreground = Color(0xFFF1FAFC),
-            secondary = Color(0xFF8DA6B8),
-            divider = Color(0x1C22D3EE),
-            surface = Color(0xFF0A1D29),
-            mutedControl = Color(0xFF5E7A8C),
+            background = Color(0xFF06100C),
+            foreground = AponColorTokens.DarkTextPrimary,
+            secondary = AponColorTokens.DarkTextSecondary,
+            divider = Color(0x2422C55E),
+            surface = Color(0xFF0C1E16),
+            mutedControl = AponColorTokens.DarkMutedControl,
             isDark = true,
-            elevated = Color(0xFF07151F),
-            card = Color(0xBF0B202D),
-            cardBorder = Color(0x2922D3EE),
-            accentCyan = AccentCyan,
-            accentPurple = AccentPurple,
-            accentIndigo = AccentIndigo,
-            accentEmerald = AccentEmerald,
-            accentDanger = AccentDanger,
-            borderHighlight = Color(0x5222D3EE),
-            navBackground = Color(0xF5051119),
-            userBubbleTop = Color(0xFF0E2C3B),
-            userBubbleBottom = Color(0xFF091E2A),
-            aiBubble = Color(0xFF081620),
+            elevated = Color(0xFF091610),
+            card = Color(0xCC0D2118),
+            cardBorder = Color(0x33D4AF37),
+            accentCyan = AponColorTokens.IslamicGreenBright,
+            accentPurple = AponColorTokens.SoftGoldBright,
+            accentIndigo = AponColorTokens.IslamicGreen,
+            accentEmerald = AponColorTokens.DeepEmeraldBright,
+            accentGold = AponColorTokens.SoftGoldBright,
+            accentDanger = AponColorTokens.DangerDark,
+            borderHighlight = Color(0x66D4AF37),
+            navBackground = Color(0xF507120D),
+            userBubbleTop = Color(0xFF10311F),
+            userBubbleBottom = Color(0xFF0A2114),
+            aiBubble = Color(0xFF0B1913),
+            pillFill = Color(0x10FFFFFF),
+            pillBorder = Color(0x26D4AF37),
             themeStyle = style
         )
     }
@@ -201,54 +275,74 @@ object JoyaTextStyles {
     )
 }
 
-private val JoyaTypography = Typography(
-    bodyLarge = JoyaTextStyles.rowTitle,
-    bodyMedium = JoyaTextStyles.bodyLight,
-    labelMedium = JoyaTextStyles.statusLabel
-)
-
 @Composable
-fun JoyaTheme(
-    isDark: Boolean = true,
-    themeStyle: AppThemeStyle = AppThemeStyle.MIDNIGHT_BLACK,
+fun AponTheme(
+    themeMode: AponThemeMode = AponThemeMode.DEFAULT,
+    isDark: Boolean? = null,
+    themeStyle: AppThemeStyle = AppThemeStyle.DEFAULT,
     content: @Composable () -> Unit
 ) {
-    @Suppress("UNUSED_VARIABLE")
-    val unusedDarkFlag = isDark
-    val joyaColors = colorsForTheme(themeStyle)
+    val effectiveDark = when {
+        themeMode == AponThemeMode.SYSTEM -> isSystemInDarkTheme()
+        themeMode == AponThemeMode.LIGHT -> false
+        isDark != null -> isDark
+        else -> true
+    }
 
-    val materialScheme = darkColorScheme(
-        background = joyaColors.background,
-        surface = joyaColors.surface,
-        onBackground = joyaColors.foreground,
-        onSurface = joyaColors.foreground,
-        primary = joyaColors.accentCyan,
-        onPrimary = PureBlack,
-        secondary = joyaColors.accentPurple,
-        outline = joyaColors.divider
+    val resolvedColors = colorsForTheme(themeStyle, isDark = effectiveDark)
+    val baseScheme = if (effectiveDark) {
+        AponColorTokens.DarkMaterialScheme
+    } else {
+        AponColorTokens.LightMaterialScheme
+    }
+    val materialScheme = baseScheme.copy(
+        background = resolvedColors.background,
+        surface = resolvedColors.surface,
+        onBackground = resolvedColors.foreground,
+        onSurface = resolvedColors.foreground,
+        primary = resolvedColors.accentCyan,
+        secondary = resolvedColors.accentEmerald,
+        tertiary = resolvedColors.accentGold,
+        outline = resolvedColors.divider
     )
 
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
-            val bgArgb = joyaColors.background.toArgb()
-            val navArgb = joyaColors.navBackground.toArgb()
+            val bgArgb = resolvedColors.background.toArgb()
+            val navArgb = resolvedColors.navBackground.toArgb()
             @Suppress("DEPRECATION")
             window.statusBarColor = bgArgb
             @Suppress("DEPRECATION")
             window.navigationBarColor = navArgb
             val controller = WindowCompat.getInsetsController(window, view)
-            controller.isAppearanceLightStatusBars = false
-            controller.isAppearanceLightNavigationBars = false
+            controller.isAppearanceLightStatusBars = !effectiveDark
+            controller.isAppearanceLightNavigationBars = !effectiveDark
         }
     }
 
-    CompositionLocalProvider(LocalJoyaColors provides joyaColors) {
+    CompositionLocalProvider(LocalJoyaColors provides resolvedColors) {
         MaterialTheme(
             colorScheme = materialScheme,
-            typography = JoyaTypography,
+            typography = AponTypographyTokens.MaterialTypography,
+            shapes = AponShapeTokens.MaterialShapes,
             content = content
         )
     }
+}
+
+@Composable
+fun JoyaTheme(
+    isDark: Boolean = true,
+    themeStyle: AppThemeStyle = AppThemeStyle.MIDNIGHT_BLACK,
+    themeMode: AponThemeMode = if (isDark) AponThemeMode.DARK else AponThemeMode.LIGHT,
+    content: @Composable () -> Unit
+) {
+    AponTheme(
+        themeMode = themeMode,
+        isDark = isDark,
+        themeStyle = themeStyle,
+        content = content
+    )
 }

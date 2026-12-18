@@ -68,7 +68,7 @@ object DiagnosticsReport {
                 ReadinessProblem(
                     id = "api_key_missing",
                     title = "Gemini API Key missing",
-                    detail = "Add a Gemini API key in Settings → API Key to talk or chat with Joya.",
+                    detail = "Add a Gemini API key in Settings → API Key to talk or chat with Apon AI.",
                     severity = ReadinessSeverity.REQUIRED
                 )
             )
@@ -88,7 +88,7 @@ object DiagnosticsReport {
                 ReadinessProblem(
                     id = "accessibility_disabled",
                     title = "Phone Control Accessibility off",
-                    detail = "Enable Joya AI in Android Accessibility Settings to open, read, tap, or type inside apps.",
+                    detail = "Enable Apon AI in Android Accessibility Settings to open, read, tap, or type inside apps.",
                     severity = ReadinessSeverity.RECOMMENDED
                 )
             )
@@ -97,7 +97,7 @@ object DiagnosticsReport {
                 ReadinessProblem(
                     id = "accessibility_not_bound",
                     title = "Accessibility enabled but service inactive",
-                    detail = "Toggle Joya AI off and back on in Android Accessibility Settings to rebind the service.",
+                    detail = "Toggle Apon AI off and back on in Android Accessibility Settings to rebind the service.",
                     severity = ReadinessSeverity.RECOMMENDED
                 )
             )
@@ -107,7 +107,7 @@ object DiagnosticsReport {
                 ReadinessProblem(
                     id = "screen_understanding_off",
                     title = "Screen Understanding off",
-                    detail = "Enable Screen Understanding in Settings so Joya can inspect buttons and text on screen.",
+                    detail = "Enable Screen Understanding in Settings so the assistant can inspect buttons and text on screen.",
                     severity = ReadinessSeverity.RECOMMENDED
                 )
             )
@@ -173,7 +173,7 @@ object DiagnosticsReport {
         val omittedCount = (logs.size - errorOrWarn.size).coerceAtLeast(0)
 
         return buildString {
-            appendLine("=== Joya AI Diagnostic Report (Sanitized) ===")
+            appendLine("=== Apon AI Diagnostic Report (Sanitized) ===")
             appendLine("App: ${facts.appVersion} (code ${facts.versionCode})")
             appendLine("Device: ${facts.deviceModel} (Android API ${facts.androidSdk})")
             appendLine("Language: ${facts.language} | Personality: ${facts.personalityMode} | Voice: ${facts.voiceName}")

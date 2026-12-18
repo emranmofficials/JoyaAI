@@ -35,7 +35,7 @@ class LogBuffer(
     val logs: StateFlow<List<AppLogEntry>> = _logs.asStateFlow()
 
     fun log(level: LogLevel, tag: String, message: String) {
-        val cleanTag = tag.trim().ifEmpty { "Joya" }.take(24)
+        val cleanTag = tag.trim().ifEmpty { "AponAI" }.take(24)
         val safeMsg = redact(message)
         val entry = AppLogEntry(
             id = UUID.randomUUID().toString(),

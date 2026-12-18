@@ -253,15 +253,15 @@ private fun CenterMicrophoneButton(
 
     val coreBrush = when {
         isSpeaking -> Brush.radialGradient(listOf(Color(0xFFD1FAE5), colors.accentEmerald, Color(0xFF047857)))
-        isSelected || activeVisual -> Brush.radialGradient(listOf(Color(0xFFCFFAFE), Color(0xFF22D3EE), Color(0xFF059669)))
-        else -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.082f), Color.White.copy(alpha = 0.082f)))
+        isSelected || activeVisual -> Brush.radialGradient(listOf(Color(0xFFCFFAFE), colors.accentCyan, Color(0xFF059669)))
+        else -> Brush.linearGradient(listOf(colors.pillFill, colors.pillFill))
     }
 
     val coreBorderColor by animateColorAsState(
         targetValue = when {
             activeVisual -> Color.White.copy(alpha = 0.72f)
-            isSelected -> Color(0xFFBAE6FD).copy(alpha = 0.55f)
-            else -> Color.White.copy(alpha = 0.14f)
+            isSelected -> colors.accentGold.copy(alpha = 0.65f)
+            else -> colors.pillBorder
         },
         animationSpec = tween(200),
         label = "core_border"

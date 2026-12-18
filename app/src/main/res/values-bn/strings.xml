@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name">আপন</string>
-    <string name="accessibility_service_description">ফোনের কাজ করার জন্য আপনকে স্ক্রিনের উপাদান পড়তে এবং ট্যাপ, টাইপ, স্ক্রল ও নেভিগেশন করতে অনুমতি দেয়।</string>
+    <string name="app_name">আপন AI</string>
+    <string name="accessibility_service_description">ফোনের কাজ করার জন্য আপন AI-কে স্ক্রিনের উপাদান পড়তে এবং ট্যাপ, টাইপ, স্ক্রল ও নেভিগেশন করতে অনুমতি দেয়।</string>
 
     <!-- Global Header -->
-    <string name="header_app_name">Apon AI</string>
-    <string name="header_subtitle">আপনার এআই সঙ্গী</string>
-    <string name="header_badge">আপন</string>
+    <string name="header_app_name">আপন AI</string>
+    <string name="header_subtitle">আপনার AI। আপনার পরিচয়।</string>
+    <string name="header_badge">আপন AI</string>
     <string name="header_logo_cd">আপন এআই লোগো</string>
     <string name="notifications_bell_cd">নোটিফিকেশন</string>
 
@@ -105,6 +105,10 @@
     <string name="settings_screen_understanding">স্ক্রিন আন্ডারস্ট্যান্ডিং</string>
     <string name="settings_logs">লগ ভিউয়ার</string>
     <string name="settings_theme">থিম</string>
+    <string name="settings_theme_mode">থিম মোড</string>
+    <string name="theme_mode_system">সিস্টেম</string>
+    <string name="theme_mode_light">লাইট মোড</string>
+    <string name="theme_mode_dark">ডার্ক মোড</string>
     <string name="settings_orb_style">অরব স্টাইল (১০টি)</string>
     <string name="orb_gallery_title">১০টি ফিউচারিস্টিক Orb</string>
     <string name="orb_active_badge">সক্রিয়</string>
@@ -166,14 +170,14 @@
     <!-- About & Info -->
     <string name="about_name_row">অ্যাপের নাম</string>
     <string name="about_bengali_name_row">বাংলা নাম</string>
-    <string name="about_bengali_name_val">আপন</string>
+    <string name="about_bengali_name_val">আপন AI</string>
     <string name="about_tagline_row">ট্যাগলাইন</string>
     <string name="about_engine_row">AI ইঞ্জিন</string>
     <string name="about_engine_configured">Gemini Live (কনফিগার করা)</string>
     <string name="about_engine_not_configured">Gemini Live (Settings-এ API Key যোগ করুন)</string>
     <string name="about_creator_row">নির্মাতা</string>
     <string name="about_creator_value">Imran Mahmud (ইমরান মাহমুদ)</string>
-    <string name="about_description">Apon AI (আপন) হলো একটি Emerald &amp; Cyan Glass বাংলা-প্রধান ভয়েস ও চ্যাট সঙ্গী যা প্রতিদিনের অ্যান্ড্রয়েড সহায়তা, স্থানীয় পারসিসটেন্ট মেমোরি ও নিরাপদ ডিভাইস কন্ট্রোলের জন্য তৈরি।</string>
+    <string name="about_description">আপন AI (Apon AI) হলো Material 3 লাইট ও ডার্ক থিমে তৈরি একটি বাংলা-প্রধান ব্যক্তিগতকরণযোগ্য AI সঙ্গী প্ল্যাটফর্ম।</string>
     <string name="about_copyright">© 2026 Imran Mahmud. Apon AI.</string>
     <string name="memory_clear_title">সব মেমোরি মুছবেন?</string>
     <string name="memory_clear_body">ডিভাইস থেকে সেভ করা সব %1$dটি মেমোরি মুছে ফেলা হবে? এটি আর ফেরানো যাবে না।</string>

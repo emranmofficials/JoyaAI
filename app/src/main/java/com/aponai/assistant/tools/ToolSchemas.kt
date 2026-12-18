@@ -158,7 +158,7 @@ object ToolSchemas {
             add(
                 fn(
                     "set_voice",
-                    "Switch Joya's speaking voice.",
+                    "Switch the assistant's speaking voice.",
                     props = mapOf(
                         "name" to prop("string", "One of: Aoede, Charon, Kore, Fenrir, Puck, Leda, Orus, Zephyr.")
                     ),
@@ -279,9 +279,9 @@ object ToolSchemas {
             add(
                 fn(
                     "run_terminal",
-                    "Execute a non-interactive Android sandbox shell command in the Joya workspace backend and return stdout/stderr/exit_code.",
+                    "Execute a non-interactive Android sandbox shell command in the Apon AI workspace backend and return stdout/stderr/exit_code.",
                     props = mapOf(
-                        "command" to prop("string", "Shell command to execute inside Joya's Android workspace (e.g. ls -la, pwd, cat file.txt, df -h, uname -a)."),
+                        "command" to prop("string", "Shell command to execute inside Apon AI's Android workspace (e.g. ls -la, pwd, cat file.txt, df -h, uname -a)."),
                         "timeout_sec" to prop("integer", "Optional timeout in seconds (1 to 15). Default 10.")
                     ),
                     required = listOf("command")

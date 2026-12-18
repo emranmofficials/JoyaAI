@@ -260,9 +260,9 @@ class UiAndLoggingTest {
 
         assertEquals(enKeys.keys, bnKeys.keys)
         assertEquals("Apon AI", enKeys["app_name"])
-        assertEquals("আপন", bnKeys["app_name"])
+        assertEquals("আপন AI", bnKeys["app_name"])
         assertEquals("Apon AI", enKeys["header_app_name"])
-        assertEquals("Your AI Companion", enKeys["header_subtitle"])
+        assertEquals("Your AI. Your Identity.", enKeys["header_subtitle"])
         assertFalse(enKeys.getValue("notif_center_title").isBlank())
         assertFalse(bnKeys.getValue("notif_center_title").isBlank())
         assertFalse(bnKeys.getValue("header_subtitle").isBlank())
@@ -339,5 +339,63 @@ class UiAndLoggingTest {
         assertFalse(report.contains("AIzaSyD1234567890abcdefg"))
         assertFalse(report.contains("Secret Chat"))
         assertTrue(report.contains("[REDACTED_TEXT]"))
+    }
+
+    @Test
+    fun phase3DesignTokensSupportLightAndDarkThemesWithHighContrast() {
+        assertEquals(
+            com.aponai.assistant.ui.theme.AponThemeMode.LIGHT,
+            com.aponai.assistant.ui.theme.AponThemeMode.fromStorage("light")
+        )
+        assertEquals(
+            com.aponai.assistant.ui.theme.AponThemeMode.SYSTEM,
+            com.aponai.assistant.ui.theme.AponThemeMode.fromStorage("system")
+        )
+        assertEquals(
+            com.aponai.assistant.ui.theme.AponThemeMode.DARK,
+            com.aponai.assistant.ui.theme.AponThemeMode.fromStorage(null, fallbackDark = true)
+        )
+
+        val light = com.aponai.assistant.ui.theme.colorsForTheme(
+            com.aponai.assistant.ui.theme.AppThemeStyle.MIDNIGHT_BLACK,
+            isDark = false
+        )
+        val dark = com.aponai.assistant.ui.theme.colorsForTheme(
+            com.aponai.assistant.ui.theme.AppThemeStyle.MIDNIGHT_BLACK,
+            isDark = true
+        )
+
+        assertFalse(light.isDark)
+        assertTrue(dark.isDark)
+        // Light theme: clean neutral bright background + high-contrast dark ink
+        assertTrue(light.background.red > 0.9f && light.foreground.red < 0.2f)
+        // Dark theme: deep dark surface + high-contrast bright ink
+        assertTrue(dark.background.red < 0.15f && dark.foreground.red > 0.9f)
+    }
+
+    @Test
+    fun phase3LegacyDataDetectorInspectsReadOnlyWithoutDeletingFiles() {
+        val tempRoot = kotlin.io.path.createTempDirectory("apon_legacy_detect_test").toFile()
+        try {
+            val filesDir = java.io.File(tempRoot, "files").apply { mkdirs() }
+            val prefsDir = java.io.File(tempRoot, "shared_prefs").apply { mkdirs() }
+            java.io.File(prefsDir, "jaya_prefs.xml").writeText("<map/>")
+            val memoriesDir = java.io.File(filesDir, "memories").apply { mkdirs() }
+            val memFile = java.io.File(memoriesDir, "memories.json").apply { writeText("[]") }
+
+            val snap = com.aponai.assistant.core.database.LegacyDataDetector.inspectDirectories(
+                filesDir = filesDir,
+                sharedPrefsDir = prefsDir
+            )
+            assertTrue(snap.hasAnyLegacyData)
+            assertTrue(snap.hasLegacyPlainPrefs)
+            assertTrue(snap.hasMemoriesFile)
+            assertFalse(snap.hasConversationsIndex)
+            // Read-only detector must never remove or alter existing files
+            assertTrue(memFile.exists())
+            assertEquals("[]", memFile.readText())
+        } finally {
+            tempRoot.deleteRecursively()
+        }
     }
 }

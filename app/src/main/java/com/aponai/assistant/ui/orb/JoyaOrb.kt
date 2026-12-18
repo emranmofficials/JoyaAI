@@ -37,6 +37,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.aponai.assistant.ui.theme.AponColorTokens
+import com.aponai.assistant.ui.theme.LocalJoyaColors
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
@@ -59,6 +61,7 @@ fun JoyaOrb(
     interactive: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    val isDarkTheme = LocalJoyaColors.current.isDark
     val latestState by rememberUpdatedState(state)
     val latestAudio by rememberUpdatedState(audioLevel)
     val latestPulse by rememberUpdatedState(pulseEnabled)
@@ -80,11 +83,11 @@ fun JoyaOrb(
     val prismZ = remember { FloatArray(OrbGeometry.prismVertices.size) }
 
     val targetMidColor = when (state) {
-        OrbState.STANDBY -> Color(0xFF38BDF8)
-        OrbState.CONNECTING -> Color(0xFF38BDF8)
-        OrbState.LISTENING -> Color(0xFF38BDF8)
-        OrbState.THINKING -> Color(0xFF818CF8)
-        OrbState.SPEAKING -> Color(0xFF7DD3FC)
+        OrbState.STANDBY -> AponColorTokens.DeepEmeraldBright
+        OrbState.CONNECTING -> AponColorTokens.DeepEmeraldBright
+        OrbState.LISTENING -> AponColorTokens.DeepEmeraldBright
+        OrbState.THINKING -> AponColorTokens.SoftGoldBright
+        OrbState.SPEAKING -> AponColorTokens.IslamicGreenBright
         OrbState.MUTED -> Color(0xFF64748B)
         OrbState.SLEEPING -> Color(0xFF475569)
         OrbState.DISCONNECTED -> Color(0xFF4B5563)
@@ -92,13 +95,13 @@ fun JoyaOrb(
     }
 
     val targetDeepColor = when (state) {
-        OrbState.STANDBY -> Color(0xFF4F46E5)
-        OrbState.CONNECTING -> Color(0xFF6366F1)
-        OrbState.LISTENING -> Color(0xFF6366F1)
-        OrbState.THINKING -> Color(0xFF06B6D4)
-        OrbState.SPEAKING -> Color(0xFFA78BFA)
+        OrbState.STANDBY -> AponColorTokens.DeepEmerald
+        OrbState.CONNECTING -> AponColorTokens.IslamicGreen
+        OrbState.LISTENING -> AponColorTokens.IslamicGreen
+        OrbState.THINKING -> AponColorTokens.DeepEmerald
+        OrbState.SPEAKING -> AponColorTokens.DeepEmerald
         OrbState.MUTED -> Color(0xFF334155)
-        OrbState.SLEEPING -> Color(0xFF1E1B4B)
+        OrbState.SLEEPING -> Color(0xFF0A241B)
         OrbState.DISCONNECTED -> Color(0xFF374151)
         OrbState.ERROR -> Color(0xFFDC2626)
     }
@@ -215,6 +218,15 @@ fun JoyaOrb(
                 state == OrbState.LISTENING ||
                 state == OrbState.THINKING ||
                 state == OrbState.CONNECTING
+
+            // Subtle Light-theme dark-glass backdrop so luminous spheres stay crisp on bright canvases
+            if (!isDarkTheme) {
+                drawCircle(
+                    color = Color(0xFF061E16).copy(alpha = 0.90f * orbAlpha),
+                    radius = baseRadius * 1.15f,
+                    center = center
+                )
+            }
 
             // Common Soft Ambient Halo Glow
             val haloRadius = baseRadius * (1.60f + smoothedAudio * 0.22f)

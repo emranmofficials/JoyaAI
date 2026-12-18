@@ -82,6 +82,7 @@ import androidx.core.content.ContextCompat
 import com.aponai.assistant.service.JoyaAccessibilityService
 import com.aponai.assistant.ui.theme.AccentSky
 import com.aponai.assistant.ui.theme.AccentTeal
+import com.aponai.assistant.ui.theme.AponThemeMode
 import com.aponai.assistant.ui.theme.JoyaTextStyles
 import com.aponai.assistant.ui.theme.LocalJoyaColors
 
@@ -208,6 +209,9 @@ fun SettingsScreen(
                     },
                     onCycleTheme = {
                         preferences.setThemeStyle(settingsState.themeStyle.next())
+                    },
+                    onCycleThemeMode = {
+                        preferences.setThemeMode(settingsState.themeMode.next())
                     },
                     onOpenPhoneControl = { subScreen = SettingsSubScreen.ACCESSIBILITY },
                     onOpenMemory = { subScreen = SettingsSubScreen.MEMORY },
@@ -447,6 +451,7 @@ private fun SettingsMainList(
     onToggleWakeWord: () -> Unit,
     onCycleTimeFormat: () -> Unit,
     onCycleTheme: () -> Unit,
+    onCycleThemeMode: () -> Unit,
     onOpenPhoneControl: () -> Unit,
     onOpenMemory: () -> Unit,
     onOpenAppNotes: () -> Unit,
@@ -488,7 +493,7 @@ private fun SettingsMainList(
                         )
                     )
                 )
-                .border(hairline, Color.White.copy(alpha = 0.13f), RoundedCornerShape(22.dp))
+                .border(hairline, colors.pillBorder, RoundedCornerShape(22.dp))
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -513,7 +518,7 @@ private fun SettingsMainList(
                 }
                 Column {
                     Text(
-                        text = settingsState.userName.ifEmpty { "Joya AI" },
+                        text = settingsState.userName.ifEmpty { stringResource(R.string.header_app_name) },
                         style = JoyaTextStyles.rowTitle.copy(fontSize = 15.5.sp, fontWeight = FontWeight.Bold),
                         color = colors.foreground
                     )
@@ -697,6 +702,18 @@ private fun SettingsMainList(
                 onClick = onCycleTimeFormat
             )
             SectionDivider()
+            val themeModeLabel = when (settingsState.themeMode) {
+                AponThemeMode.SYSTEM -> stringResource(R.string.theme_mode_system)
+                AponThemeMode.LIGHT -> stringResource(R.string.theme_mode_light)
+                AponThemeMode.DARK -> stringResource(R.string.theme_mode_dark)
+            }
+            SettingsRow(
+                title = stringResource(R.string.settings_theme_mode),
+                value = themeModeLabel,
+                valueColor = colors.accentGold,
+                onClick = onCycleThemeMode
+            )
+            SectionDivider()
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -723,7 +740,7 @@ private fun SettingsMainList(
                             .size(14.dp)
                             .clip(RoundedCornerShape(4.dp))
                             .background(settingsState.themeStyle.swatchColor)
-                            .border(hairline, Color.White.copy(alpha = 0.30f), RoundedCornerShape(4.dp))
+                            .border(hairline, colors.pillBorder, RoundedCornerShape(4.dp))
                     )
                     Text(
                         text = settingsState.themeStyle.displayName,

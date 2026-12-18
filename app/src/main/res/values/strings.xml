@@ -4,8 +4,8 @@
 
     <!-- Global Header -->
     <string name="header_app_name">Apon AI</string>
-    <string name="header_subtitle">Your AI Companion</string>
-    <string name="header_badge">আপন</string>
+    <string name="header_subtitle">Your AI. Your Identity.</string>
+    <string name="header_badge">আপন AI</string>
     <string name="header_logo_cd">Apon AI logo</string>
     <string name="notifications_bell_cd">Notifications</string>
 
@@ -105,6 +105,10 @@
     <string name="settings_screen_understanding">screen understanding</string>
     <string name="settings_logs">logs</string>
     <string name="settings_theme">theme</string>
+    <string name="settings_theme_mode">theme mode</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
     <string name="settings_orb_style">orb style</string>
     <string name="orb_gallery_title">10 futuristic orbs</string>
     <string name="orb_active_badge">ACTIVE</string>
@@ -166,14 +170,14 @@
     <!-- About & Info -->
     <string name="about_name_row">app name</string>
     <string name="about_bengali_name_row">bengali name</string>
-    <string name="about_bengali_name_val">আপন</string>
+    <string name="about_bengali_name_val">আপন AI</string>
     <string name="about_tagline_row">tagline</string>
     <string name="about_engine_row">ai engine</string>
     <string name="about_engine_configured">Gemini Live (configured)</string>
     <string name="about_engine_not_configured">Gemini Live (add API key in Settings)</string>
     <string name="about_creator_row">created by</string>
     <string name="about_creator_value">Imran Mahmud (ইমরান মাহমুদ)</string>
-    <string name="about_description">Apon AI (আপন) is an Emerald &amp; Cyan Glass Bangla-first voice and chat companion built for everyday Android assistance, persistent local memory, and safe device automation.</string>
+    <string name="about_description">Apon AI (আপন AI) is a Bangla-first personalizable AI companion platform built on Material 3 Light and Dark themes with Deep Emerald, Islamic Green, and Soft Gold identity.</string>
     <string name="about_copyright">© 2026 Imran Mahmud. Apon AI.</string>
     <string name="memory_clear_title">clear all memories</string>
     <string name="memory_clear_body">Delete all %1$d saved memories from this device? This cannot be undone.</string>

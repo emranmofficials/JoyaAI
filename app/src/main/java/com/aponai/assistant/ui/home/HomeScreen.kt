@@ -250,7 +250,7 @@ fun HomeScreen(
                     .clip(RoundedCornerShape(999.dp))
                     .background(
                         if (isLivePill) colors.accentCyan.copy(alpha = 0.09f)
-                        else Color.White.copy(alpha = 0.045f)
+                        else colors.pillFill
                     )
                     .border(
                         hairline,
@@ -376,7 +376,7 @@ fun HomeScreen(
                                 color = colors.secondary,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(999.dp))
-                                    .background(Color.White.copy(alpha = 0.045f))
+                                    .background(colors.pillFill)
                                     .border(hairline, colors.cardBorder, RoundedCornerShape(999.dp))
                                     .clickable(
                                         interactionSource = remember { MutableInteractionSource() },
@@ -402,12 +402,12 @@ fun HomeScreen(
                                     if (status.isMuted) {
                                         colors.accentDanger.copy(alpha = 0.16f)
                                     } else {
-                                        Color.White.copy(alpha = 0.045f)
+                                        colors.pillFill
                                     }
                                 )
                                 .border(
                                     hairline,
-                                    if (status.isMuted) colors.accentDanger.copy(alpha = 0.42f) else Color.White.copy(alpha = 0.13f),
+                                    if (status.isMuted) colors.accentDanger.copy(alpha = 0.42f) else colors.pillBorder,
                                     RoundedCornerShape(999.dp)
                                 )
                                 .clickable(
@@ -422,7 +422,7 @@ fun HomeScreen(
                         ) {
                             MuteMicGlyph(
                                 muted = status.isMuted,
-                                color = if (status.isMuted) Color(0xFFFCA5A5) else colors.foreground
+                                color = if (status.isMuted) colors.accentDanger else colors.foreground
                             )
                             Text(
                                 text = stringResource(if (status.isMuted) R.string.hud_muted else R.string.hud_mute),
@@ -430,7 +430,7 @@ fun HomeScreen(
                                     fontSize = 12.5.sp,
                                     fontWeight = FontWeight.Medium
                                 ),
-                                color = if (status.isMuted) Color(0xFFFCA5A5) else colors.foreground
+                                color = if (status.isMuted) colors.accentDanger else colors.foreground
                             )
                         }
 
@@ -438,8 +438,8 @@ fun HomeScreen(
                             modifier = Modifier
                                 .height(40.dp)
                                 .clip(RoundedCornerShape(999.dp))
-                                .background(Color.White.copy(alpha = 0.045f))
-                                .border(hairline, Color.White.copy(alpha = 0.13f), RoundedCornerShape(999.dp))
+                                .background(colors.pillFill)
+                                .border(hairline, colors.pillBorder, RoundedCornerShape(999.dp))
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,

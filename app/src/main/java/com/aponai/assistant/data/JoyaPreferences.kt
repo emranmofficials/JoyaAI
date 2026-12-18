@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.aponai.assistant.ui.orb.OrbStyle
+import com.aponai.assistant.ui.theme.AponThemeMode
 import com.aponai.assistant.ui.theme.AppThemeStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +17,7 @@ data class JoyaSettingsState(
     val voice: JoyaVoice = JoyaVoice.DEFAULT,
     val wakeWordEnabled: Boolean = true,
     val isDarkTheme: Boolean = true,
+    val themeMode: AponThemeMode = AponThemeMode.DEFAULT,
     val themeStyle: AppThemeStyle = AppThemeStyle.DEFAULT,
     val orbStyle: OrbStyle = OrbStyle.DEFAULT,
     val timeFormatMode: String = "auto",
@@ -113,7 +115,23 @@ class JoyaPreferences(context: Context) {
     fun isDarkTheme(): Boolean = plainPrefs.getBoolean(KEY_DARK_THEME, true)
 
     fun setDarkTheme(dark: Boolean) {
-        plainPrefs.edit().putBoolean(KEY_DARK_THEME, dark).apply()
+        plainPrefs.edit()
+            .putBoolean(KEY_DARK_THEME, dark)
+            .putString(KEY_THEME_MODE, if (dark) AponThemeMode.DARK.storageKey else AponThemeMode.LIGHT.storageKey)
+            .apply()
+        refresh()
+    }
+
+    fun getThemeMode(): AponThemeMode {
+        val raw = plainPrefs.getString(KEY_THEME_MODE, null)
+        return AponThemeMode.fromStorage(raw, fallbackDark = isDarkTheme())
+    }
+
+    fun setThemeMode(mode: AponThemeMode) {
+        val editor = plainPrefs.edit().putString(KEY_THEME_MODE, mode.storageKey)
+        if (mode == AponThemeMode.DARK) editor.putBoolean(KEY_DARK_THEME, true)
+        if (mode == AponThemeMode.LIGHT) editor.putBoolean(KEY_DARK_THEME, false)
+        editor.apply()
         refresh()
     }
 
@@ -295,6 +313,7 @@ class JoyaPreferences(context: Context) {
             voice = getVoice(),
             wakeWordEnabled = isWakeWordEnabled(),
             isDarkTheme = isDarkTheme(),
+            themeMode = getThemeMode(),
             themeStyle = getThemeStyle(),
             orbStyle = getOrbStyle(),
             timeFormatMode = getTimeFormatMode(),
@@ -324,6 +343,7 @@ class JoyaPreferences(context: Context) {
         private const val KEY_VOICE = "voice_name"
         private const val KEY_WAKE_WORD = "wake_word_enabled"
         private const val KEY_DARK_THEME = "dark_theme"
+        private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_THEME_STYLE = "theme_style"
         private const val KEY_ORB_STYLE = "orb_style"
         private const val KEY_TIME_FORMAT = "time_format_mode"

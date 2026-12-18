@@ -19,7 +19,7 @@ import com.aponai.assistant.notifications.JoyaNotificationDispatcher
 import com.aponai.assistant.service.JoyaController
 import com.aponai.assistant.tools.ActivityLauncher
 import com.aponai.assistant.ui.navigation.JoyaNavigation
-import com.aponai.assistant.ui.theme.JoyaTheme
+import com.aponai.assistant.ui.theme.AponTheme
 
 /**
  * Single-activity Compose host for Joya AI's 3-tab navigation (Chat, Microphone, Settings).
@@ -55,7 +55,8 @@ class MainActivity : ComponentActivity() {
                 syncKeepScreenOn(!uiStatus.isSleeping)
             }
 
-            JoyaTheme(
+            AponTheme(
+                themeMode = settings.themeMode,
                 isDark = settings.isDarkTheme,
                 themeStyle = settings.themeStyle
             ) {

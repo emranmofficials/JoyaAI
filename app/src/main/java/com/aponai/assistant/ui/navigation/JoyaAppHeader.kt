@@ -178,7 +178,7 @@ fun JoyaAppHeader(
                         modifier = Modifier
                             .size(38.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White.copy(alpha = 0.04f))
+                            .background(colors.pillFill)
                             .border(hairline, colors.cardBorder, RoundedCornerShape(12.dp))
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
@@ -209,7 +209,7 @@ fun JoyaAppHeader(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.04f))
+                            .background(colors.pillFill)
                             .border(hairline, colors.cardBorder, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
