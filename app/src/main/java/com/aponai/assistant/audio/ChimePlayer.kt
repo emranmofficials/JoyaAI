@@ -47,7 +47,7 @@ object ChimePlayer {
                 track.stop()
                 track.release()
             }
-        }, "JoyaChime").start()
+        }, "AponChime").start()
     }
 
     private fun synthTone(freqHz: Double, durationMs: Int, amplitude: Double): ShortArray {

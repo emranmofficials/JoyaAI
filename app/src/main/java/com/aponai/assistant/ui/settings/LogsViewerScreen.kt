@@ -112,7 +112,7 @@ fun LogsViewerScreen(
                             ) {
                                 val text = buildReport()
                                 val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                cb?.setPrimaryClip(ClipData.newPlainText("Joya Diagnostic Report", text))
+                                cb?.setPrimaryClip(ClipData.newPlainText("Apon AI Diagnostic Report", text))
                                 reportCopied = true
                             }
                             .padding(horizontal = 4.dp, vertical = 8.dp)

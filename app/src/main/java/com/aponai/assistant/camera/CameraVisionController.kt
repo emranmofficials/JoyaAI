@@ -399,7 +399,7 @@ class CameraVisionController(
 
     private fun ensureBackgroundThread() {
         if (backgroundThread != null) return
-        val thread = HandlerThread("JoyaCameraThread").apply { start() }
+        val thread = HandlerThread("AponCameraThread").apply { start() }
         backgroundThread = thread
         backgroundHandler = Handler(thread.looper)
     }

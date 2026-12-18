@@ -144,7 +144,13 @@ fun VoicePickerScreen(
                                 previewingVoice = voice
                                 controller.pauseWakeWordForPreview()
                                 scope.launch {
-                                    val ok = previewPlayer.preview(apiKey, voice)
+                                    val configuredName = controller.assistantController.uiState.value
+                                        .createdProfile?.assistantName
+                                    val ok = previewPlayer.preview(
+                                        apiKey = apiKey,
+                                        voice = voice,
+                                        assistantName = configuredName
+                                    )
                                     if (previewingVoice == voice) {
                                         previewingVoice = null
                                         if (!ok) statusNote = "preview failed"

@@ -107,9 +107,9 @@ enum class VisionMode {
 }
 
 /**
- * Glassmorphic Joya Vision & Camera2 Viewfinder HUD:
+ * Glassmorphic Apon Vision & Camera2 Viewfinder HUD:
  * - Clean vector controls (Flash, Rule-of-Thirds Grid, Lens Flip)
- * - Live Joya Eyes pulsing status + animated mini voice wave bar
+ * - Live Camera Vision pulsing status + animated mini voice wave bar
  * - Tap-to-focus reticle, digital sensor zoom (1x / 1.5x / 2x), 4 capture modes
  * - Captured photo preview + editable prompt bottom sheet before sending to Chat
  */
@@ -118,6 +118,7 @@ fun CameraScreen(
     isVoiceSessionActive: Boolean = false,
     isVisionActive: Boolean = false,
     isMicMuted: Boolean = false,
+    assistantName: String? = null,
     onToggleMute: () -> Unit = {},
     cameraDirective: CameraDirective? = null,
     onConsumeCameraDirective: () -> Unit = {},
@@ -433,7 +434,7 @@ fun CameraScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Live "জয়ার চোখ" Pill + Animated Mini Voice Wave
+                // Live Vision Pill + Animated Mini Voice Wave
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
@@ -460,14 +461,14 @@ fun CameraScreen(
                                 permissionLauncher.launch(Manifest.permission.CAMERA)
                             } else if (isVisionActive) {
                                 onSetVisionActive(false)
-                                onShowMessage("আপনের লাইভ চোখ বন্ধ হয়েছে")
+                                onShowMessage("লাইভ ভিশন বন্ধ হয়েছে")
                             } else {
                                 onStartVoiceWithEyes()
                                 onShowMessage(
                                     if (isVoiceSessionActive) {
-                                        "আপনের লাইভ চোখ চালু হয়েছে"
+                                        "লাইভ ভিশন চালু হয়েছে"
                                     } else {
-                                        "আপনের চোখ ও ভয়েস কল একসাথে চালু হচ্ছে"
+                                        "লাইভ ভিশন ও ভয়েস কল একসাথে চালু হচ্ছে"
                                     }
                                 )
                             }
@@ -892,7 +893,7 @@ fun CameraScreen(
                                     permissionLauncher.launch(Manifest.permission.CAMERA)
                                 } else {
                                     onStartVoiceWithEyes()
-                                    onShowMessage("আপনের চোখ ও ভয়েস চালু হচ্ছে")
+                                    onShowMessage("লাইভ ভিশন ও ভয়েস চালু হচ্ছে")
                                 }
                             }
                             .semantics { contentDescription = micCd },
@@ -1058,7 +1059,8 @@ fun CameraScreen(
                                 ) {
                                     val finalPrompt = pendingPromptText.trim().ifBlank { effectivePrompt() }
                                     pendingPreviewBitmap = null
-                                    onShowMessage("ছবি ও প্রশ্ন আপনকে পাঠানো হচ্ছে")
+                                    val targetLabel = assistantName?.trim()?.takeIf { it.isNotEmpty() } ?: "আপনার AI সহকারী"
+                                    onShowMessage("ছবি ও প্রশ্ন $targetLabel-কে পাঠানো হচ্ছে")
                                     onSendCapturedBitmap(previewBmp, finalPrompt)
                                 }
                                 .padding(vertical = 11.dp),

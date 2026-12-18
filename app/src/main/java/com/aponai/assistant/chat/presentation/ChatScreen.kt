@@ -86,6 +86,7 @@ fun ChatScreen(
     hasApiKey: Boolean,
     timeFormatMode: String = "auto",
     terminalCwd: String = "",
+    assistantName: String? = null,
     clearPromptOpen: Boolean = false,
     onDismissClearPrompt: () -> Unit = {},
     onNavigateToMic: () -> Unit,
@@ -235,6 +236,7 @@ fun ChatScreen(
                     items(uiState.messages, key = { it.id }) { msg ->
                         ChatMessageBubble(
                             message = msg,
+                            assistantName = assistantName,
                             onOpenAttachment = { att -> viewModel.openAttachment(context, att) },
                             onRetry = { failed -> viewModel.retryMessage(failed) },
                             onGoToSettings = onNavigateToSettings,
@@ -244,7 +246,7 @@ fun ChatScreen(
 
                     if (uiState.isAssistantResponding) {
                         item(key = "responding_indicator") {
-                            TypingIndicatorBubble()
+                            TypingIndicatorBubble(assistantName = assistantName)
                         }
                     }
                 }
@@ -289,6 +291,7 @@ fun ChatScreen(
             hasHistory = uiState.conversations.size > 1,
             isTerminalMode = viewModel.isTerminalMode,
             terminalCwd = terminalCwd,
+            assistantName = assistantName,
             onToggleTerminalMode = { viewModel.toggleTerminalMode() },
             onRunTerminalChip = { cmd -> viewModel.sendTerminalCommand(cmd) },
             onInputChanged = { viewModel.inputText = it },
@@ -358,7 +361,7 @@ fun ChatScreen(
 }
 
 @Composable
-private fun TypingIndicatorBubble() {
+private fun TypingIndicatorBubble(assistantName: String? = null) {
     val colors = LocalJoyaColors.current
     val hairline = with(LocalDensity.current) { 1.toDp() }
     val shape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
@@ -392,8 +395,13 @@ private fun TypingIndicatorBubble() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        val cleanAssistant = assistantName?.trim()?.takeIf { it.isNotEmpty() }
         Text(
-            text = stringResource(R.string.chat_responding),
+            text = if (cleanAssistant != null) {
+                stringResource(R.string.chat_responding_named, cleanAssistant)
+            } else {
+                stringResource(R.string.chat_responding)
+            },
             style = JoyaTextStyles.bodyLight.copy(fontSize = 12.sp),
             color = colors.accentCyan
         )

@@ -201,7 +201,12 @@ class JoyaController private constructor(context: Context) {
         onConversationEvent = { conversationRepository.onEvent(it) },
         onTaskStateChanged = { active ->
             _status.value = _status.value.copy(taskRunning = active)
-            JoyaAccessibilityService.instance?.setAutomationOverlayVisible(active)
+            val overlayName = assistantRepository.activeAssistant.value?.assistantName
+                ?.trim()?.takeIf { it.isNotEmpty() } ?: "Assistant"
+            JoyaAccessibilityService.instance?.setAutomationOverlayVisible(
+                active = active,
+                labelText = "$overlayName controlling screen"
+            )
         },
         onScreenReadingChanged = { active ->
             _status.value = _status.value.copy(isScreenReadingActive = active)
@@ -498,7 +503,7 @@ class JoyaController private constructor(context: Context) {
                     return
                 }
                 VoiceCommandIntent.WAKE -> {
-                    conversationRepository.markMessageSent(messageId, statusNote = "waking joya")
+                    conversationRepository.markMessageSent(messageId, statusNote = "waking assistant")
                     startLiveSessionFromWake()
                     return
                 }
@@ -947,7 +952,12 @@ class JoyaController private constructor(context: Context) {
     }
 
     private fun updateTaskNotification(running: Boolean) {
-        JoyaAccessibilityService.instance?.setAutomationOverlayVisible(running)
+        val overlayName = assistantRepository.activeAssistant.value?.assistantName
+            ?.trim()?.takeIf { it.isNotEmpty() } ?: "Assistant"
+        JoyaAccessibilityService.instance?.setAutomationOverlayVisible(
+            active = running,
+            labelText = "$overlayName controlling screen"
+        )
         if (!JoyaForegroundService.isServiceRunning) return
         val intent = Intent(appContext, JoyaForegroundService::class.java).apply {
             action = if (running) {

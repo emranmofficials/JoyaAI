@@ -49,7 +49,7 @@ class GitHubAppUpdater(context: Context) {
             val request = Request.Builder()
                 .url(AppUpdaterPolicy.LATEST_RELEASE_API_URL)
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "JoyaAI-Android")
+                .header("User-Agent", "AponAI-Android")
                 .build()
 
             httpClient.newCall(request).execute().use { resp ->
@@ -88,7 +88,7 @@ class GitHubAppUpdater(context: Context) {
     private fun checkViaWebRedirect(): GitHubReleaseInfo? = runCatching {
         val req = Request.Builder()
             .url(AppUpdaterPolicy.LATEST_RELEASE_WEB_URL)
-            .header("User-Agent", "JoyaAI-Android")
+            .header("User-Agent", "AponAI-Android")
             .build()
         noRedirectClient.newCall(req).execute().use { resp ->
             val location = resp.header("Location") ?: resp.request.url.toString()
@@ -112,7 +112,7 @@ class GitHubAppUpdater(context: Context) {
                 if (old.isFile) runCatching { old.delete() }
             }
 
-            val safeFileName = (release.apkAssetName ?: "JoyaAI-${release.versionName}.apk")
+            val safeFileName = (release.apkAssetName ?: "AponAI-${release.versionName}.apk")
                 .replace(Regex("""[^A-Za-z0-9._-]"""), "_")
             val partFile = File(updatesDir, "$safeFileName.part")
             val finalFile = File(updatesDir, safeFileName)
@@ -120,7 +120,7 @@ class GitHubAppUpdater(context: Context) {
             val request = Request.Builder()
                 .url(downloadUrl)
                 .header("Accept", "application/octet-stream")
-                .header("User-Agent", "JoyaAI-Android")
+                .header("User-Agent", "AponAI-Android")
                 .build()
 
             httpClient.newCall(request).execute().use { resp ->

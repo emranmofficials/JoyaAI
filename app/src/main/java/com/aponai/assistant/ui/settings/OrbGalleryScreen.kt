@@ -143,7 +143,7 @@ fun OrbGalleryScreen(
                     OrbState.STANDBY to "প্রস্তুত",
                     OrbState.LISTENING to "শুনছি",
                     OrbState.THINKING to "ভাবছি",
-                    OrbState.SPEAKING to "জয়া বলছে",
+                    OrbState.SPEAKING to "কথা বলছে",
                     OrbState.SLEEPING to "স্লিপ"
                 ).forEach { (st, lbl) ->
                     val active = previewState == st

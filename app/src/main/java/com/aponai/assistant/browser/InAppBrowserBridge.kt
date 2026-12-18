@@ -29,7 +29,7 @@ data class BrowserTabSummary(
 
 data class BrowserPageState(
     val url: String = "",
-    val title: String = "Joya Start",
+    val title: String = "Apon Start",
     val isLoading: Boolean = false,
     val progress: Int = 100,
     val canGoBack: Boolean = false,
@@ -38,14 +38,14 @@ data class BrowserPageState(
     val desktopMode: Boolean = false,
     val activeTabId: String = "tab-1",
     val tabs: List<BrowserTabSummary> = listOf(
-        BrowserTabSummary(id = "tab-1", title = "Joya Start", url = "", isStartPage = true)
+        BrowserTabSummary(id = "tab-1", title = "Apon Start", url = "", isStartPage = true)
     ),
     val lastError: String? = null
 )
 
 /**
  * Shared state holder & multi-tab controller connecting both the user's Browser tab UI
- * and Joya AI's `in_app_browser` backend tool to live Android WebViews.
+ * and Apon AI's `in_app_browser` backend tool to live Android WebViews.
  */
 class InAppBrowserBridge(
     context: Context,
@@ -114,7 +114,7 @@ class InAppBrowserBridge(
                     val resolvedUrl = url?.takeIf { it.isNotBlank() && it != "about:blank" }
                         ?: _pageState.value.url
                     val resolvedTitle = view?.title?.takeIf { it.isNotBlank() }
-                        ?: resolvedUrl.ifBlank { "Joya Start" }
+                        ?: resolvedUrl.ifBlank { "Apon Start" }
                     val onStart = resolvedUrl.isBlank()
                     updateTabMetadata(
                         tabId = tabId,
@@ -168,9 +168,9 @@ class InAppBrowserBridge(
     fun goHomeStart() {
         val tabId = _pageState.value.activeTabId
         val hasRestorablePage = tabWebViews[tabId]?.url?.startsWith("http") == true
-        updateTabMetadata(tabId = tabId, title = "Joya Start", url = "", isStartPage = true)
+        updateTabMetadata(tabId = tabId, title = "Apon Start", url = "", isStartPage = true)
         _pageState.value = _pageState.value.copy(
-            title = "Joya Start",
+            title = "Apon Start",
             url = "",
             isLoading = false,
             isStartPage = true,
@@ -234,12 +234,12 @@ class InAppBrowserBridge(
 
     fun openNewTab(): String {
         val newId = "tab-${nextTabSeq++}"
-        val summary = BrowserTabSummary(id = newId, title = "Joya Start", url = "", isStartPage = true)
+        val summary = BrowserTabSummary(id = newId, title = "Apon Start", url = "", isStartPage = true)
         val updated = _pageState.value.tabs + summary
         _pageState.value = _pageState.value.copy(
             tabs = updated,
             activeTabId = newId,
-            title = "Joya Start",
+            title = "Apon Start",
             url = "",
             isStartPage = true,
             isLoading = false,
@@ -300,7 +300,7 @@ class InAppBrowserBridge(
     suspend fun extractCurrentPageExcerpt(): Triple<String, String, String> = withContext(Dispatchers.Main) {
         val state = _pageState.value
         if (state.isStartPage || state.url.isBlank()) {
-            return@withContext Triple("Joya Start", "", "")
+            return@withContext Triple("Apon Start", "", "")
         }
         val wv = obtainWebView(tabId = state.activeTabId)
         val raw = suspendCancellableCoroutine<String?> { cont ->
@@ -315,7 +315,7 @@ class InAppBrowserBridge(
     }
 
     /**
-     * Executes an `in_app_browser` backend command requested by Joya AI (`ToolDispatcher`),
+     * Executes an `in_app_browser` backend command requested by Apon AI (`ToolDispatcher`),
      * optionally bringing the Browser tab into view, and returns page title, URL, and text excerpt.
      */
     suspend fun executeAiCommand(
@@ -385,7 +385,7 @@ class InAppBrowserBridge(
                     }
                 }
                 if (!movedBack) {
-                    return errorJson("cannot_go_back", "No previous page in Joya's browser history.")
+                    return errorJson("cannot_go_back", "No previous page in browser history.")
                 }
                 withTimeoutOrNull(4_000L) { waitSignal.await() }
                 val (title, url, excerpt) = extractCurrentPageExcerpt()

@@ -183,7 +183,7 @@ class Phase1ToolsTest {
         assertTrue("forget_memory" in names)
         assertTrue(decls.all { it.asJsonObject.get("behavior").asString == "BLOCKING" })
 
-        val prompt = PromptBuilder.build("Joya User", "auto")
+        val prompt = PromptBuilder.build("Apon User", "auto")
         assertTrue(prompt.contains("get_time"))
         assertTrue(prompt.contains("get_battery"))
         assertTrue(prompt.contains("set_flashlight"))

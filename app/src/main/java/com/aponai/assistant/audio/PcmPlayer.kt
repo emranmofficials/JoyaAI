@@ -99,7 +99,7 @@ class PcmPlayer(
                 lastPlaybackEndElapsedMs = SystemClock.elapsedRealtime()
             }
             onAudioLevel(0f)
-        }, "JoyaPcmPlayer").apply { start() }
+        }, "AponPcmPlayer").apply { start() }
     }
 
     fun enqueue(pcm: ByteArray) {

@@ -221,7 +221,7 @@ class TerminalBackend(
         if (cmd == "help" || cmd == "?") {
             val cwd = currentWorkingDirectory()
             val helpText = """
-                Joya Android Terminal Backend (App Sandbox Shell)
+                Apon AI Android Terminal Backend (App Sandbox Shell)
                 Built-ins: cd [dir], pwd, help
                 Common commands: ls -la, cat <file>, mkdir <dir>, touch <file>, echo, date, uname -a, id, df -h, ps, getprop
                 Tip: In Chat mode, toggle ${'$'}_ or prefix with !cmd (e.g. !ls -la) to run directly.
@@ -321,7 +321,7 @@ class TerminalBackend(
             Regex("""\bdd\s+.*\bof=/dev/"""),
             Regex("""\bpm\s+(uninstall|clear|disable)\b"""),
             Regex(""":\(\)\s*\{\s*:\|:&\s*\};:"""),
-            Regex("""shared_prefs|joya_secure_prefs|joya_prefs|speaker_profile|gemini_api_key""", RegexOption.IGNORE_CASE)
+            Regex("""shared_prefs|joya_secure_prefs|joya_prefs|jaya_secure_prefs|jaya_prefs|speaker_profile|gemini_api_key""", RegexOption.IGNORE_CASE)
         )
 
         private val SECRET_REDACTION_PATTERNS = listOf(

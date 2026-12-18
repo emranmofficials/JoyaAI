@@ -639,7 +639,11 @@ fun AssistantCreationWizardScreen(
                                             previewingVoice = voice
                                             previewNote = null
                                             previewScope.launch {
-                                                val ok = previewPlayer.preview(apiKey, voice)
+                                                val ok = previewPlayer.preview(
+                                                    apiKey = apiKey,
+                                                    voice = voice,
+                                                    assistantName = draft.assistantName
+                                                )
                                                 if (previewingVoice == voice) {
                                                     previewingVoice = null
                                                     if (!ok) {

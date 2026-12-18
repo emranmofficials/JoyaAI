@@ -121,7 +121,7 @@ fun AppNotesScreen(
                     )
                     Text(
                         text = if (enabled) {
-                            "Joya follows your saved instructions when inside matching apps"
+                            "Your AI Assistant follows your saved instructions when inside matching apps"
                         } else {
                             "Paused — notes are kept but not sent"
                         },
@@ -228,7 +228,7 @@ fun AppNotesScreen(
             )
             if (notesMap.isEmpty()) {
                 Text(
-                    text = "No per-app notes added yet. You can guide how Joya behaves in specific apps without changing global settings.",
+                    text = "No per-app notes added yet. You can guide how your assistant behaves in specific apps without changing global settings.",
                     style = JoyaTextStyles.bodyLight,
                     color = colors.secondary
                 )

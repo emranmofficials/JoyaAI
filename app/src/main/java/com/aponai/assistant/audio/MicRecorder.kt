@@ -97,7 +97,7 @@ class MicRecorder(
                 }
             }
             onAudioLevel(0f)
-        }, "JoyaMicRecorder").apply { start() }
+        }, "AponMicRecorder").apply { start() }
 
         return true
     }

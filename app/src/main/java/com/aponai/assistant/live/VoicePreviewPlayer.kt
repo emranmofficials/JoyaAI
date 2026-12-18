@@ -20,7 +20,11 @@ class VoicePreviewPlayer(context: Context) {
     private var activePlayer: PcmPlayer? = null
     private var activeRouter: AudioSessionRouter? = null
 
-    suspend fun preview(apiKey: String, voice: JoyaVoice): Boolean {
+    suspend fun preview(
+        apiKey: String,
+        voice: JoyaVoice,
+        assistantName: String? = null
+    ): Boolean {
         stop()
 
         val router = AudioSessionRouter(appContext).also { it.acquire() }
@@ -77,10 +81,11 @@ class VoicePreviewPlayer(context: Context) {
         })
         activeClient = client
 
+        val previewInstruction = buildPreviewInstruction(assistantName)
         client.connect(
             apiKey = apiKey,
             voiceName = voice.apiName,
-            systemInstruction = "Speak only the exact sentence requested.",
+            systemInstruction = previewInstruction,
             tools = null
         )
 
@@ -103,5 +108,18 @@ class VoicePreviewPlayer(context: Context) {
         activePlayer = null
         runCatching { activeRouter?.release() }
         activeRouter = null
+    }
+
+    companion object {
+        fun buildPreviewInstruction(assistantName: String? = null): String {
+            val cleanAssistantName = assistantName
+                ?.let { com.aponai.assistant.tools.PromptBuilder.sanitizePromptNote(it) }
+                ?.takeIf { it.isNotBlank() }
+            return if (cleanAssistantName != null) {
+                "You are $cleanAssistantName. Speak only the exact sentence requested."
+            } else {
+                "Speak only the exact sentence requested."
+            }
+        }
     }
 }

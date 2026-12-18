@@ -290,7 +290,7 @@ object ToolSchemas {
             add(
                 fn(
                     "apon_eyes",
-                    "Open or control Apon's live phone camera ('Apon Eyes') so the user can stream live camera video to you or flip lens / toggle flash.",
+                    "Open or control Apon AI's live phone camera ('Apon Eyes') so the user can stream live camera video to you or flip lens / toggle flash.",
                     props = mapOf(
                         "action" to prop("string", "open, start_live, stop_live, flip, flash_on, flash_off, or close.")
                     ),
@@ -300,11 +300,11 @@ object ToolSchemas {
             add(
                 fn(
                     "in_app_browser",
-                    "Use Apon's built-in smart browser tab to search Google, open webpages, read visible webpage text, or navigate.",
+                    "Use Apon AI's built-in smart browser tab to search Google, open webpages, read visible webpage text, or navigate.",
                     props = mapOf(
                         "action" to prop("string", "open, search, read_page, back, reload, scroll_down, or scroll_up."),
                         "url_or_query" to prop("string", "Required for 'open' or 'search': https URL, domain, or Google search query."),
-                        "show_ui" to prop("boolean", "Optional: true to bring Apon's Browser tab onto the screen (default true).")
+                        "show_ui" to prop("boolean", "Optional: true to bring Apon AI's Browser tab onto the screen (default true).")
                     ),
                     required = listOf("action")
                 )

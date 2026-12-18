@@ -274,7 +274,7 @@ fun ReadinessScreen(
                             logs = AppLogger.snapshot()
                         )
                         val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        cb?.setPrimaryClip(ClipData.newPlainText("Joya Diagnostic Report", report))
+                        cb?.setPrimaryClip(ClipData.newPlainText("Apon AI Diagnostic Report", report))
                         copiedNotice = true
                     }
                     .padding(vertical = 12.dp, horizontal = 12.dp)

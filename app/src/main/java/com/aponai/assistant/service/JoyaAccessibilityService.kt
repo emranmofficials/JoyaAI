@@ -69,7 +69,7 @@ class JoyaAccessibilityService : AccessibilityService() {
      * Shows or hides a lightweight monochrome/cyan floating pill with an instant Stop action
      * while Joya controls an app, using TYPE_ACCESSIBILITY_OVERLAY (no extra overlay permission needed).
      */
-    fun setAutomationOverlayVisible(active: Boolean, labelText: String = "Joya controlling screen") {
+    fun setAutomationOverlayVisible(active: Boolean, labelText: String = "Assistant controlling screen") {
         mainHandler.post {
             if (!active) {
                 removeAutomationOverlayInternal()
@@ -116,7 +116,7 @@ class JoyaAccessibilityService : AccessibilityService() {
                 setColor(Color.parseColor("#5CE1E6"))
                 cornerRadius = dp(14).toFloat()
             }
-            contentDescription = "Stop Joya automation"
+            contentDescription = "Stop assistant automation"
             setOnClickListener {
                 JoyaController.get(this@JoyaAccessibilityService).stopActiveTaskOrSession()
                 removeAutomationOverlayInternal()

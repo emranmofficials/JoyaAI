@@ -56,7 +56,7 @@ class InAppBrowserTest {
         val required = browserDecl!!.getAsJsonObject("parameters").getAsJsonArray("required").map { it.asString }
         assertEquals(listOf("action"), required)
 
-        val prompt = PromptBuilder.build("Joya User", "bn")
+        val prompt = PromptBuilder.build("Apon User", "bn")
         assertTrue(prompt.contains("in_app_browser"))
     }
 

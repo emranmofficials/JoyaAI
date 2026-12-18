@@ -103,6 +103,7 @@ fun ChatInputBar(
     onSend: () -> Unit,
     isTerminalMode: Boolean = false,
     terminalCwd: String = "",
+    assistantName: String? = null,
     onToggleTerminalMode: () -> Unit = {},
     onRunTerminalChip: (String) -> Unit = {},
     modifier: Modifier = Modifier
@@ -492,10 +493,14 @@ fun ChatInputBar(
                 contentAlignment = Alignment.CenterStart
             ) {
                 if (inputText.isEmpty()) {
+                    val cleanAssistant = assistantName?.trim()?.takeIf { it.isNotEmpty() }
+                    val hintText = when {
+                        isTerminalMode -> stringResource(R.string.chat_terminal_hint)
+                        cleanAssistant != null -> stringResource(R.string.chat_message_hint_named, cleanAssistant)
+                        else -> stringResource(R.string.chat_message_hint)
+                    }
                     Text(
-                        text = stringResource(
-                            if (isTerminalMode) R.string.chat_terminal_hint else R.string.chat_message_hint
-                        ),
+                        text = hintText,
                         style = if (isTerminalMode) {
                             JoyaTextStyles.statusLabel.copy(fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                         } else {

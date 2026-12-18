@@ -26,16 +26,16 @@
     <string name="camera_flip_btn">Flip</string>
     <string name="camera_flash_btn">Flash</string>
     <string name="camera_grid_cd">Toggle grid</string>
-    <string name="camera_ask_hint">Ask Apon about this scene…</string>
+    <string name="camera_ask_hint">Ask your AI assistant about this scene…</string>
     <string name="camera_preview_title">Capture Ready</string>
-    <string name="camera_preview_subtitle">Edit or choose a prompt before sending to Apon</string>
+    <string name="camera_preview_subtitle">Edit or choose a prompt before sending to your AI assistant</string>
     <string name="camera_retake_btn">Retake</string>
-    <string name="camera_send_btn">Send to Apon</string>
+    <string name="camera_send_btn">Send to Assistant</string>
     <string name="camera_captured_prompt_vision">Analyze this image in detail and explain what you see in natural Bengali.</string>
     <string name="camera_captured_prompt_ocr">Extract all readable text from this image accurately and organize it clearly.</string>
     <string name="camera_captured_prompt_translate">Read the text in this image and translate it clearly into natural Bengali.</string>
-    <string name="camera_permission_title">Apon Eyes Need Camera Access</string>
-    <string name="camera_permission_body">Grant camera permission so Apon can see live video frames during calls or snap photos to answer your questions.</string>
+    <string name="camera_permission_title">Camera Vision Needs Access</string>
+    <string name="camera_permission_body">Grant camera permission so your AI assistant can see live video frames during calls or snap photos to answer your questions.</string>
     <string name="camera_grant_btn">Enable Camera</string>
     <string name="camera_eyes_on">Live Eyes ON</string>
     <string name="camera_eyes_off">Live Eyes</string>
@@ -78,14 +78,17 @@
     <string name="action_refresh">refresh</string>
 
     <!-- Chat -->
-    <string name="chat_message_hint">message apon</string>
+    <string name="assistant_neutral_name">Your AI Assistant</string>
+    <string name="chat_message_hint">message your assistant</string>
+    <string name="chat_message_hint_named">message %1$s</string>
     <string name="chat_terminal_hint">enter shell command (e.g. ls -la, pwd, df -h)…</string>
     <string name="chat_terminal_badge">Terminal Backend</string>
     <string name="chat_terminal_cd">Toggle Terminal mode</string>
     <string name="chat_empty_title">no messages yet</string>
     <string name="chat_empty_active">Voice session is active — spoken transcripts and text messages appear here live.</string>
-    <string name="chat_empty_idle">Send text, code snippets, documents, or images to Apon below, or start voice in Microphone.</string>
-    <string name="chat_responding">Apon is responding...</string>
+    <string name="chat_empty_idle">Send text, code snippets, documents, or images to your AI assistant below, or start voice in Microphone.</string>
+    <string name="chat_responding">Your AI Assistant is responding...</string>
+    <string name="chat_responding_named">%1$s is responding...</string>
     <string name="chat_cta_microphone">microphone</string>
     <string name="chat_cta_api_key">add api key</string>
 
@@ -125,7 +128,7 @@
     <string name="memory_adaptive_title">automatic learning</string>
     <string name="memory_adaptive_desc">learns non-sensitive preferences from conversations; sensitive credentials are always excluded.</string>
     <string name="memory_search_hint">search memories...</string>
-    <string name="memory_empty">no saved memories yet.\nask apon to remember preferences or facts.</string>
+    <string name="memory_empty">no saved memories yet.\nask your assistant to remember preferences or facts.</string>
 
     <!-- Personality Modes -->
     <string name="personality_assistant_title">Assistant Mode</string>
@@ -142,11 +145,11 @@
     <string name="help_config_title">api key, personality, memory &amp; voice recognition</string>
     <string name="help_config_body">Add your Gemini API key in Settings (stored only in EncryptedSharedPreferences). Choose Assistant, Girlfriend, or Friend under Personality Mode. Manage saved memories or Automatic Learning under Memory, authorize Screen Understanding after reading the privacy disclosure, and optionally enroll your voice under Voice Recognition.</string>
     <string name="help_tools_title">supported tools &amp; screen understanding</string>
-    <string name="help_tools_body">Apon supports live time, battery status, app launching, volume, flashlight, alarms, timers, phone calls, WhatsApp messages (with full-name + last-4-digit confirmation), smart YouTube / YouTube Music search, and consent-gated Screen Understanding via Android Accessibility.</string>
+    <string name="help_tools_body">Apon AI supports live time, battery status, app launching, volume, flashlight, alarms, timers, phone calls, WhatsApp messages (with full-name + last-4-digit confirmation), smart YouTube / YouTube Music search, and consent-gated Screen Understanding via Android Accessibility.</string>
     <string name="help_faq_title">faq &amp; troubleshooting</string>
     <string name="help_faq_body">No reply? Check your Gemini API key with Test and verify internet access. Echo or missed wake word? Keep Microphone permission enabled and disable battery optimization when prompted. Sideloaded Accessibility blocked on Android 13+? Open App info → three-dot menu → Allow restricted settings.</string>
     <string name="help_support_title">contact &amp; support</string>
-    <string name="help_support_body">Report bugs, request features, or download updates at github.com/emranmofficials/JoyaAI or reach developer Imran Mahmud at emranmofficials@gmail.com.</string>
+    <string name="help_support_body">Report bugs, request features, or check releases in the Update screen, or reach developer Imran Mahmud at emranmofficials@gmail.com.</string>
 
     <!-- Update -->
     <string name="update_current_version">installed version</string>
@@ -155,7 +158,7 @@
     <string name="update_check_action">check for updates</string>
     <string name="update_checking">checking...</string>
     <string name="update_status_label">status</string>
-    <string name="update_status_detail">Apon AI checks official releases directly from GitHub (emranmofficials/JoyaAI) and launches Android\'s package installer cleanly.</string>
+    <string name="update_status_detail">Apon AI checks official releases directly from GitHub and launches Android\'s package installer cleanly.</string>
     <string name="update_source_label">release source</string>
     <string name="update_install_permission">install permission</string>
     <string name="update_permission_granted">allowed</string>
@@ -193,7 +196,7 @@
     <!-- Notifications & Push Center -->
     <string name="settings_notifications">notifications &amp; push</string>
     <string name="notif_center_title">Notification Center</string>
-    <string name="notif_center_subtitle">Reminders, app updates, and Apon push alerts</string>
+    <string name="notif_center_subtitle">Reminders, app updates, and Apon AI push alerts</string>
     <string name="notif_settings_short">Settings</string>
     <string name="notif_close">Close</string>
     <string name="notif_mark_all_read">Mark all read</string>
@@ -204,10 +207,10 @@
     <string name="notif_permission_needed_toast">Saved to inbox, but Android notification permission is blocked. Enable it to show in status tray.</string>
     <string name="notif_test_sent_msg">Test push notification dispatched to tray and inbox.</string>
     <string name="notif_empty_title">No notifications yet</string>
-    <string name="notif_empty_body">Ask Apon to remind you later or tap Send Test Push to verify device notifications.</string>
+    <string name="notif_empty_body">Ask your AI assistant to remind you later or tap Send Test Push to verify device notifications.</string>
     <string name="notif_os_permission">Android permission</string>
     <string name="notif_master_toggle">Push notifications</string>
-    <string name="notif_master_sub">Show Apon alerts in the system notification shade</string>
+    <string name="notif_master_sub">Show Apon AI alerts in the system notification shade</string>
     <string name="notif_update_alerts_toggle">Auto app update alerts</string>
     <string name="notif_update_alerts_sub">Notify automatically when a new release is on GitHub</string>
     <string name="notif_sound_toggle">Sound &amp; vibration</string>

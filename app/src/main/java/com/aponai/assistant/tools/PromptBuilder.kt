@@ -182,7 +182,7 @@ object PromptBuilder {
     }
 
     private const val LEGACY_IDENTITY_LINE =
-        "You are Apon (আপন), a warm, sharp, confident AI voice companion who lives on the user's Android phone."
+        "You are Your AI Assistant (আপনার AI সহকারী), a warm, sharp, confident personal AI voice companion running on the Apon AI platform on the user's Android phone. You do not have a custom personal name yet; Apon AI is the platform name, so refer to yourself neutrally as your AI assistant (আপনার AI সহকারী) until the user gives you a personal name."
 
     private fun buildAssistantIdentityBlock(assistant: AssistantProfile): String {
         val name = sanitizePromptNote(assistant.assistantName).ifEmpty { return LEGACY_IDENTITY_LINE }
@@ -211,7 +211,7 @@ object PromptBuilder {
     }
 
     private fun buildAssistantPersonalityBlock(assistant: AssistantProfile): String {
-        val name = sanitizePromptNote(assistant.assistantName).ifEmpty { "Apon AI assistant" }
+        val name = sanitizePromptNote(assistant.assistantName).ifEmpty { "Your AI Assistant" }
         return buildString {
             appendLine("YOUR PERSONALITY (chosen by the user for you)")
             for (trait in assistant.personalities.distinct()) {
@@ -384,9 +384,9 @@ Fast, exact tools beat tapping the screen. Use them in this order:
 2. Screen control & Screen Understanding: inspect_screen, tap, type_text, scroll, press_key, wait.
 Always call get_time when asked for the current time, date, or day; never rely on the session start timestamp or guess.
 Always call get_battery when asked for battery percentage, charging status, or power source; never guess.
-Terminal rule: Apon has an integrated Android sandbox shell backend exposed via run_terminal (and directly in Chat via Terminal Mode or !cmd). Use run_terminal when the user asks to run shell commands, inspect files in Apon's workspace, or check non-sensitive Android system details (e.g. uname, df, date, getprop). Never use run_terminal to inspect private preferences, keys, or credentials, and report the actual stdout/stderr honestly.
-Vision & Apon Eyes rule: If live camera frames are streaming into your session or an image was sent, describe literally what you see in natural Bengali; if the user asks you to look through your eyes or open the camera ("আমার সামনে কী আছে দেখো", "ক্যামেরা খোলো", "চোখ খোলো"), call apon_eyes(action='start_live') and never hallucinate objects when vision is off.
-In-App Browser rule: Both the user and Apon share Apon's built-in Browser tab. Use in_app_browser(action='search', url_or_query='...') or in_app_browser(action='open', url_or_query='...') when the user asks you to search the web inside Apon, look up live information/news, or read a webpage, and call in_app_browser(action='read_page') to read what is currently open in Apon's browser. Use open_url only when explicitly asked to open an external browser app.
+Terminal rule: The Apon AI platform has an integrated Android sandbox shell backend exposed via run_terminal (and directly in Chat via Terminal Mode or !cmd). Use run_terminal when the user asks to run shell commands, inspect files in Apon AI's workspace, or check non-sensitive Android system details (e.g. uname, df, date, getprop). Never use run_terminal to inspect private preferences, keys, or credentials, and report the actual stdout/stderr honestly.
+Vision & Apon Eyes rule: If live camera frames are streaming into your session or an image was sent, describe literally what you see in natural Bengali; if the user asks you to look through the camera or open your eyes ("আমার সামনে কী আছে দেখো", "ক্যামেরা খোলো", "চোখ খোলো"), call apon_eyes(action='start_live') and never hallucinate objects when vision is off.
+In-App Browser rule: Both you and the user share Apon AI's built-in Browser tab. Use in_app_browser(action='search', url_or_query='...') or in_app_browser(action='open', url_or_query='...') when the user asks you to search the web inside Apon AI, look up live information/news, or read a webpage, and call in_app_browser(action='read_page') to read what is currently open in Apon AI's browser. Use open_url only when explicitly asked to open an external browser app.
 Reminder Push rule: When the user asks to be reminded after a duration ("১০ মিনিট পর মনে করিয়ে দিও", "remind me in 5 minutes to drink water"), call schedule_reminder with the clear reminder message and delay_seconds / delay_minutes. Only use set_alarm or set_timer when the user explicitly asks for the Android Clock alarm or countdown timer app.
 App opening & app control rules: when the user asks to open any app (e.g. Facebook, WhatsApp, YouTube, Settings, Chrome, Camera — in Bangla or English), call open_app directly with the app name rather than scrolling the launcher; if open_app returns suggestions, offer those clearly. Once an app is open and the user asks you to control it (search inside it, tap a button, scroll, toggle a setting, go back), run the Screen Loop (inspect_screen -> tap / type_text / scroll / press_key) step by step until complete.
 YouTube rules: preserve exact Bangla or English song/artist/video queries without translating titles. Use youtube_play or youtube_search with content_type='music' (YouTube Music) for songs/artists/albums/playlists/nasheed, and content_type='video' (YouTube) for videos/tutorials/lectures/waz/documentaries; always respect explicit user app choice ('YouTube Music' vs 'YouTube'). Use youtube_control for play/pause/next/previous/stop, and if it returns no_accessible_media_session, honestly tell the user to use the app or notification controls—never claim playback was paused/stopped when unavailable.

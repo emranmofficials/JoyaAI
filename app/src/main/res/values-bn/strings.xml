@@ -26,16 +26,16 @@
     <string name="camera_flip_btn">ফ্লিপ</string>
     <string name="camera_flash_btn">ফ্ল্যাশ</string>
     <string name="camera_grid_cd">গ্রিড অন/অফ</string>
-    <string name="camera_ask_hint">ছবি বা দৃশ্য নিয়ে আপনকে প্রশ্ন করুন…</string>
+    <string name="camera_ask_hint">ছবি বা দৃশ্য নিয়ে আপনার AI সহকারীকে প্রশ্ন করুন…</string>
     <string name="camera_preview_title">ক্যাপচার প্রস্তুত</string>
     <string name="camera_preview_subtitle">পাঠানোর আগে ছবি সম্পর্কে নিজের প্রশ্ন লিখুন বা বদলান</string>
     <string name="camera_retake_btn">আবার তুলুন</string>
-    <string name="camera_send_btn">আপনকে পাঠান</string>
+    <string name="camera_send_btn">সহকারীকে পাঠান</string>
     <string name="camera_captured_prompt_vision">এই ছবিটি ভালোভাবে বিশ্লেষণ করে বাংলায় সহজভাবে বুঝিয়ে বলো।</string>
     <string name="camera_captured_prompt_ocr">এই ছবির সমস্ত লেখা নির্ভুলভাবে পড়ে টেক্সট আকারে দাও।</string>
     <string name="camera_captured_prompt_translate">এই ছবির লেখাটি পড়ে সহজ ও সাবলীল বাংলায় অনুবাদ করে দাও।</string>
-    <string name="camera_permission_title">আপনের চোখের জন্য ক্যামেরা প্রয়োজন</string>
-    <string name="camera_permission_body">লাইভ ভিডিওতে আপন যেন সামনে সব দেখতে পায় এবং ছবি তুলে উত্তর দিতে পারে, তার জন্য ক্যামেরা পারমিশন দিন।</string>
+    <string name="camera_permission_title">ক্যামেরা ভিশনের জন্য অনুমতি প্রয়োজন</string>
+    <string name="camera_permission_body">লাইভ ভিডিওতে আপনার AI সহকারী যেন সামনে সব দেখতে পায় এবং ছবি তুলে উত্তর দিতে পারে, তার জন্য ক্যামেরা পারমিশন দিন।</string>
     <string name="camera_grant_btn">ক্যামেরা চালু করুন</string>
     <string name="camera_eyes_on">লাইভ চোখ চালু</string>
     <string name="camera_eyes_off">লাইভ চোখ</string>
@@ -44,7 +44,7 @@
     <string name="browser_url_hint">গুগল সার্চ বা ওয়েব ঠিকানা লিখুন…</string>
     <string name="browser_summarize_btn">পেজ সারাংশ</string>
     <string name="browser_translate_btn">বাংলায় অনুবাদ</string>
-    <string name="browser_speak_btn">আপনকে শোনাও</string>
+    <string name="browser_speak_btn">পড়ে শোনাও</string>
     <string name="browser_back_cd">পেছনে যান</string>
     <string name="browser_forward_cd">সামনে যান</string>
     <string name="browser_home_cd">স্টার্ট পেজ</string>
@@ -78,14 +78,17 @@
     <string name="action_refresh">রিফ্রেশ</string>
 
     <!-- Chat -->
-    <string name="chat_message_hint">আপনকে মেসেজ লিখুন</string>
+    <string name="assistant_neutral_name">আপনার AI সহকারী</string>
+    <string name="chat_message_hint">আপনার AI সহকারীকে মেসেজ লিখুন</string>
+    <string name="chat_message_hint_named">%1$s-কে মেসেজ লিখুন</string>
     <string name="chat_terminal_hint">টার্মিনাল কমান্ড লিখুন (যেমন: ls -la, pwd, df -h)…</string>
     <string name="chat_terminal_badge">টার্মিনাল ব্যাকএন্ড</string>
     <string name="chat_terminal_cd">টার্মিনাল মোড টগল</string>
     <string name="chat_empty_title">এখনও কোনো মেসেজ নেই</string>
     <string name="chat_empty_active">ভয়েস সেশন চালু আছে — আপনার কথা ও টেক্সট এখানে লাইভ দেখা যাবে।</string>
     <string name="chat_empty_idle">নিচে টেক্সট, কোড, ডকুমেন্ট বা ছবি পাঠান অথবা মাইক্রোফোন ট্যাবে কথা শুরু করুন।</string>
-    <string name="chat_responding">আপন উত্তর দিচ্ছে...</string>
+    <string name="chat_responding">আপনার AI সহকারী উত্তর দিচ্ছে...</string>
+    <string name="chat_responding_named">%1$s উত্তর দিচ্ছে...</string>
     <string name="chat_cta_microphone">মাইক্রোফোন</string>
     <string name="chat_cta_api_key">API Key যোগ করুন</string>
 
@@ -125,7 +128,7 @@
     <string name="memory_adaptive_title">স্বয়ংক্রিয় শেখা (Automatic Learning)</string>
     <string name="memory_adaptive_desc">কথোপকথন থেকে সংবেদনশীল নয় এমন পছন্দ শিখে নেয়; পাসওয়ার্ড বা OTP কখনও সেভ হয় না।</string>
     <string name="memory_search_hint">মেমোরি খুঁজুন...</string>
-    <string name="memory_empty">এখনও কোনো সেভ করা মেমোরি নেই।\nদরকারি তথ্য মনে রাখতে আপনকে বলুন।</string>
+    <string name="memory_empty">এখনও কোনো সেভ করা মেমোরি নেই।\nদরকারি তথ্য মনে রাখতে আপনার AI সহকারীকে বলুন।</string>
 
     <!-- Personality Modes -->
     <string name="personality_assistant_title">অ্যাসিস্ট্যান্ট মোড (Assistant)</string>
@@ -146,7 +149,7 @@
     <string name="help_faq_title">প্রশ্নোত্তর ও সমাধান</string>
     <string name="help_faq_body">উত্তর আসছে না? Settings-এ API Key Test করে ইন্টারনেট পরীক্ষা করুন। ইকো বা ওয়েক-ওয়ার্ড সমস্যায় মাইক্রোফোন পারমিশন চালু রাখুন এবং ব্যাটারি অপ্টিমাইজেশন বন্ধ করুন। Android 13+-এ Accessibility বন্ধ থাকলে App info → ডানদিকের ৩ ডট → Allow restricted settings চালু করুন।</string>
     <string name="help_support_title">যোগাযোগ ও সাপোর্ট</string>
-    <string name="help_support_body">বাগ রিপোর্ট, নতুন ফিচার অনুরোধ বা আপডেটের জন্য github.com/emranmofficials/JoyaAI ভিজিট করুন অথবা ডেভেলপার ইমরান মাহমুদের সাথে যোগাযোগ করুন: emranmofficials@gmail.com।</string>
+    <string name="help_support_body">বাগ রিপোর্ট বা নতুন ফিচার অনুরোধের জন্য Update স্ক্রিন দেখুন অথবা ডেভেলপার ইমরান মাহমুদের সাথে যোগাযোগ করুন: emranmofficials@gmail.com।</string>
 
     <!-- Update -->
     <string name="update_current_version">ইনস্টলড ভার্সন</string>
@@ -155,7 +158,7 @@
     <string name="update_check_action">আপডেট যাচাই করুন</string>
     <string name="update_checking">যাচাই করা হচ্ছে...</string>
     <string name="update_status_label">অবস্থা</string>
-    <string name="update_status_detail">Apon AI সরাসরি GitHub Releases (emranmofficials/JoyaAI) থেকে নতুন ভার্সন যাচাই করে APK ডাউনলোড ও ইনস্টলার চালু করে।</string>
+    <string name="update_status_detail">Apon AI সরাসরি GitHub Releases থেকে নতুন ভার্সন যাচাই করে APK ডাউনলোড ও ইনস্টলার চালু করে।</string>
     <string name="update_source_label">রিলিজ সোর্স</string>
     <string name="update_install_permission">ইনস্টল অনুমতি</string>
     <string name="update_permission_granted">অনুমোদিত</string>
@@ -193,7 +196,7 @@
     <!-- Notifications & Push Center -->
     <string name="settings_notifications">নোটিফিকেশন ও পুশ</string>
     <string name="notif_center_title">নোটিফিকেশন সেন্টার</string>
-    <string name="notif_center_subtitle">রিমাইন্ডার, অ্যাপ আপডেট এবং আপনের পুশ অ্যালার্ট</string>
+    <string name="notif_center_subtitle">রিমাইন্ডার, অ্যাপ আপডেট এবং আপন AI-এর পুশ অ্যালার্ট</string>
     <string name="notif_settings_short">সেটিংস</string>
     <string name="notif_close">বন্ধ</string>
     <string name="notif_mark_all_read">সব পড়া হয়েছে</string>
@@ -204,10 +207,10 @@
     <string name="notif_permission_needed_toast">ইনবক্সে সেভ হয়েছে, তবে অ্যান্ড্রয়েড নোটিফিকেশন পারমিশন বন্ধ থাকায় ট্রেতে দেখায়নি। অনুগ্রহ করে অনুমতি দিন।</string>
     <string name="notif_test_sent_msg">টেস্ট পুশ নোটিফিকেশন সিস্টেম ট্রে ও ইনবক্সে পাঠানো হয়েছে।</string>
     <string name="notif_empty_title">এখনও কোনো নোটিফিকেশন নেই</string>
-    <string name="notif_empty_body">আপনকে কোনো রিমাইন্ডার সেট করতে বলুন অথবা টেস্ট পুশ পাঠান বাটনে চাপ দিয়ে পরীক্ষা করুন।</string>
+    <string name="notif_empty_body">আপনার AI সহকারীকে কোনো রিমাইন্ডার সেট করতে বলুন অথবা টেস্ট পুশ পাঠান বাটনে চাপ দিয়ে পরীক্ষা করুন।</string>
     <string name="notif_os_permission">অ্যান্ড্রয়েড পারমিশন</string>
     <string name="notif_master_toggle">পুশ নোটিফিকেশন</string>
-    <string name="notif_master_sub">সিস্টেম নোটিফিকেশন বারে আপনের পুশ অ্যালার্ট দেখান</string>
+    <string name="notif_master_sub">সিস্টেম নোটিফিকেশন বারে আপন AI-এর পুশ অ্যালার্ট দেখান</string>
     <string name="notif_update_alerts_toggle">অটো আপডেট অ্যালার্ট</string>
     <string name="notif_update_alerts_sub">GitHub-এ নতুন ভার্সন এলে স্বয়ংক্রিয়ভাবে পুশ নোটিফিকেশন</string>
     <string name="notif_sound_toggle">সাউন্ড ও ভাইব্রেশন</string>

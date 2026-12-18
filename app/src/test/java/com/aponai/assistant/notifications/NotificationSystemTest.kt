@@ -84,7 +84,7 @@ class NotificationSystemTest {
         val required = remDecl!!.getAsJsonObject("parameters").getAsJsonArray("required").map { it.asString }
         assertEquals(listOf("message"), required)
 
-        val prompt = PromptBuilder.build("Joya User", "bn")
+        val prompt = PromptBuilder.build("Apon User", "bn")
         assertTrue(prompt.contains("schedule_reminder"))
     }
 }

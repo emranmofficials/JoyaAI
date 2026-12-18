@@ -111,10 +111,10 @@ private val banglaPortals = listOf(
 )
 
 /**
- * Safari / Arc-inspired Smart In-App Browser shared by User & Joya AI (`in_app_browser` tool):
+ * Safari / Arc-inspired Smart In-App Browser shared by User & Apon AI (`in_app_browser` tool):
  * - Unobstructed top reading viewport + slim edge progress indicator
- * - Clean Joya Start dashboard (Google search, trend chips, 4 quick sites, Bangla portal cards)
- * - Floating Joya AI action rail (Summarize, Translate to Bangla, Voice Read-Aloud)
+ * - Clean Apon Start dashboard (Google search, trend chips, 4 quick sites, Bangla portal cards)
+ * - Floating Apon AI action rail (Summarize, Translate to Bangla, Voice Read-Aloud)
  * - Bottom thumb-friendly URL capsule + Back/Forward/Home/Multi-Tab Switcher/More controls
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -191,7 +191,7 @@ fun BrowserScreen(
                     .border(hairline, colors.cardBorder, RoundedCornerShape(22.dp))
             ) {
                 if (pageState.isStartPage) {
-                    // Clean Joya Start Dashboard
+                    // Clean Apon Start Dashboard
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -318,7 +318,7 @@ fun BrowserScreen(
                                 listOf(
                                     "আজকের খবর" to "আজকের গুরুত্বপূর্ণ খবর",
                                     "ঢাকার আবহাওয়া" to "ঢাকা আবহাওয়া আজ",
-                                    "JoyaAI GitHub" to "https://github.com/emranmofficials/JoyaAI"
+                                    "Apon AI GitHub" to "https://github.com/emranmofficials/JoyaAI"
                                 ).forEach { (chipLabel, target) ->
                                     Box(
                                         modifier = Modifier
@@ -478,7 +478,7 @@ fun BrowserScreen(
                 }
             }
 
-            // Floating Joya AI Bar (visible smoothly above bottom URL dock)
+            // Floating Apon AI Bar (visible smoothly above bottom URL dock)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

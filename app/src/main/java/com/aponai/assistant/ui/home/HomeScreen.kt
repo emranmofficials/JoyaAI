@@ -163,6 +163,8 @@ fun HomeScreen(
     onSleepClick: () -> Unit = {},
     onQuickPrompt: (String) -> Unit = {},
     orbStyle: OrbStyle = OrbStyle.DEFAULT,
+    assistantName: String? = null,
+    greetingMessage: String? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalJoyaColors.current
@@ -215,7 +217,7 @@ fun HomeScreen(
             hudState.orbState == OrbState.LISTENING -> "শুনছি…"
             hudState.orbState == OrbState.CONNECTING -> "সংযোগ হচ্ছে…"
             hudState.orbState == OrbState.THINKING -> "ভাবছি…"
-            hudState.orbState == OrbState.SPEAKING -> "আপন বলছে"
+            hudState.orbState == OrbState.SPEAKING -> assistantName?.takeIf { it.isNotBlank() }?.let { "$it বলছে" } ?: "সহকারী বলছে"
             hudState.orbState == OrbState.ERROR -> "সংযোগ ত্রুটি"
             else -> "প্রস্তুত"
         }
@@ -293,10 +295,11 @@ fun HomeScreen(
                     orbSize = responsiveOrbDp,
                     orbStyle = orbStyle,
                     modifier = Modifier.semantics {
+                        val orbOwner = assistantName?.takeIf { it.isNotBlank() } ?: "AI Assistant"
                         contentDescription = if (status.isVoiceSessionActive) {
-                            "Apon Orb, ${hudState.voiceStatusLabel}. Tap to stop session."
+                            "$orbOwner Orb, ${hudState.voiceStatusLabel}. Tap to stop session."
                         } else {
-                            "Apon Orb, ${hudState.voiceStatusLabel}. Tap to start session."
+                            "$orbOwner Orb, ${hudState.voiceStatusLabel}. Tap to start session."
                         }
                     }
                 )
@@ -330,9 +333,9 @@ fun HomeScreen(
                     hudState.orbState == OrbState.MUTED -> "মাইক মিউট করা আছে"
                     hudState.orbState == OrbState.LISTENING -> "আমি শুনছি, বলো কী করতে হবে?"
                     hudState.orbState == OrbState.THINKING || hudState.orbState == OrbState.CONNECTING -> "একটু অপেক্ষা করো, দেখছি…"
-                    hudState.orbState == OrbState.SPEAKING -> "আপন কথা বলছে…"
+                    hudState.orbState == OrbState.SPEAKING -> assistantName?.takeIf { it.isNotBlank() }?.let { "$it কথা বলছে…" } ?: "আপনার AI সহকারী কথা বলছে…"
                     hudState.orbState == OrbState.ERROR -> status.transientError ?: "আবার চেষ্টা করতে অরবে ট্যাপ করো"
-                    else -> "হ্যালো, কীভাবে সাহায্য করতে পারি?"
+                    else -> greetingMessage?.takeIf { it.isNotBlank() } ?: "হ্যালো, কীভাবে সাহায্য করতে পারি?"
                 }
                 Text(
                     text = transcriptLine,

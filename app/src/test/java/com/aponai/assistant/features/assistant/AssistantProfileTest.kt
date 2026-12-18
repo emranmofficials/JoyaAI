@@ -394,7 +394,10 @@ class AssistantProfileTest {
             memories = memories,
             personality = PersonalityMode.FRIEND
         )
-        assertTrue(legacyPrompt.contains("You are Apon (আপন)"))
+        assertTrue(legacyPrompt.contains("You are Your AI Assistant (আপনার AI সহকারী)"))
+        assertFalse(legacyPrompt.contains("You are Apon"))
+        assertFalse(legacyPrompt.contains("Joya", ignoreCase = true))
+        assertFalse(legacyPrompt.contains("জয়া"))
         assertTrue(legacyPrompt.contains("ACTIVE PERSONALITY MODE: Friend Mode"))
         assertTrue(legacyPrompt.contains(secretFact))
     }

@@ -135,7 +135,7 @@ fun ScreenUnderstandingScreen(
                         text = if (enabled) {
                             "Authorized during active requests"
                         } else {
-                            "Turned off — Joya cannot read screen contents"
+                            "Turned off — screen contents cannot be read"
                         },
                         style = JoyaTextStyles.bodyLight.copy(fontSize = 11.5.sp),
                         color = colors.secondary

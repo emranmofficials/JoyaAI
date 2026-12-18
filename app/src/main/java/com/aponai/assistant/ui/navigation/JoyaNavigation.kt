@@ -62,6 +62,7 @@ import com.aponai.assistant.ui.notifications.NotificationCenterSheet
 import com.aponai.assistant.ui.settings.SettingsScreen
 import com.aponai.assistant.ui.theme.LocalJoyaColors
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /**
  * Top-level 3-tab navigation host styled after the Midnight Cyan/Purple prototype:
@@ -124,6 +125,12 @@ fun JoyaNavigation(
     val snackbarHostState = remember { SnackbarHostState() }
     val snackbarScope = rememberCoroutineScope()
 
+    val configuredAssistantName = assistantUiState.createdProfile?.let { profile ->
+        profile.assistantNameBn?.trim()?.takeIf {
+            Locale.getDefault().language.equals("bn", ignoreCase = true) && it.isNotEmpty()
+        } ?: profile.assistantName.trim().takeIf { it.isNotEmpty() }
+    }
+    val configuredGreeting = assistantUiState.createdProfile?.greetingMessage?.trim()?.takeIf { it.isNotEmpty() }
     var selectedTab by rememberSaveable { mutableStateOf(NavigationDestination.MICROPHONE) }
     var clearPromptOpen by remember { mutableStateOf(false) }
     var notificationSheetOpen by remember { mutableStateOf(false) }
@@ -280,6 +287,7 @@ fun JoyaNavigation(
                             hasApiKey = settingsState.hasApiKey,
                             timeFormatMode = settingsState.timeFormatMode,
                             terminalCwd = terminalCwd,
+                            assistantName = configuredAssistantName,
                             clearPromptOpen = clearPromptOpen,
                             onDismissClearPrompt = { clearPromptOpen = false },
                             onNavigateToMic = {
@@ -295,6 +303,7 @@ fun JoyaNavigation(
                             isVoiceSessionActive = uiStatus.isVoiceSessionActive,
                             isVisionActive = uiStatus.isVisionActive,
                             isMicMuted = uiStatus.isMuted,
+                            assistantName = configuredAssistantName,
                             onToggleMute = onToggleMute,
                             cameraDirective = cameraDirective,
                             onConsumeCameraDirective = onConsumeCameraDirective,
@@ -328,6 +337,8 @@ fun JoyaNavigation(
                             onToggleMute = onToggleMute,
                             onSleepClick = onSleepRequested,
                             orbStyle = settingsState.orbStyle,
+                            assistantName = configuredAssistantName,
+                            greetingMessage = configuredGreeting,
                             onQuickPrompt = { prompt ->
                                 chatViewModel.sendPrompt(prompt)
                                 if (!uiStatus.isVoiceSessionActive) {

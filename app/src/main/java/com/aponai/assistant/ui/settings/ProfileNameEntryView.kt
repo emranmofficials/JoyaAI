@@ -77,7 +77,7 @@ fun ProfileNameEntryView(
         Spacer(modifier = Modifier.height(28.dp))
 
         Text(
-            text = "Joya uses your name occasionally for natural replies.",
+            text = "Your AI Assistant uses your name occasionally for natural replies.",
             style = JoyaTextStyles.bodyLight,
             color = colors.secondary
         )

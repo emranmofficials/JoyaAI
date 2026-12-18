@@ -68,7 +68,7 @@ object ScreenUnderstandingPolicy {
         if (!accessibilityAvailable) {
             return ScreenUnderstandingResult.Unavailable(
                 error = "accessibility_unavailable",
-                hint = "Android Accessibility permission is unavailable or revoked. Enable Joya in Accessibility settings to read the screen."
+                hint = "Android Accessibility permission is unavailable or revoked. Enable Apon AI in Accessibility settings to read the screen."
             )
         }
         if (!sessionActive) {

@@ -158,7 +158,7 @@ class ChatViewModel(
         scope.launch {
             runCatching {
                 withContext(Dispatchers.IO) {
-                    val file = File(context.cacheDir, "joya_vision_${System.currentTimeMillis()}.jpg")
+                    val file = File(context.cacheDir, "apon_vision_${System.currentTimeMillis()}.jpg")
                     FileOutputStream(file).use { out ->
                         bitmap.compress(Bitmap.CompressFormat.JPEG, 92, out)
                     }

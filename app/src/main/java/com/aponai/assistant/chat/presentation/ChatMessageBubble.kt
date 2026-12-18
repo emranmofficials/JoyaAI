@@ -44,6 +44,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -77,12 +78,13 @@ internal fun formatChatTimestamp(timestampMs: Long, timeFormatMode: String): Str
 
 /**
  * Renders prototype-styled unified conversation items:
- * Indigo gradient user bubbles, cyan-accent Joya bubbles, copy-message & copy-code actions,
+ * Indigo gradient user bubbles, cyan-accent assistant bubbles, copy-message & copy-code actions,
  * attachment cards, task progress items, and retryable errors.
  */
 @Composable
 fun ChatMessageBubble(
     message: ConversationMessage,
+    assistantName: String? = null,
     onOpenAttachment: (ChatAttachment) -> Unit,
     onRetry: (ConversationMessage) -> Unit,
     onGoToSettings: () -> Unit,
@@ -225,7 +227,9 @@ fun ChatMessageBubble(
         return
     }
 
-    // Joya Assistant open-flow message bubble
+    // AI Assistant open-flow message bubble
+    val bubbleSenderName = assistantName?.trim()?.takeIf { it.isNotEmpty() }
+        ?: stringResource(R.string.assistant_neutral_name)
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.Start
@@ -253,7 +257,7 @@ fun ChatMessageBubble(
                     )
                 }
                 Text(
-                    text = "আপন",
+                    text = bubbleSenderName,
                     style = JoyaTextStyles.bodyLight.copy(
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.SemiBold

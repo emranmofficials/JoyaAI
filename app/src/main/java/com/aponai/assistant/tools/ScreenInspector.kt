@@ -108,7 +108,7 @@ class ScreenInspector(private val context: Context) {
                 addProperty("error", error ?: "accessibility_unavailable")
                 addProperty(
                     "hint",
-                    hint ?: "Phone control is turned off. Ask the user to enable Joya AI in Accessibility settings."
+                    hint ?: "Phone control is turned off. Ask the user to enable Apon AI in Accessibility settings."
                 )
             }
         }

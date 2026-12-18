@@ -132,7 +132,7 @@ fun AccessibilityExplainerView(
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = "Joya needs Android Accessibility access to inspect screen labels and tap, type, or confirm sends when you ask for phone tasks. Microphone is used only for wake word and Gemini Live voice; Contacts is used only for call and WhatsApp recipient lookup.",
+            text = "Apon AI needs Android Accessibility access to inspect screen labels and tap, type, or confirm sends when you ask your assistant for phone tasks. Microphone is used only for wake word and Gemini Live voice; Contacts is used only for call and WhatsApp recipient lookup.",
             style = JoyaTextStyles.bodyLight,
             color = colors.foreground
         )
@@ -140,7 +140,7 @@ fun AccessibilityExplainerView(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "On Android 13 or newer for sideloaded APKs:\n1. Open App info.\n2. Tap the three dots in the top corner.\n3. Tap Allow restricted settings.\n4. Return here and open Accessibility to enable Joya AI.",
+            text = "On Android 13 or newer for sideloaded APKs:\n1. Open App info.\n2. Tap the three dots in the top corner.\n3. Tap Allow restricted settings.\n4. Return here and open Accessibility to enable Apon AI.",
             style = JoyaTextStyles.bodyLight,
             color = colors.secondary
         )
