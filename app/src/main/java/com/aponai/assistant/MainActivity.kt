@@ -67,7 +67,10 @@ class MainActivity : ComponentActivity() {
                 themeStyle = settings.themeStyle
             ) {
                 val mustShowAuthGate = !localContinueOverride &&
-                    (authState is AuthState.SignedOut || authState is AuthState.SigningIn)
+                    (authState is AuthState.Checking ||
+                        authState is AuthState.SignedOut ||
+                        authState is AuthState.SigningIn ||
+                        authState is AuthState.Error)
 
                 if (mustShowAuthGate) {
                     GoogleSignInScreen(

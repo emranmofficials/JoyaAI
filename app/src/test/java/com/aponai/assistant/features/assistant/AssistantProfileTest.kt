@@ -518,9 +518,11 @@ class AssistantProfileTest {
             assertEquals("", controller.uiState.value.draft.assistantName)
             assertNull(controller.uiState.value.createdProfile)
             assertNull(repo.activeAssistant.value)
-            // On-disk owner data survives sign-out RAM clearing.
-            val afterSignOut = repo.loadAssistant("uid_owner_1")
-            assertTrue(afterSignOut is AssistantLoadResult.Loaded)
+            committedName = ""
+            // Reloading owner data restores disk/cloud profile and re-applies assistant settings.
+            controller.loadForUserSuspend("uid_owner_1")
+            assertEquals("Maya", controller.uiState.value.createdProfile?.assistantName)
+            assertEquals("Maya", committedName)
         } finally {
             tempRoot.deleteRecursively()
         }

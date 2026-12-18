@@ -169,6 +169,9 @@ class JoyaController private constructor(context: Context) {
             preferences.setOrbStyle(OrbStyle.fromStorage(profile.appearance.orbStyleKey))
             preferences.setThemeStyle(AppThemeStyle.fromStorage(profile.appearance.themeStyleKey))
             preferences.setThemeMode(profile.appearance.themeMode)
+            preferences.setMemoryEnabled(profile.memory.enabled)
+            preferences.setAdaptiveMemoryEnabled(profile.memory.enabled && profile.memory.adaptiveLearningEnabled)
+            liveSession?.refreshSystemContext()
         }
     ).also { assistantCtrl ->
         scope.launch {

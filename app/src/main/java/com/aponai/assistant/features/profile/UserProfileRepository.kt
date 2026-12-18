@@ -89,6 +89,7 @@ class HybridUserProfileRepository(
     }
 ) : UserProfileRepository {
 
+    private val appContext = context?.applicationContext
     private val gson = Gson()
     private val ioLock = Any()
 
@@ -209,22 +210,51 @@ class HybridUserProfileRepository(
 
         return try {
             val db = FirebaseFirestore.getInstance()
+            val userRef = db.collection(FirestoreUserRootRepository.COLLECTION_USERS)
+                .document(verifiedUid)
+            val rootSnap = runCatching { userRef.get().await() }.getOrNull()
+            if (rootSnap == null || !rootSnap.exists()) {
+                appContext?.let { ctx ->
+                    val firebaseUser = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull()
+                    if (firebaseUser != null && firebaseUser.uid == verifiedUid) {
+                        FirestoreUserRootRepository(ctx).fetchOrInitializeUserRoot(
+                            AuthenticatedUser(
+                                uid = verifiedUid,
+                                displayName = firebaseUser.displayName,
+                                email = firebaseUser.email,
+                                photoUrl = firebaseUser.photoUrl?.toString(),
+                                emailVerified = firebaseUser.isEmailVerified
+                            )
+                        )
+                    }
+                }
+            }
+
+            val profileRef = userRef.collection(SUBCOLLECTION_PROFILE).document(DOC_MAIN)
+            val existingRemote = runCatching { profileRef.get().await() }.getOrNull()
+            val remoteVersion = (existingRemote?.getLong("version") ?: 0L).toInt()
+            val cloudVersion = if (remoteVersion > 0) {
+                maxOf(stampedProfile.version, remoteVersion + 1)
+            } else {
+                stampedProfile.version
+            }.coerceAtLeast(1)
+            val syncedProfile = stampedProfile.copy(version = cloudVersion)
+
             val payload = UserProfileValidator.toCloudPayloadMap(
-                profile = stampedProfile,
+                profile = syncedProfile,
                 ownerUid = verifiedUid,
-                nextVersion = stampedProfile.version
+                nextVersion = cloudVersion
             ).toMutableMap()
             payload["updatedAt"] = FieldValue.serverTimestamp()
 
-            db.collection(FirestoreUserRootRepository.COLLECTION_USERS)
-                .document(verifiedUid)
-                .collection(SUBCOLLECTION_PROFILE)
-                .document(DOC_MAIN)
-                .set(payload)
-                .await()
+            profileRef.set(payload).await()
+            if (syncedProfile != stampedProfile) {
+                writeLocalProfile(verifiedUid, syncedProfile)
+                _activeProfile.value = syncedProfile
+            }
 
-            AppLogger.i("Profile", "Saved UID-isolated user profile to Firestore (v${stampedProfile.version})")
-            ProfileSaveResult.SavedToCloudAndLocal(stampedProfile)
+            AppLogger.i("Profile", "Saved UID-isolated user profile to Firestore (v$cloudVersion)")
+            ProfileSaveResult.SavedToCloudAndLocal(syncedProfile)
         } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {

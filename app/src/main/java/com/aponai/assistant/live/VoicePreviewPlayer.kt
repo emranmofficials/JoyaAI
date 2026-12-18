@@ -80,7 +80,7 @@ class VoicePreviewPlayer(context: Context) {
         client.connect(
             apiKey = apiKey,
             voiceName = voice.apiName,
-            systemInstruction = "You are Joya. Speak only the exact sentence requested.",
+            systemInstruction = "Speak only the exact sentence requested.",
             tools = null
         )
 

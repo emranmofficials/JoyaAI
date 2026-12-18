@@ -78,6 +78,7 @@ class AssistantController(
         try {
             when (val res = repository.loadAssistant(uid)) {
                 is AssistantLoadResult.Loaded -> {
+                    onAssistantCommitted(res.profile)
                     _uiState.value = AssistantWizardUiState(
                         uid = uid,
                         draft = res.profile,

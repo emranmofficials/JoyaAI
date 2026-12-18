@@ -54,6 +54,9 @@ class UserProfileController(
         try {
             when (val res = repository.loadProfile(uid, authenticatedUser)) {
                 is ProfileLoadResult.Loaded -> {
+                    if (res.profile.fullName.isNotBlank()) {
+                        onDisplayNameCommitted(res.profile.fullName)
+                    }
                     _uiState.value = _uiState.value.copy(
                         uid = uid,
                         draft = res.profile,
